@@ -26,7 +26,7 @@ def scroll_to(t, top=520):
             if p[1] > top + 80: swipe(p[1] - top)
             return
         swipe(700)
-    sys.exit('could not scroll to ' + t)
+    shot('debug'); print('::notice title=screen::' + ' | '.join(s for s, _, _ in nodes() if s)[:3000]); sys.exit('could not scroll to ' + t)
 def shot(name):
     open(f'{OUT}/{name}.png', 'wb').write(adb('exec-out', 'screencap', '-p'))
 
