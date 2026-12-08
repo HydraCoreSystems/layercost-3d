@@ -31,15 +31,19 @@ def shot(name):
     open(f'{OUT}/{name}.png', 'wb').write(adb('exec-out', 'screencap', '-p'))
 
 adb('shell', 'wm', 'size', '1080x1920')
-adb('shell', 'am', 'start', '-n', 'com.layercost3d.app/.MainActivity'); time.sleep(15)
-tap('Skip Intro', required=False); tap('Skip', required=False)
+def launch():
+    adb('shell', 'am', 'force-stop', 'com.layercost3d.app')
+    adb('shell', 'am', 'start', '-n', 'com.layercost3d.app/.MainActivity'); time.sleep(15)
+    tap('Skip Intro', required=False); tap('Skip', required=False)
+
+# First launch is the Free plan: the plans screen.
+launch(); tap('FREE TIER'); shot('06-plans')
+# Later launches are Studio Pass.
+launch()
 scroll_to('TRUE LANDED COST', 420); shot('01-calculator-prices')
-scroll_to('Filament Spools & AMS', 330); shot('02b-ams-slots')
-adb('shell', 'wm', 'density', '230'); time.sleep(6); scroll_to('Filament Spools & AMS', 230); shot('02-ams-batch-optimizer')
-adb('shell', 'wm', 'density', 'reset'); time.sleep(6)
-tap('Spools & Fleet'); shot('03-spools'); swipe(900); shot('03b-spools'); swipe(-2500); swipe(-2500)
-tap('Printers ('); shot('04-printer-fleet')
-tap('Catalog & Live'); shot('05-catalog'); swipe(450); shot('05b-catalog')
-adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(3)
-adb('shell', 'am', 'start', '-n', 'com.layercost3d.app/.MainActivity'); time.sleep(6)
-tap('FREE TIER'); shot('06-plans'); swipe(500); shot('06b-plans')
+adb('shell', 'wm', 'density', '230'); time.sleep(8); tap('Skip Intro', required=False); tap('Skip', required=False)
+scroll_to('Filament Spools & AMS', 230); shot('02-ams-batch-optimizer')
+adb('shell', 'wm', 'density', 'reset'); time.sleep(8); launch()
+tap('Spools & Fleet'); scroll_to('LOW STOCK', 1100); shot('03-spools')
+launch(); tap('Spools & Fleet'); tap('Printers ('); shot('04-printer-fleet')
+tap('Catalog & Live'); shot('05-catalog')
