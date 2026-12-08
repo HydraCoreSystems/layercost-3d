@@ -12,7 +12,7 @@ patch(p, "export async function connectStore(): Promise<StoreConnectResult> {\n"
 patch(p, "Promise<Partial<Record<ProductId, StoreProductInfo>>> {\n",
       "Promise<Partial<Record<ProductId, StoreProductInfo>>> {\n  return { [PRODUCT_IDS.proLifetime]: { displayPrice: '$8.99' }, [PRODUCT_IDS.studioMonthly]: { displayPrice: '$3.99' }, [PRODUCT_IDS.studioAnnual]: { displayPrice: '$29.99' } };\n")
 patch(p, "export async function readOwnedProductIds(): Promise<ProductId[]> {\n",
-      "let captureReads = 0;\nexport async function readOwnedProductIds(): Promise<ProductId[]> {\n  return captureReads++ === 0 ? [PRODUCT_IDS.studioMonthly] : [];\n")
+      "let captureResumed = false;\nlet captureWatching = false;\nexport async function readOwnedProductIds(): Promise<ProductId[]> {\n  if (!captureWatching) { captureWatching = true; require('react-native').AppState.addEventListener('change', (s: string) => { if (s === 'background') captureResumed = true; }); }\n  return captureResumed ? [] : [PRODUCT_IDS.studioMonthly];\n")
 slot = "    {{\n      slotIndex: {},\n      spoolId: '{}',\n      modelGramsPerUnit: {},\n      supportGramsPerUnit: 0,\n      purgeGramsPerPlate: {},\n    }},\n"
 patch('src/store/useLayerCostStore.ts', "      purgeGramsPerPlate: 22,\n    },\n  ],\n",
       "      purgeGramsPerPlate: 22,\n    },\n" + slot.format(3, 'spool-sunlu-silk-gold', 6, 16) + slot.format(4, 'spool-bambu-matte-charcoal', 4, 14) + "  ],\n")

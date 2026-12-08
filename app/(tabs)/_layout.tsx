@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Modal,
   Platform,
@@ -66,6 +67,8 @@ function TabIcon({ symbol, focused }: { symbol: string; focused: boolean }) {
 }
 
 export default function TabsLayout() {
+  // Android draws edge to edge, so the tab bar has to clear the system navigation bar.
+  const insets = useSafeAreaInsets();
   const {
     membershipTier,
     spools,
@@ -178,8 +181,8 @@ export default function TabsLayout() {
             backgroundColor: isLight ? '#FFFFFF' : '#090D16',
             borderTopColor: isLight ? '#CBD5E1' : '#1E293B',
             borderTopWidth: 1,
-            height: Platform.OS === 'ios' ? 84 : 64,
-            paddingBottom: Platform.OS === 'ios' ? 24 : 8,
+            height: Platform.OS === 'ios' ? 84 : 64 + insets.bottom,
+            paddingBottom: Platform.OS === 'ios' ? 24 : 8 + insets.bottom,
             paddingTop: 6,
           },
           tabBarActiveTintColor: '#10B981',
