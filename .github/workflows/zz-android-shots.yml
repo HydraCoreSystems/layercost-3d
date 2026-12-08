@@ -4,7 +4,7 @@ on:
     branches: [android-1.0.0]
     paths: ["capture/**", ".github/workflows/zz-android-shots.yml"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -32,6 +32,12 @@ jobs:
           script: |
             adb install android/app/build/outputs/apk/release/app-release.apk
             python3 capture/shoot.py
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: android-shots, path: shots/, retention-days: 14 }
+      - name: Save screenshots to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mv shots "$RUNNER_TEMP/shots"
+          git checkout -q -- . && git clean -qfd -e node_modules -e android
+          mkdir -p store/play/raw && cp "$RUNNER_TEMP"/shots/*.png store/play/raw/
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add store && git commit -q -m "Android screenshot captures" && git pull -q --rebase && git push -q
