@@ -528,7 +528,7 @@ export default function TabsLayout() {
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{forStore('LayerCost 3D — App Store Tiers', 'LayerCost 3D — Google Play Plans')}</Text>
+              <Text style={styles.modalTitle}>{forStore('LayerCost 3D — App Store Tiers', 'LayerCost 3D: Google Play Plans')}</Text>
               <Pressable
                 onPress={closePaywall}
                 style={styles.closeBtn}
