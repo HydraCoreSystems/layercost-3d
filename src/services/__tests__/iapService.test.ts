@@ -8,6 +8,7 @@ import {
   describeStoreIssue,
   isProductId,
   ownedProductIds,
+  pickAndroidOfferToken,
   resolveTier,
   tierForProductId,
 } from '../iapService';
@@ -99,5 +100,24 @@ describe('honest store messages', () => {
     }
     expect(describeStoreIssue('module_missing')).toContain('development build');
     expect(describeStoreIssue('connection_failed', 'timeout')).toContain('timeout');
+  });
+});
+
+describe('Google Play', () => {
+  it('ignores pending and suspended purchases', () => {
+    expect(ownedProductIds([{ productId: PRODUCT_IDS.studioMonthly, purchaseState: 'pending' }], NOW)).toEqual([]);
+    expect(
+      ownedProductIds([{ productId: PRODUCT_IDS.studioMonthly, purchaseState: 'purchased', isSuspendedAndroid: true }], NOW)
+    ).toEqual([]);
+  });
+
+  it('buys the base plan offer, not a promotional one', () => {
+    expect(
+      pickAndroidOfferToken([
+        { id: 'trial', basePlanIdAndroid: 'monthly', offerTokenAndroid: 'promo' },
+        { id: 'monthly', basePlanIdAndroid: 'monthly', offerTokenAndroid: 'base' },
+      ])
+    ).toBe('base');
+    expect(pickAndroidOfferToken([])).toBeNull();
   });
 });

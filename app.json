@@ -4,7 +4,8 @@
       "package": "com.layercost3d.app",
       "permissions": [
         "android.permission.CAMERA"
-      ]
+      ],
+      "versionCode": 1
     },
     "ios": {
       "buildNumber": "5",

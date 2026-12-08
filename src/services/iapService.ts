@@ -122,6 +122,8 @@ export interface PurchaseLike {
   productId: string;
   purchaseState?: string;
   expirationDateIOS?: number | null;
+  /** Google Play: payment failed and the subscription is on hold. */
+  isSuspendedAndroid?: boolean | null;
 }
 
 /**
@@ -134,6 +136,7 @@ export function ownedProductIds(purchases: readonly PurchaseLike[], nowMs: numbe
     if (!isProductId(p.productId)) continue;
     if (p.purchaseState !== undefined && p.purchaseState !== 'purchased') continue;
     const isSub = (SUBSCRIPTION_PRODUCT_IDS as string[]).includes(p.productId);
+    if (p.isSuspendedAndroid === true) continue;
     if (isSub && typeof p.expirationDateIOS === 'number' && p.expirationDateIOS <= nowMs) continue;
     owned.add(p.productId);
   }
@@ -191,13 +194,14 @@ type IapModule = typeof import('expo-iap');
 
 let iapModule: IapModule | null | undefined;
 
-function isIosRuntime(): boolean {
+/** 'ios' or 'android' where a store exists, otherwise null (web, Node). */
+function storePlatform(): 'ios' | 'android' | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { Platform } = require('react-native') as typeof import('react-native');
-    return Platform.OS === 'ios';
+    return Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -227,7 +231,7 @@ export function describeStoreIssue(reason: StoreUnavailableReason, detail?: stri
 }
 
 export async function connectStore(): Promise<StoreConnectResult> {
-  if (!isIosRuntime()) return { ok: false, reason: 'unsupported_platform' };
+  if (!storePlatform()) return { ok: false, reason: 'unsupported_platform' };
   const iap = loadIap();
   if (!iap) return { ok: false, reason: 'module_missing' };
   try {
@@ -253,6 +257,24 @@ export async function disconnectStore(): Promise<void> {
   }
 }
 
+/**
+ * Google Play will not start a subscription without an offer token from the product it
+ * returned. Tokens are remembered here from the last product fetch.
+ */
+const androidOfferTokens: Partial<Record<ProductId, string>> = {};
+
+/**
+ * The base plan's own offer (no offer id) is the listed price, which is what iOS sells.
+ * Falls back to the first offer that has a token.
+ */
+export function pickAndroidOfferToken(
+  offers: ReadonlyArray<{ id?: string | null; offerTokenAndroid?: string | null; basePlanIdAndroid?: string | null }>
+): string | null {
+  const usable = offers.filter((o) => o.offerTokenAndroid);
+  const base = usable.find((o) => !o.id || o.id === o.basePlanIdAndroid);
+  return (base ?? usable[0])?.offerTokenAndroid ?? null;
+}
+
 /** Localized prices straight from the App Store. Products the store does not know are absent. */
 export async function fetchStoreProducts(): Promise<Partial<Record<ProductId, StoreProductInfo>>> {
   const iap = loadIap();
@@ -264,7 +286,12 @@ export async function fetchStoreProducts(): Promise<Partial<Record<ProductId, St
   ]);
   for (const list of [inApp, subs]) {
     for (const item of list ?? []) {
-      if (isProductId(item.id)) found[item.id] = { displayPrice: item.displayPrice };
+      if (!isProductId(item.id)) continue;
+      found[item.id] = { displayPrice: item.displayPrice };
+      if (item.platform === 'android' && item.type === 'subs') {
+        const token = pickAndroidOfferToken(item.subscriptionOffers ?? []);
+        if (token) androidOfferTokens[item.id] = token;
+      }
     }
   }
   return found;
@@ -278,15 +305,28 @@ export async function readOwnedProductIds(): Promise<ProductId[]> {
   return ownedProductIds(purchases, Date.now());
 }
 
-/** Starts the Apple purchase sheet. The outcome arrives through subscribeToPurchaseEvents. */
+/** Starts the store's purchase sheet. The outcome arrives through subscribeToPurchaseEvents. */
 export async function startPurchase(productId: ProductId): Promise<void> {
   const iap = loadIap();
   if (!iap) throw new Error('Store module unavailable');
   const isSub = (SUBSCRIPTION_PRODUCT_IDS as string[]).includes(productId);
   if (isSub) {
-    await iap.requestPurchase({ type: 'subs', request: { apple: { sku: productId } } });
+    if (storePlatform() === 'android') {
+      if (!androidOfferTokens[productId]) await fetchStoreProducts();
+      const offerToken = androidOfferTokens[productId];
+      if (!offerToken) throw new Error('This subscription is not available right now.');
+      await iap.requestPurchase({
+        type: 'subs',
+        request: { google: { skus: [productId], subscriptionOffers: [{ sku: productId, offerToken }] } },
+      });
+    } else {
+      await iap.requestPurchase({ type: 'subs', request: { apple: { sku: productId } } });
+    }
   } else {
-    await iap.requestPurchase({ type: 'in-app', request: { apple: { sku: productId } } });
+    await iap.requestPurchase({
+      type: 'in-app',
+      request: { apple: { sku: productId }, google: { skus: [productId] } },
+    });
   }
 }
 

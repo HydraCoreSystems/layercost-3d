@@ -1,0 +1,73 @@
+name: Android Build (AAB)
+
+# Signs with the upload key when the repo secrets exist and publishes a release.
+# Without them it is a rehearsal: throwaway key, nothing published or kept.
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-1.0.0]
+    paths: [".github/workflows/android-build.yml", ".github/android-build-request"]
+
+permissions:
+  contents: write
+
+env:
+  TAG: android-1.0.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - run: npm ci && npm test && npm run typecheck
+      - run: CI=1 npx expo prebuild --platform android --clean --no-install
+      - name: Build release bundle
+        working-directory: android
+        env: { NODE_ENV: production }
+        run: ./gradlew bundleRelease --no-daemon
+      - name: Sign
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/upload.keystore"
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | base64 --decode > "$KS"
+            MODE=release; NAME=layercost3d-1.0.0-1.aab
+          else
+            export KS_PASS="$(openssl rand -hex 16)"; export KEY_PASS="$KS_PASS" KEY_ALIAS=rehearsal
+            keytool -genkeypair -keystore "$KS" -storepass:env KS_PASS -keypass:env KEY_PASS -alias rehearsal -dname CN=Rehearsal -keyalg RSA -keysize 2048 -validity 2
+            MODE=rehearsal; NAME=REHEARSAL.aab
+            echo "::notice::Upload key secrets are not set. Rehearsal only."
+          fi
+          AAB="$RUNNER_TEMP/$NAME"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$AAB"
+          zip -q -d "$AAB" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/MANIFEST.MF' || true
+          jarsigner -keystore "$KS" -storepass:env KS_PASS -keypass:env KEY_PASS "$AAB" "$KEY_ALIAS" > /dev/null
+          rm -f "$KS"
+          echo "AAB=$AAB" >> "$GITHUB_ENV"; echo "MODE=$MODE" >> "$GITHUB_ENV"
+      - name: AAB check
+        run: |
+          set -euo pipefail
+          curl -sSL --fail -o "$RUNNER_TEMP/bt.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          bash scripts/android-verify.sh "$AAB" "$RUNNER_TEMP/bt.jar" 2>&1 | tee "$RUNNER_TEMP/android-verify.txt"
+      - name: Show check output
+        if: always()
+        run: |
+          R="$RUNNER_TEMP/android-verify.txt"
+          [ -f "$R" ] && echo "::notice title=AAB check::$(sed -e 's/%/%25/g' "$R" | awk '{printf "%s%%0A", $0}')" || true
+      - name: Publish release
+        if: env.MODE == 'release'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" "$AAB" "$RUNNER_TEMP/android-verify.txt" --target "$GITHUB_SHA" \
+            --title "LayerCost 3D Android 1.0.0 (1)" --notes "Built from $GITHUB_SHA in run $GITHUB_RUN_ID."
