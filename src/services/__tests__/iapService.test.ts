@@ -5,6 +5,8 @@ import {
   PRIVACY_POLICY_TEXT,
   TERMS_OF_USE_TEXT,
   APPLE_SUBSCRIPTION_DISCLOSURE,
+  GOOGLE_PLAY_WORDING,
+  describeGooglePlayIssue,
   describeStoreIssue,
   isProductId,
   ownedProductIds,
@@ -119,5 +121,13 @@ describe('Google Play', () => {
       ])
     ).toBe('base');
     expect(pickAndroidOfferToken([])).toBeNull();
+  });
+});
+
+describe('Google Play wording', () => {
+  it('never mentions Apple', () => {
+    const reasons = ['unsupported_platform', 'module_missing', 'connection_failed', 'no_products'] as const;
+    const all = [...Object.values(GOOGLE_PLAY_WORDING), ...reasons.map((r) => describeGooglePlayIssue(r))];
+    for (const text of all) expect(text).not.toMatch(/Apple|App Store|StoreKit|iPhone|TestFlight/);
   });
 });

@@ -1226,7 +1226,7 @@ export default function CalculatorScreen() {
               📸 Slicer Screen Reader (Bambu Studio / OrcaSlicer / PrusaSlicer)
             </Text>
             <Text style={styles.modalSub}>
-              Paste or scan text from your slicer preview window (or use iPhone Live Text camera on your monitor) to auto-extract Model Grams, AMS Flush/Purge Grams, and Print Time:
+              Paste or scan text from your slicer preview window ({Platform.OS === 'android' ? 'or use Google Lens on your monitor' : 'or use iPhone Live Text camera on your monitor'}) to auto-extract Model Grams, AMS Flush/Purge Grams, and Print Time:
             </Text>
             <TextInput
               value={scanText}

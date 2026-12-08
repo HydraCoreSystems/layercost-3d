@@ -6,6 +6,7 @@ import {
   connectStore,
   describeStoreIssue,
   disconnectStore,
+  forStore,
   fetchStoreProducts,
   readOwnedProductIds,
   resolveTier,
@@ -88,7 +89,7 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
         onPurchased: async (productId) => {
           const owned = await refreshEntitlements();
           const title = APP_STORE_PRODUCTS.find((p) => p.productId === productId)?.title ?? 'Purchase';
-          setMessage(owned && owned.includes(productId) ? `${title} is active.` : `${title} was purchased. Confirming with the App Store.`);
+          setMessage(owned && owned.includes(productId) ? `${title} is active.` : `${title} was purchased. Confirming with ${forStore('the App Store', 'Google Play')}.`);
           setBusy(false);
         },
         onPending: () => {
@@ -151,11 +152,11 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
       setStatus('verified');
       setMessage(
         owned.length > 0
-          ? 'Restored. Your plan now matches what the App Store has for this Apple ID.'
-          : 'The App Store has no LayerCost 3D purchases for this Apple ID.'
+          ? forStore('Restored. Your plan now matches what the App Store has for this Apple ID.', 'Restored. Your plan now matches what Google Play has for this Google account.')
+          : forStore('The App Store has no LayerCost 3D purchases for this Apple ID.', 'Google Play has no LayerCost 3D purchases for this Google account.')
       );
     } catch (err) {
-      setMessage(`Restore failed: ${err instanceof Error ? err.message : 'the App Store could not be reached'}. Your plan was not changed.`);
+      setMessage(`Restore failed: ${err instanceof Error ? err.message : forStore('the App Store could not be reached', 'Google Play could not be reached')}. Your plan was not changed.`);
     } finally {
       setBusy(false);
     }

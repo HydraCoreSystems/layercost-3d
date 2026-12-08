@@ -143,8 +143,25 @@ export function ownedProductIds(purchases: readonly PurchaseLike[], nowMs: numbe
   return [...owned];
 }
 
-export const APPLE_SUBSCRIPTION_DISCLOSURE =
-  'Payment will be charged to your Apple ID account at the confirmation of purchase. Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period. You can manage and cancel your subscriptions in your App Store Account Settings after purchase.';
+/** Android shows Google Play wording; everywhere else the original Apple wording. */
+export function forStore<T>(apple: T, google: T): T {
+  return storePlatform() === 'android' ? google : apple;
+}
+
+export const GOOGLE_PLAY_WORDING = {
+  disclosure:
+    'Payment will be charged to your Google Play account at the confirmation of purchase. Subscriptions automatically renew unless canceled before the end of the current period. You can manage and cancel your subscriptions in Google Play under Payments & subscriptions.',
+  privacyPurchases:
+    'All payment transactions and subscription management are processed securely by Google via Google Play Billing. LayerCost 3D never receives or stores your credit card or Google account billing details.',
+  license:
+    'LayerCost 3D grants you a personal, non-transferable license to use the application on any Android or compatible device that you own or control, subject to the Google Play Terms of Service.',
+  cancel: 'You may cancel auto-renewal at any time in Google Play under Payments & subscriptions.',
+};
+
+export const APPLE_SUBSCRIPTION_DISCLOSURE = forStore(
+  'Payment will be charged to your Apple ID account at the confirmation of purchase. Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period. You can manage and cancel your subscriptions in your App Store Account Settings after purchase.',
+  GOOGLE_PLAY_WORDING.disclosure
+);
 
 export const PRIVACY_POLICY_TEXT = `LayerCost 3D Privacy Policy (Effective November 2026)
 
@@ -155,16 +172,16 @@ LayerCost 3D stores your printer profiles, filament spool inventory, product cat
 All .3mf and .gcode file parsing occurs directly on your device. Your proprietary 3D models and sliced files are never uploaded to external servers.
 
 3. In-App Purchases:
-All payment transactions and subscription management are processed securely by Apple via StoreKit / App Store. LayerCost 3D never receives or stores your credit card or Apple ID billing details.`;
+${forStore('All payment transactions and subscription management are processed securely by Apple via StoreKit / App Store. LayerCost 3D never receives or stores your credit card or Apple ID billing details.', GOOGLE_PLAY_WORDING.privacyPurchases)}`;
 
 export const TERMS_OF_USE_TEXT = `LayerCost 3D Terms of Use & EULA (Effective November 2026)
 
 1. License:
-LayerCost 3D grants you a personal, non-transferable license to use the application on any Apple-branded or compatible device that you own or control, subject to the Apple Standard End User License Agreement (EULA).
+${forStore('LayerCost 3D grants you a personal, non-transferable license to use the application on any Apple-branded or compatible device that you own or control, subject to the Apple Standard End User License Agreement (EULA).', GOOGLE_PLAY_WORDING.license)}
 
 2. Subscriptions & Pro Unlock:
 • LayerCost Pro ($8.99) is a one-time non-consumable lifetime unlock of core calculator and catalog features.
-• LayerCost Studio Pass ($3.99/month or $29.99/year) is an optional auto-renewing subscription that unlocks automated spool inventory depletion, tax ledger tracking, and AI listing generation. You may cancel auto-renewal at any time in your device's App Store Settings.
+• LayerCost Studio Pass ($3.99/month or $29.99/year) is an optional auto-renewing subscription that unlocks automated spool inventory depletion, tax ledger tracking, and AI listing generation. ${forStore('You may cancel auto-renewal at any time in your device\'s App Store Settings.', GOOGLE_PLAY_WORDING.cancel)}
 
 3. Pricing Estimates Disclaimer:
 LayerCost 3D provides cost and marketplace fee calculations based on user-supplied parameters and published platform fee schedules. Always verify final shipping labels and tax obligations for your jurisdiction.`;
@@ -216,8 +233,22 @@ function loadIap(): IapModule | null {
   return iapModule;
 }
 
+export function describeGooglePlayIssue(reason: StoreUnavailableReason, detail?: string): string {
+  switch (reason) {
+    case 'unsupported_platform':
+      return 'Purchases are only available in the LayerCost 3D mobile app. Nothing can be bought or restored from here.';
+    case 'module_missing':
+      return 'This build does not include the Google Play purchase module, so you cannot buy or restore. Until then you stay on the Free plan.';
+    case 'connection_failed':
+      return `Google Play could not be reached, so buying and Restore Purchases are unavailable right now. Your plan stays as Google Play last confirmed it.${detail ? ` (${detail})` : ''}`;
+    case 'no_products':
+      return 'Google Play did not return the LayerCost 3D products. Buying is turned off until they load.';
+  }
+}
+
 /** Plain language explanation for the paywall. Never claims a purchase worked when it did not. */
 export function describeStoreIssue(reason: StoreUnavailableReason, detail?: string): string {
+  if (storePlatform() === 'android') return describeGooglePlayIssue(reason, detail);
   switch (reason) {
     case 'unsupported_platform':
       return 'Purchases are only available in the LayerCost 3D app for iPhone and iPad. Nothing can be bought or restored from here.';

@@ -20,6 +20,7 @@ import {
   APP_STORE_PRODUCTS,
   FREE_PLAN,
   APPLE_SUBSCRIPTION_DISCLOSURE,
+  forStore,
   PRIVACY_POLICY_TEXT,
   TERMS_OF_USE_TEXT,
 } from '../../src/services/iapService';
@@ -527,7 +528,7 @@ export default function TabsLayout() {
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>LayerCost 3D — App Store Tiers</Text>
+              <Text style={styles.modalTitle}>{forStore('LayerCost 3D — App Store Tiers', 'LayerCost 3D — Google Play Plans')}</Text>
               <Pressable
                 onPress={closePaywall}
                 style={styles.closeBtn}
@@ -536,7 +537,7 @@ export default function TabsLayout() {
               </Pressable>
             </View>
             <Text style={styles.modalSubtitle}>
-              Your plan comes from your Apple ID purchases. Choose a plan or restore an earlier purchase:
+              {forStore('Your plan comes from your Apple ID purchases. Choose a plan or restore an earlier purchase:', 'Your plan comes from your Google Play purchases. Choose a plan or restore an earlier purchase:')}
             </Text>
 
             <ScrollView style={{ maxHeight: 460 }}>
@@ -569,7 +570,7 @@ export default function TabsLayout() {
                   ) : null}
                   {entitlementStatus === 'checking' ? (
                     <Text style={[styles.tierCardDesc, { textAlign: 'center', marginVertical: 6 }]}>
-                      Checking with the App Store...
+                      {forStore('Checking with the App Store...', 'Checking with Google Play...')}
                     </Text>
                   ) : null}
 
@@ -622,7 +623,7 @@ export default function TabsLayout() {
                             ? '✓ Current plan'
                             : purchasesEnabled
                               ? storeBusy
-                                ? 'Working with the App Store...'
+                                ? forStore('Working with the App Store...', 'Working with Google Play...')
                                 : 'Tap to buy →'
                               : 'Not available right now'}
                         </Text>
