@@ -69,5 +69,5 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           set -euo pipefail
-          gh release create "$TAG" "$AAB" "$RUNNER_TEMP/android-verify.txt" --target "$GITHUB_SHA" \
+          gh release create "$TAG" "$AAB" "$RUNNER_TEMP/android-verify.txt" store/play/*.png --target "$GITHUB_SHA" \
             --title "LayerCost 3D Android 1.0.0 (1)" --notes "Built from $GITHUB_SHA in run $GITHUB_RUN_ID."
