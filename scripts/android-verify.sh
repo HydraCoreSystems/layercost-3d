@@ -20,7 +20,11 @@ for ID in pro_lifetime studio_monthly studio_annual; do
   if grep -a -q "com.layercost3d.app.$ID" "$W/base/assets/index.android.bundle"; then echo "ok   product id $ID"; else echo "FAIL product id $ID missing"; FAIL=1; fi
 done
 if jarsigner -verify "$AAB" > "$W/sig.txt" 2>&1 && grep -q "jar verified" "$W/sig.txt"; then echo "ok   signature verified"; else echo "FAIL signature"; FAIL=1; fi
-keytool -printcert -jarfile "$AAB" | grep -E "Owner:|SHA256:" || true
+keytool -printcert -jarfile "$AAB" > "$W/cert.txt"
+grep -E "Owner:|SHA1:|SHA256:" "$W/cert.txt" || true
+if [ -n "${EXPECT_SHA1:-}" ]; then
+  check "upload key SHA1" "$(sed -n 's/.*SHA1: *//p' "$W/cert.txt" | sed -n 1p | tr -d '[:space:]')" "$EXPECT_SHA1"
+fi
 echo "size: $(stat -c %s "$AAB") bytes"
 echo "sha256: $(sha256sum "$AAB" | cut -d' ' -f1)"
 [ "$FAIL" = 0 ] && echo "AAB CHECK: PASS" || { echo "AAB CHECK: FAIL"; exit 1; }

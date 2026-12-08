@@ -58,6 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -sSL --fail -o "$RUNNER_TEMP/bt.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          if [ "$MODE" = release ]; then export EXPECT_SHA1=6D:3E:5F:F0:DE:10:25:95:B6:24:E4:F6:F9:A7:0A:1F:10:64:94:8F; fi
           bash scripts/android-verify.sh "$AAB" "$RUNNER_TEMP/bt.jar" 2>&1 | tee "$RUNNER_TEMP/android-verify.txt"
       - name: Show check output
         if: always()
