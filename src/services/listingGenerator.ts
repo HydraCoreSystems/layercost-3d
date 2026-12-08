@@ -1,3 +1,4 @@
+import { forStore } from './iapService';
 import { FilamentSpool, PrintQuoteInput } from '../engine/pricingEngine';
 import { ThreeTierPricingResult } from '../engine/marketplaceFees';
 
@@ -34,7 +35,7 @@ export function generateMarketplaceListingCopy(
       : '';
 
   const descriptionBody = `✨ ${quote.productName}
-Precision 3D printed in studio using premium ${materials} (${colors}).${isMulticolor ? ' Multi-material AMS fused color—no paint to chip or peel!' : ''}
+Precision 3D printed in studio using premium ${materials} (${colors}).${isMulticolor ? ` Multi-material AMS fused color${forStore('—', ', ')}no paint to chip or peel!` : ''}
 
 📐 Highlights & Details:
 • Category: ${quote.category}

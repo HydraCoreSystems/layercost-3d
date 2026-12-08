@@ -1,3 +1,4 @@
+import { forStore } from './iapService';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
@@ -22,7 +23,7 @@ export async function exportSingleQuotePdf(
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>LayerCost 3D Quote — ${quote.productName}</title>
+  <title>LayerCost 3D Quote${forStore(' —', ':')} ${quote.productName}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0F172A; padding: 32px; max-width: 800px; margin: 0 auto; }
     .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #10B981; padding-bottom: 16px; margin-bottom: 24px; }
@@ -44,7 +45,7 @@ export async function exportSingleQuotePdf(
 <body>
   <div class="header">
     <div>
-      <div class="brand">LayerCost 3D — Production & Pricing Sheet</div>
+      <div class="brand">LayerCost 3D${forStore(' —', ':')} Production & Pricing Sheet</div>
       <div class="sub">Product: <strong>${quote.productName}</strong> (${quote.sku || 'No SKU'}) • Printer: ${printer.name}</div>
     </div>
     <div style="text-align: right; font-size: 12px; color: #64748B;">
@@ -167,7 +168,7 @@ export async function exportCatalogCheatSheetPdf(
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>LayerCost 3D — Live Auction & Craft Show Master Price Sheet</title>
+  <title>LayerCost 3D${forStore(' —', ':')} Live Auction & Craft Show Master Price Sheet</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0F172A; padding: 28px; }
     h1 { color: #047857; margin-bottom: 4px; font-size: 22px; }
@@ -179,7 +180,7 @@ export async function exportCatalogCheatSheetPdf(
   </style>
 </head>
 <body>
-  <h1>LayerCost 3D — Live Show & Retail Price Sheet</h1>
+  <h1>LayerCost 3D${forStore(' —', ':')} Live Show & Retail Price Sheet</h1>
   <div class="sub">Generated ${new Date().toLocaleDateString()} • Keep beside your phone during Whatnot / PalmStreet live shows or craft markets</div>
   <table>
     <thead>

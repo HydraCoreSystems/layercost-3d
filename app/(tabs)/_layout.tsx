@@ -225,7 +225,7 @@ export default function TabsLayout() {
           name="index"
           options={{
             title: 'Calculator',
-            headerTitle: `${settings.shopName} — Pricing`,
+            headerTitle: forStore(`${settings.shopName} — Pricing`, `${settings.shopName}: Pricing`),
             tabBarIcon: ({ focused }) => <TabIcon symbol="🧮" focused={focused} />,
           }}
         />
@@ -255,7 +255,7 @@ export default function TabsLayout() {
           name="studio"
           options={{
             title: 'Studio Pass',
-            headerTitle: 'Studio Pass — Ledger & AI Tools',
+            headerTitle: forStore('Studio Pass — Ledger & AI Tools', 'Studio Pass: Ledger & AI Tools'),
             tabBarIcon: ({ focused }) => <TabIcon symbol="🚀" focused={focused} />,
           }}
         />

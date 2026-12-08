@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
+import { forStore } from '../../src/services/iapService';
 import {
   analyzePrintQuote,
   BomLineItem,
@@ -997,7 +998,7 @@ export default function CalculatorScreen() {
             {/* Fee Breakdown Receipt */}
             <View style={styles.receiptBox}>
               <Text style={styles.receiptTitle}>
-                {pricing.marketplace.name} — Per-Order Ledger Breakdown
+                {pricing.marketplace.name}{forStore(' —', ':')} Per-Order Ledger Breakdown
               </Text>
               <View style={styles.receiptRow}>
                 <Text style={styles.receiptLabel}>Customer Pays (Item + Shipping)</Text>
