@@ -1,0 +1,43 @@
+name: Android screenshots (temporary)
+on:
+  push:
+    branches: [android-1.0.0]
+    paths: ["capture/**", ".github/workflows/zz-android-shots.yml"]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - run: npm ci && python3 capture/patch.py
+      - run: CI=1 npx expo prebuild --platform android --clean --no-install
+      - working-directory: android
+        env: { NODE_ENV: production }
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          script: |
+            adb install android/app/build/outputs/apk/release/app-release.apk
+            python3 capture/shoot.py
+      - name: Save screenshots to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mv shots "$RUNNER_TEMP/shots"
+          git checkout -q -- . && git clean -qfd -e node_modules -e android
+          mkdir -p store/play/raw && cp "$RUNNER_TEMP"/shots/*.png store/play/raw/
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add store && git commit -q -m "Android screenshot captures" && git pull -q --rebase && git push -q
