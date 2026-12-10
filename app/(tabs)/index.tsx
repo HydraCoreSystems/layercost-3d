@@ -340,7 +340,7 @@ export default function CalculatorScreen() {
     showToast(
       `✓ Logged batch of ${batchQty} (${Math.round(
         analysis.activeUnit.totalGramsForPlate
-      )}g deducted from spools, +$${pricing.plateTotalNetProfit.toFixed(2)} profit recorded)`
+      )}g deducted from spools, +$${pricing.plateTotalNetProfit.toFixed(2)} estimated profit logged)`
     );
   };
 
@@ -398,7 +398,7 @@ export default function CalculatorScreen() {
             onPress={() => setScanModalVisible(true)}
             style={[styles.importBtn, styles.importBtnAlt]}
           >
-            <Text style={styles.importBtnText}>📸 Scan Slicer Screen</Text>
+            <Text style={styles.importBtnText}>📋 Paste Slicer Text</Text>
           </Pressable>
         </View>
       </View>
@@ -1224,10 +1224,10 @@ export default function CalculatorScreen() {
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>
-              📸 Slicer Screen Reader (Bambu Studio / OrcaSlicer / PrusaSlicer)
+              📋 Paste Slicer Text (Bambu Studio, OrcaSlicer, PrusaSlicer)
             </Text>
             <Text style={styles.modalSub}>
-              Paste or scan text from your slicer preview window ({Platform.OS === 'android' ? 'or use Google Lens on your monitor' : 'or use iPhone Live Text camera on your monitor'}) to auto-extract Model Grams, AMS Flush/Purge Grams, and Print Time:
+              Paste the text from your slicer preview window to auto-extract Model Grams, AMS Flush/Purge Grams, and Print Time:
             </Text>
             <TextInput
               value={scanText}

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
+import { confirmReset } from '../../src/services/confirmReset';
 import { analyzePrintQuote } from '../../src/engine/pricingEngine';
 import {
   calculateThreeTierPricing,
@@ -143,7 +144,7 @@ export default function StudioScreen() {
           </Text>
         </View>
         <Text style={styles.heroTitle}>
-          Automated Spool Depletion, Tax Profit Ledger & AI Listing Copywriter
+          Automated Spool Depletion, Profit Log & Listing Copy Templates
         </Text>
         <Text style={styles.heroDesc}>
           Designed for active Etsy, Whatnot & Craft Show 3D print shops that want 1-tap inventory deduction and instant SEO listing copy.
@@ -166,7 +167,7 @@ export default function StudioScreen() {
           <View>
             <Text style={styles.sectionTitle}>1-Tap Print Batch Completion</Text>
             <Text style={styles.sectionSub}>
-              Deducts model + support + AMS purge grams from your active spools and records net profit in your tax ledger.
+              Deducts model + support + AMS purge grams from your active spools and adds an estimated profit entry to your profit log.
             </Text>
           </View>
         </View>
@@ -201,12 +202,12 @@ export default function StudioScreen() {
       <View style={styles.card}>
         <View style={styles.sectionHeaderRow}>
           <View>
-            <Text style={styles.sectionTitle}>Print Shop Profit & Tax Ledger</Text>
+            <Text style={styles.sectionTitle}>Print Shop Profit Log</Text>
             <Text style={styles.sectionSub}>
               Track year-to-date gross sales, platform fee deductions, COGS, and filament consumed.
             </Text>
           </View>
-          <TouchableOpacity style={styles.resetBtn} onPress={resetDemoData}>
+          <TouchableOpacity style={styles.resetBtn} onPress={() => confirmReset(resetDemoData)}>
             <Text style={styles.resetBtnText}>↻ Reset Demo</Text>
           </TouchableOpacity>
         </View>
@@ -224,7 +225,7 @@ export default function StudioScreen() {
             <Text style={[styles.kpiValue, { color: '#F59E0B' }]}>
               -${ledgerTotals.platformFees.toFixed(2)}
             </Text>
-            <Text style={styles.kpiSub}>Deductible expense</Text>
+            <Text style={styles.kpiSub}>Estimated from quotes</Text>
           </View>
           <View style={styles.kpiBox}>
             <Text style={styles.kpiLabel}>Production COGS</Text>
@@ -240,7 +241,7 @@ export default function StudioScreen() {
             <Text style={[styles.kpiValue, { color: '#10B981' }]}>
               ${ledgerTotals.netProfit.toFixed(2)}
             </Text>
-            <Text style={styles.kpiSub}>After all fees & costs</Text>
+            <Text style={styles.kpiSub}>Estimate, not tax advice</Text>
           </View>
         </View>
 
@@ -266,7 +267,7 @@ export default function StudioScreen() {
           </>
         ) : (
           <Text style={styles.sectionSub}>
-            The Tax & Net Profit Ledger is part of Studio Pass. Your logged jobs stay saved on this device and show again when Studio Pass is active.
+            The Profit Log is part of Studio Pass. Your logged jobs stay saved on this device and show again when Studio Pass is active.
           </Text>
         )}
       </View>
@@ -274,10 +275,10 @@ export default function StudioScreen() {
       {/* AI Marketplace Listing & Show Note Copywriter */}
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>
-          AI Marketplace Listing & Live Show Copywriter
+          Marketplace Listing & Live Show Copy Templates
         </Text>
         <Text style={styles.sectionSub}>
-          Automatically generated from your active quote ({currentQuote.productName}), materials, and 3-tier pricing.
+          Filled in from your active quote ({currentQuote.productName}), materials, and 3-tier pricing.
         </Text>
 
         {hasCopywriter ? (
@@ -354,7 +355,7 @@ export default function StudioScreen() {
           </>
         ) : (
           <Text style={styles.sectionSub}>
-            The AI listing copywriter is part of Studio Pass.
+            The listing copy templates are part of Studio Pass.
           </Text>
         )}
       </View>

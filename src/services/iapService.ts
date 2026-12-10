@@ -44,6 +44,7 @@ export const FREE_PLAN = {
     '1 filament slot cost calculator',
     '1 printer profile & electricity calculator',
     'Basic retail multiplier estimate',
+    'Product catalog & PDF price sheets (free on every plan)',
   ],
 };
 
@@ -55,13 +56,12 @@ export const APP_STORE_PRODUCTS: AppStoreProduct[] = [
     badge: 'POPULAR • PAY ONCE',
     priceString: '$8.99',
     billingPeriod: 'one-time',
-    headline: 'Complete 4-Slot AMS Batch Optimizer, Marketplace Fee Solver & PDF Price Sheets.',
+    headline: '4-Slot AMS Batch Optimizer, Marketplace Fee Solver, slicer file import and 3-tier pricing.',
     features: [
       '4-Slot AMS Multicolor Purge ("Poop") & Full-Plate Batch Optimizer',
       'Direct .gcode & .3mf Slicer File Auto-Import',
       'Reverse Fee Calculator (Etsy + Offsite Ads, Whatnot, PalmStreet, TikTok, eBay, Shopify)',
       '3-Tier Output: Live Auction Floor, Wholesale B2B & Retail Price',
-      'Unlimited Product Catalog & Printable PDF Price Sheets',
       'Unlimited Printers, Filament Spools & Hardware BOM Library',
     ],
   },
@@ -72,13 +72,13 @@ export const APP_STORE_PRODUCTS: AppStoreProduct[] = [
     badge: 'FULL BUSINESS SUITE',
     priceString: '$3.99 / month',
     billingPeriod: 'monthly',
-    headline: 'Everything in Pro + Automated Spool Depletion, Tax Profit Ledger & AI Listing Copy.',
+    headline: 'Everything in Pro + Automated Spool Depletion, Profit Log & Listing Copy Templates.',
     features: [
       'Includes ALL LayerCost Pro features',
       '1-Tap Print Batch Completion & Automatic Spool Gram Depletion',
       'Low-Filament Mid-Plate Runout Warnings',
-      'Print Shop Tax & Net Profit Ledger (tracks COGS, deductible fees & kg used)',
-      'AI Etsy 140-Char SEO Title, Whatnot Show Note & Tag Generator',
+      'Profit Log (estimates COGS, marketplace fees & kg used from your quotes)',
+      'Listing Copy Templates: Etsy 140-Char Title, Whatnot Show Note & Tags (built from your quote, no AI service)',
     ],
   },
   {
@@ -88,11 +88,11 @@ export const APP_STORE_PRODUCTS: AppStoreProduct[] = [
     badge: 'BEST VALUE • SAVE 37%',
     priceString: '$29.99 / year',
     billingPeriod: 'annual',
-    headline: 'Full year of Studio Pass ($2.49/mo effective) for active 3D print sellers.',
+    headline: 'Full year of Studio Pass ($2.50/mo effective) for active 3D print sellers.',
     features: [
       'Includes ALL LayerCost Pro & Studio Pass features',
       'Save 37% compared to monthly billing',
-      'Full year of Tax & Profit Ledger + Unlimited AI Listing Copy',
+      'Full year of Profit Log + Listing Copy Templates',
     ],
   },
 ];
@@ -180,8 +180,8 @@ export const TERMS_OF_USE_TEXT = `LayerCost 3D Terms of Use & EULA (Effective No
 ${forStore('LayerCost 3D grants you a personal, non-transferable license to use the application on any Apple-branded or compatible device that you own or control, subject to the Apple Standard End User License Agreement (EULA).', GOOGLE_PLAY_WORDING.license)}
 
 2. Subscriptions & Pro Unlock:
-• LayerCost Pro ($8.99) is a one-time non-consumable lifetime unlock of core calculator and catalog features.
-• LayerCost Studio Pass ($3.99/month or $29.99/year) is an optional auto-renewing subscription that unlocks automated spool inventory depletion, tax ledger tracking, and AI listing generation. ${forStore('You may cancel auto-renewal at any time in your device\'s App Store Settings.', GOOGLE_PLAY_WORDING.cancel)}
+• LayerCost Pro ($8.99) is a one-time non-consumable lifetime unlock of the 4-slot AMS batch optimizer, slicer file import, 3-tier pricing and unlimited printers and spools. The product catalog and PDF price sheets are free on every plan.
+• LayerCost Studio Pass ($3.99/month or $29.99/year) is an optional auto-renewing subscription that unlocks automated spool inventory depletion, profit log tracking, and listing copy templates. ${forStore('You may cancel auto-renewal at any time in your device\'s App Store Settings.', GOOGLE_PLAY_WORDING.cancel)}
 
 3. Pricing Estimates Disclaimer:
 LayerCost 3D provides cost and marketplace fee calculations based on user-supplied parameters and published platform fee schedules. Always verify final shipping labels and tax obligations for your jurisdiction.`;

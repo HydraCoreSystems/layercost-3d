@@ -203,7 +203,7 @@ export default function TabsLayout() {
                 style={styles.themeBtn}
               >
                 <Text style={styles.themeBtnText}>
-                  {isLight ? '🌙 Dark' : '☀️ Light'}
+                  {Platform.OS === 'android' ? (isLight ? '🌙' : '☀️') : isLight ? '🌙 Dark' : '☀️ Light'}
                 </Text>
               </Pressable>
               <Pressable
@@ -225,7 +225,7 @@ export default function TabsLayout() {
           name="index"
           options={{
             title: 'Calculator',
-            headerTitle: forStore(`${settings.shopName} — Pricing`, `${settings.shopName}: Pricing`),
+            headerTitle: forStore(`${settings.shopName} — Pricing`, 'Pricing'),
             tabBarIcon: ({ focused }) => <TabIcon symbol="🧮" focused={focused} />,
           }}
         />
@@ -233,7 +233,7 @@ export default function TabsLayout() {
           name="catalog"
           options={{
             title: 'Catalog & Live',
-            headerTitle: 'Product Catalog & Auction Floor',
+            headerTitle: forStore('Product Catalog & Auction Floor', 'Catalog & Live'),
             tabBarIcon: ({ focused }) => <TabIcon symbol="🏷️" focused={focused} />,
           }}
         />
@@ -241,7 +241,7 @@ export default function TabsLayout() {
           name="garage"
           options={{
             title: 'Spools & Fleet',
-            headerTitle: 'Printers, Spools & Hardware BOM',
+            headerTitle: forStore('Printers, Spools & Hardware BOM', 'Spools & Fleet'),
             tabBarBadge: lowStockCount > 0 ? lowStockCount : undefined,
             tabBarBadgeStyle: {
               backgroundColor: '#F59E0B',
@@ -255,7 +255,7 @@ export default function TabsLayout() {
           name="studio"
           options={{
             title: 'Studio Pass',
-            headerTitle: forStore('Studio Pass — Ledger & AI Tools', 'Studio Pass: Ledger & AI Tools'),
+            headerTitle: forStore('Studio Pass — Ledger & AI Tools', 'Studio Pass'),
             tabBarIcon: ({ focused }) => <TabIcon symbol="🚀" focused={focused} />,
           }}
         />
@@ -263,7 +263,7 @@ export default function TabsLayout() {
           name="settings"
           options={{
             title: 'Settings',
-            headerTitle: 'Shop Setup, Theme & Backup',
+            headerTitle: forStore('Shop Setup, Theme & Backup', 'Settings'),
             tabBarIcon: ({ focused }) => <TabIcon symbol="⚙️" focused={focused} />,
           }}
         />

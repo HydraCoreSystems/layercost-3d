@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
+import { confirmReset } from '../../src/services/confirmReset';
 
 const REGION_ELECTRICITY_PRESETS = [
   { label: '🇺🇸 US National Avg ($0.14/kWh)', rate: 0.14, region: 'US National Average' },
@@ -259,10 +260,10 @@ export default function SettingsScreen() {
       {/* Data Backup & Reset */}
       <View style={[styles.card, isLight && styles.cardLight]}>
         <Text style={[styles.sectionTitle, isLight && styles.textDark]}>
-          💾 Crash-Proof Shop Backup & Restore
+          💾 Shop Data on This Device
         </Text>
         <Text style={styles.sectionSub}>
-          Export all printers ({printers.length}), spools ({spools.length}), hardware BOM ({hardware.length}), catalog products ({catalog.length}), and ledger jobs ({completedJobs.length}).
+          Saved on this device: printers ({printers.length}), spools ({spools.length}), hardware BOM ({hardware.length}), catalog products ({catalog.length}), and profit log jobs ({completedJobs.length}). File backup export is available in the web version only.
         </Text>
 
         <View style={styles.buttonRow}>
@@ -271,7 +272,7 @@ export default function SettingsScreen() {
               <Text style={styles.greenBtnText}>⬇️ Export Full Shop Backup (.json)</Text>
             </TouchableOpacity>
           )}
-          <TouchableOpacity style={styles.dangerBtn} onPress={resetDemoData}>
+          <TouchableOpacity style={styles.dangerBtn} onPress={() => confirmReset(resetDemoData)}>
             <Text style={styles.dangerBtnText}>↺ Reset to Factory Demo Data</Text>
           </TouchableOpacity>
         </View>
