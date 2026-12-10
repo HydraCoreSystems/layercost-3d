@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 env:
-  TAG: android-1.0.0
+  TAG: android-1.0.0-2
 
 jobs:
   build:
@@ -41,7 +41,7 @@ jobs:
           KS="$RUNNER_TEMP/upload.keystore"
           if [ -n "$KS_B64" ]; then
             printf '%s' "$KS_B64" | base64 --decode > "$KS"
-            MODE=release; NAME=layercost3d-1.0.0-1.aab
+            MODE=release; NAME=layercost3d-1.0.0-2.aab
           else
             export KS_PASS="$(openssl rand -hex 16)"; export KEY_PASS="$KS_PASS" KEY_ALIAS=rehearsal
             keytool -genkeypair -keystore "$KS" -storepass:env KS_PASS -keypass:env KEY_PASS -alias rehearsal -dname CN=Rehearsal -keyalg RSA -keysize 2048 -validity 2
@@ -71,4 +71,4 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "$TAG" "$AAB" "$RUNNER_TEMP/android-verify.txt" store/play/*.png --target "$GITHUB_SHA" \
-            --title "LayerCost 3D Android 1.0.0 (1)" --notes "Built from $GITHUB_SHA in run $GITHUB_RUN_ID."
+            --title "LayerCost 3D Android 1.0.0 (2)" --notes "Built from $GITHUB_SHA in run $GITHUB_RUN_ID."

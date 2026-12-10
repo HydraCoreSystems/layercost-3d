@@ -206,7 +206,7 @@ export default function GarageScreen() {
                           { backgroundColor: spool.colorHex || '#38BDF8' },
                         ]}
                       />
-                      <View>
+                      <View style={{ flex: 1, flexShrink: 1 }}>
                         <Text style={styles.itemTitle}>{spool.name}</Text>
                         <Text style={styles.itemMeta}>
                           {spool.brand} • {spool.material} • ${spool.spoolPrice.toFixed(2)} /{' '}

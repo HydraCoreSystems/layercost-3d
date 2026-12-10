@@ -9,7 +9,7 @@ java -jar "$BT" validate --bundle="$AAB" >/dev/null && echo "ok   bundletool val
 java -jar "$BT" dump manifest --bundle="$AAB" > "$W/m.xml"
 attr() { sed -n "s/.*$1=\"\([^\"]*\)\".*/\1/p" "$W/m.xml" | sed -n 1p; }
 check package "$(attr 'package')" com.layercost3d.app
-check versionCode "$(attr 'android:versionCode')" 1
+check versionCode "$(attr 'android:versionCode')" "${EXPECT_VERSION_CODE:-2}"
 check versionName "$(attr 'android:versionName')" 1.0.0
 echo "     targetSdk: $(attr 'android:targetSdkVersion')"
 if grep -q 'android:debuggable="true"' "$W/m.xml"; then echo "FAIL debuggable"; FAIL=1; else echo "ok   not debuggable"; fi
