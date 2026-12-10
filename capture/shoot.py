@@ -31,11 +31,11 @@ def shot(name):
 
 shot_prefix = 'w360-'
 def sh(n): shot(shot_prefix + n)
-adb('shell', 'wm', 'size', '1080x2160'); adb('shell', 'wm', 'density', '480')
+adb('shell', 'wm', 'size', '1080x2160'); adb('shell', 'wm', 'density', '480'); time.sleep(20); tap('Wait', required=False)
 def launch():
     adb('shell', 'am', 'force-stop', 'com.layercost3d.app')
-    adb('shell', 'am', 'start', '-n', 'com.layercost3d.app/.MainActivity'); time.sleep(15)
-    tap('Skip Intro', required=False); tap('Skip', required=False)
+    adb('shell', 'am', 'start', '-n', 'com.layercost3d.app/.MainActivity'); time.sleep(20)
+    tap('Wait', required=False, wait=1); tap('Skip Intro', required=False); tap('Skip', required=False)
 launch(); tap('FREE TIER'); sh('plans-top')
 swipe(700); sh('plans-mid'); swipe(700); sh('plans-low')
 launch(); sh('calculator-top')
