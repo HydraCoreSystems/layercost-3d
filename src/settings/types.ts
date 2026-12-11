@@ -24,6 +24,8 @@ export interface BriefInput {
   layerHeightMm: number | null; // what the person has now, if known
   material: string | null; // e.g. PLA, PETG, ABS
   useText: string; // free text of what the part is for
+  /** Chosen on screen. 'safety' always refuses. */
+  useClass?: 'display' | 'light' | 'load' | 'safety';
   thicknessMm: number | null; // for top and bottom layers
   machine: {
     enclosed: boolean | null;

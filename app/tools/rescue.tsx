@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, Text } from 'react-native';
 import { ToolScreen, Card, H, P, Field, Btn, Chips, num, todayIso, s } from '../../src/ui/toolsUi';
-import { rescue, type RescuePlan } from '../../src/rescue/rescue';
+import { rescue, RESCUABLE, type RescuePlan } from '../../src/rescue/rescue';
 import { OUTCOME_LABEL, type OutcomeResult } from '../../src/perks/perks';
 import { useEntitlement } from '../../src/services/EntitlementProvider';
 
 type Tri = 'yes' | 'no' | 'unknown';
 const TRI = [{ id: 'yes' as Tri, label: 'Yes' }, { id: 'no' as Tri, label: 'No' }, { id: 'unknown' as Tri, label: 'Not sure' }];
 const toBool = (t: Tri) => (t === 'yes' ? true : t === 'no' ? false : null);
-const RESULTS = (Object.keys(OUTCOME_LABEL) as OutcomeResult[]).filter((k) => k !== 'worked').map((k) => ({ id: k, label: OUTCOME_LABEL[k] }));
+const RESULTS = RESCUABLE.map((k) => ({ id: k, label: OUTCOME_LABEL[k] }));
 
 export default function RescueScreen() {
   const { requireFeature } = useEntitlement();

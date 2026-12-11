@@ -50,6 +50,19 @@ describe('decide', () => {
       expect(r.lines).toHaveLength(0);
     }
   });
+  it('passes harmless uses that share a word with a refusal', () => {
+    for (const t of ['model car for a shelf', 'desk brace for a monitor arm', 'bottle opener keychain', 'toy car wheel']) {
+      expect(decide({ ...base, useText: t }).refused, t).toBeNull();
+    }
+  });
+  it('the use class safety refuses whatever the words say', () => {
+    expect(decide({ ...base, useText: 'a clip', useClass: 'safety' }).refused).not.toBeNull();
+  });
+  it('rejects an invalid temperature pair and reads blends honestly', () => {
+    const r = decide({ ...base, spoolRangeC: { min: 260, max: 200 } });
+    expect(r.lines.find((l) => l.setting === 'Nozzle temperature range')?.value).toBeNull();
+    expect(decide({ ...base, material: 'PLA+PETG' }).warnings.join(' ')).toMatch(/blends/);
+  });
   it('does not refuse on harmless words', () => {
     expect(decide({ ...base, useText: 'cable clip for my desk' }).refused).toBeNull();
   });
