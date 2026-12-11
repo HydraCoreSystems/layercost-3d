@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Alert,
   Platform,
   ScrollView,
   StyleSheet,
@@ -11,6 +12,7 @@ import {
 } from 'react-native';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
 import { confirmReset } from '../../src/services/confirmReset';
+import { BACKUP_REASON_TEXT, exportBackup, pickBackup } from '../../src/services/backupFiles';
 
 const REGION_ELECTRICITY_PRESETS = [
   { label: '🇺🇸 US National Avg ($0.14/kWh)', rate: 0.14, region: 'US National Average' },
@@ -39,26 +41,49 @@ export default function SettingsScreen() {
 
   const isLight = settings.themeMode === 'light';
 
-  const handleExportBackupWeb = () => {
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        settings,
-        printers,
-        spools,
-        hardware,
-        catalog,
-        completedJobs,
+  const notice = (title: string, message: string) => {
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined') window.alert(`${title}\n${message}`);
+    } else Alert.alert(title, message);
+  };
+  const everything = useLayerCost();
+
+  const handleExportBackup = async () => {
+    try {
+      const { splashVisible, wizardVisible, ...saveable } = everything as any;
+      const data: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(saveable)) if (typeof v !== 'function') data[k] = v;
+      const result = await exportBackup(data);
+      if (result === 'unavailable') notice('Backup', 'Sharing is not available on this device.');
+    } catch (err: any) {
+      notice('Backup', err?.message || 'The backup could not be written.');
+    }
+  };
+
+  const handleRestoreBackup = async () => {
+    try {
+      const result = await pickBackup();
+      if (!result) return;
+      if (!result.ok) {
+        notice('Restore', BACKUP_REASON_TEXT[result.reason]);
+        return;
+      }
+      const when = result.exportedAt ? ` made ${result.exportedAt.slice(0, 10)}` : '';
+      const apply = () => {
+        everything.restoreFromBackupData(result.data);
+        notice('Restore', 'Your shop data was restored from the backup.');
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {
-        type: 'application/json',
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `LayerCost-3D-Backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const message = `This replaces the printers, spools, catalog and logs on this device with the backup${when}. It cannot be undone, so make a backup of this device first if you need one.`;
+      if (Platform.OS === 'web') {
+        if (typeof window !== 'undefined' && window.confirm(message)) apply();
+      } else {
+        Alert.alert('Restore this backup?', message, [
+          { text: 'Keep what I have', style: 'cancel' },
+          { text: 'Restore', style: 'destructive', onPress: apply },
+        ]);
+      }
+    } catch (err: any) {
+      notice('Restore', err?.message || 'The backup could not be read.');
     }
   };
 
@@ -263,15 +288,16 @@ export default function SettingsScreen() {
           💾 Shop Data on This Device
         </Text>
         <Text style={styles.sectionSub}>
-          Saved on this device: printers ({printers.length}), spools ({spools.length}), hardware BOM ({hardware.length}), catalog products ({catalog.length}), and profit log jobs ({completedJobs.length}). File backup export is available in the web version only.
+          Saved on this device: printers ({printers.length}), spools ({spools.length}), hardware BOM ({hardware.length}), catalog products ({catalog.length}), and profit log jobs ({completedJobs.length}).
         </Text>
 
         <View style={styles.buttonRow}>
-          {Platform.OS === 'web' && (
-            <TouchableOpacity style={styles.greenBtn} onPress={handleExportBackupWeb}>
-              <Text style={styles.greenBtnText}>⬇️ Export Full Shop Backup (.json)</Text>
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity style={styles.greenBtn} onPress={handleExportBackup}>
+            <Text style={styles.greenBtnText}>⬇️ Save a Backup File</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.greenBtn} onPress={handleRestoreBackup}>
+            <Text style={styles.greenBtnText}>⬆️ Restore From a Backup File</Text>
+          </TouchableOpacity>
           <TouchableOpacity style={styles.dangerBtn} onPress={() => confirmReset(resetDemoData)}>
             <Text style={styles.dangerBtnText}>↺ Reset to Factory Demo Data</Text>
           </TouchableOpacity>

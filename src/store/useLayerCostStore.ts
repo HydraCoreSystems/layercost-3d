@@ -1,3 +1,5 @@
+import { CURRENT_SCHEMA_VERSION, emptyExtras, migrateSave, readExtras, type SaveExtras } from '../records/migrations';
+import type { JobLedgerEntry, MachineRecord, SliceReceipt, SpoolRecord } from '../records/types';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   FilamentSpool,
@@ -423,7 +425,7 @@ export const DEFAULT_COMPLETED_JOBS: CompletedPrintJob[] = [
 
 const STORAGE_KEY = 'layercost_3d_state_v1';
 
-interface PersistedState {
+interface PersistedState extends SaveExtras {
   membershipTier: MembershipTier;
   onboardingCompleted: boolean;
   settings: ShopSettings;
@@ -460,6 +462,13 @@ interface LayerCostContextValue extends PersistedState {
   deleteHardware: (id: string) => void;
   logCompletedBatch: (entry: Omit<CompletedPrintJob, 'id' | 'dateIso'>, slotDeductions: Array<{ spoolId: string; grams: number }>) => void;
   resetDemoData: () => void;
+  /** Replaces shop data with a backup the person has already confirmed. Never changes the plan tier. */
+  restoreFromBackupData: (data: Record<string, unknown>) => void;
+  addSliceReceipt: (receipt: SliceReceipt) => void;
+  upsertMachine: (machine: MachineRecord) => void;
+  upsertSpoolRecord: (record: SpoolRecord) => void;
+  addLedgerEntry: (entry: JobLedgerEntry) => void;
+  setShopTimeZone: (zone: string | null) => void;
 }
 
 const LayerCostContext = createContext<LayerCostContextValue | null>(null);
@@ -474,20 +483,43 @@ export function parsePersistedState(raw: string | null): PersistedState | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
-    return {
-      membershipTier: 'free',
-      onboardingCompleted: Boolean(parsed.onboardingCompleted),
-      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-      printers: Array.isArray(parsed.printers) && parsed.printers.length ? parsed.printers : DEFAULT_PRINTERS,
-      spools: Array.isArray(parsed.spools) && parsed.spools.length ? parsed.spools : DEFAULT_SPOOLS,
-      hardware: Array.isArray(parsed.hardware) && parsed.hardware.length ? parsed.hardware : DEFAULT_HARDWARE,
-      currentQuote: parsed.currentQuote || DEFAULT_CURRENT_QUOTE,
-      catalog: Array.isArray(parsed.catalog) && parsed.catalog.length ? parsed.catalog : DEFAULT_CATALOG,
-      completedJobs: Array.isArray(parsed.completedJobs) ? parsed.completedJobs : DEFAULT_COMPLETED_JOBS,
-    };
+    const migrated = migrateSave(parsed);
+    // A save written by a newer build is left alone. See isNewerSave.
+    if (!migrated.ok) return null;
+    return stateFromSave(migrated.save);
   } catch {
     return null;
   }
+}
+
+/** True when the saved text was written by a newer build than this one. Saving must then stop. */
+export function isNewerSave(raw: string | null): boolean {
+  if (!raw) return false;
+  try {
+    return !migrateSave(JSON.parse(raw)).ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Builds state from a migrated save. A list that is present is trusted, even when empty:
+ * a person who deleted every spool keeps zero spools. Defaults fill only keys that are missing.
+ */
+function stateFromSave(save: Record<string, any>): PersistedState {
+  const list = <T,>(v: unknown, fallback: T[]): T[] => (Array.isArray(v) ? (v as T[]) : fallback);
+  return {
+    ...readExtras(save),
+    membershipTier: 'free',
+    onboardingCompleted: Boolean(save.onboardingCompleted),
+    settings: { ...DEFAULT_SETTINGS, ...(save.settings || {}) },
+    printers: list(save.printers, DEFAULT_PRINTERS),
+    spools: list(save.spools, DEFAULT_SPOOLS),
+    hardware: list(save.hardware, DEFAULT_HARDWARE),
+    currentQuote: save.currentQuote || DEFAULT_CURRENT_QUOTE,
+    catalog: list(save.catalog, DEFAULT_CATALOG),
+    completedJobs: list(save.completedJobs, DEFAULT_COMPLETED_JOBS),
+  };
 }
 
 function loadInitialState(): PersistedState {
@@ -501,6 +533,7 @@ function loadInitialState(): PersistedState {
     }
   }
   return {
+    ...emptyExtras(),
     membershipTier: 'free',
     onboardingCompleted: false,
     settings: DEFAULT_SETTINGS,
@@ -521,6 +554,15 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
   const [wizardVisible, setWizardVisible] = useState<boolean>(false);
 
   const saverRef = useRef<DebouncedSaver | null>(null);
+  // If the saved data came from a newer build, never overwrite it with this build's shape.
+  const saveBlockedRef = useRef<boolean>(false);
+  if (saveBlockedRef.current === false) {
+    try {
+      saveBlockedRef.current = isNewerSave(getKvStorage()?.getItem(STORAGE_KEY) ?? null);
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   useEffect(() => {
     const kv = getKvStorage();
@@ -538,7 +580,8 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    saverRef.current?.save(JSON.stringify(state));
+    if (saveBlockedRef.current) return;
+    saverRef.current?.save(JSON.stringify({ ...state, schemaVersion: CURRENT_SCHEMA_VERSION }));
   }, [state]);
 
   // Stable identity on purpose: the billing layer lists it as an effect dependency.
@@ -692,8 +735,28 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const restoreFromBackupData = (data: Record<string, unknown>) => {
+    const migrated = migrateSave(data);
+    if (!migrated.ok) return;
+    saveBlockedRef.current = false;
+    setState((prev) => ({ ...stateFromSave(migrated.save), membershipTier: prev.membershipTier, onboardingCompleted: true }));
+  };
+
+  const addSliceReceipt = (receipt: SliceReceipt) =>
+    setState((prev) => ({ ...prev, sliceReceipts: [receipt, ...prev.sliceReceipts].slice(0, 200) }));
+  const upsertById = <T extends { id: string }>(list: T[], item: T): T[] =>
+    list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [item, ...list];
+  const upsertMachine = (machine: MachineRecord) =>
+    setState((prev) => ({ ...prev, machines: upsertById(prev.machines, machine) }));
+  const upsertSpoolRecord = (record: SpoolRecord) =>
+    setState((prev) => ({ ...prev, spoolRecords: upsertById(prev.spoolRecords, record) }));
+  const addLedgerEntry = (entry: JobLedgerEntry) =>
+    setState((prev) => ({ ...prev, jobLedger: [entry, ...prev.jobLedger] }));
+  const setShopTimeZone = (zone: string | null) => setState((prev) => ({ ...prev, shopTimeZone: zone }));
+
   const resetDemoData = () => {
     setState((prev) => ({
+      ...emptyExtras(),
       membershipTier: prev.membershipTier,
       onboardingCompleted: true,
       settings: DEFAULT_SETTINGS,
@@ -795,6 +858,12 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
         deleteHardware,
         logCompletedBatch,
         resetDemoData,
+        restoreFromBackupData,
+        addSliceReceipt,
+        upsertMachine,
+        upsertSpoolRecord,
+        addLedgerEntry,
+        setShopTimeZone,
       },
     },
     children
