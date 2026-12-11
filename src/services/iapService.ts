@@ -177,7 +177,7 @@ LayerCost 3D stores your printer profiles, filament spool inventory, product cat
 These files are read on your device only. Your models and sliced files are never uploaded. LayerCost keeps the numbers it reads, not the file.
 
 3. Printer connection (Moonraker):
-If you enter a printer address, LayerCost reads job information from that printer on your local network. It is read only and nothing goes to us or to any server on the internet. The connection uses plain HTTP, which is not encrypted, so anyone on the same network could read it. If you enter a printer API key, it is kept on this device and is sent to the printer over that plain HTTP connection. Use this only on a network you trust.
+If you enter a printer address, LayerCost reads job information from that printer on your local network. It is read only and nothing goes to us or to any server on the internet. The connection uses plain HTTP, which is not encrypted, so anyone on the same network could read it. If you enter a printer API key, it is held in memory only while the printer history screen is open and is never saved. It is sent to the printer over that plain HTTP connection, so use this only on a network you trust. If you type an address that starts with https, LayerCost still connects over plain HTTP and says so on the screen.
 
 4. Backups:
 A backup is a file you create and save yourself. LayerCost does not send it anywhere. It does not contain your purchase or trial status.
@@ -188,7 +188,10 @@ The 30 day Studio trial is recorded on this device only. Deleting the app or cha
 6. Permissions:
 LayerCost does not use your camera or ask for access to your photos or storage. Files are opened with the system file picker.
 
-7. In-App Purchases:
+7. Source links:
+Some screens show links to public pages, such as the Open Filament Database and maker help pages. A link opens only when you tap it, in your browser. That site can see your visit. LayerCost sends it nothing from your shop.
+
+8. In-App Purchases:
 ${forStore('All payment transactions and subscription management are processed securely by Apple via StoreKit / App Store. LayerCost 3D never receives or stores your credit card or Apple ID billing details.', GOOGLE_PLAY_WORDING.privacyPurchases)}`;
 
 export const TERMS_OF_USE_TEXT = `LayerCost 3D Terms of Use & EULA (Effective December 2026)

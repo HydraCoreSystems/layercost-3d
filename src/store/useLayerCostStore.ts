@@ -1,6 +1,6 @@
-import { checkBackupBody } from '../records/validate';
+import { checkBackupBody, repairQuote } from '../records/validate';
 import { cleanList, validPrinter, validSpool, validHardware, validQuote, validJob, validSettings } from '../records/validate';
-import { withoutSeededSamples, restoreDeductions, isDuplicateTap } from '../records/ledger';
+import { withoutSeededSamples, restoreDeductions, isDuplicateTap, applyDeductions, editProduction } from '../records/ledger';
 import { claimFreeJob, effectiveTier as computeEffectiveTier, startTrial as startTrialRule, type OutcomeEntry, type PerkState } from '../perks/perks';
 import { CURRENT_SCHEMA_VERSION, emptyExtras, migrateSave, readExtras, type SaveExtras } from '../records/migrations';
 import type { JobLedgerEntry, MachineRecord, SliceReceipt, SpoolRecord } from '../records/types';
@@ -442,6 +442,7 @@ interface LayerCostContextValue extends PersistedState {
   deleteHardware: (id: string) => void;
   removeCompletedJob: (id: string) => void;
   replaceCompletedJob: (job: CompletedPrintJob) => void;
+  editProductionJob: (id: string, deductions: Array<{ spoolId: string; grams: number }>) => string | null;
   logCompletedBatch: (entry: Omit<CompletedPrintJob, 'id' | 'dateIso'>, slotDeductions: Array<{ spoolId: string; grams: number }>) => void;
   resetDemoData: () => void;
   /** Replaces shop data with a backup the person has already confirmed. Never changes the plan tier. */
@@ -505,8 +506,8 @@ function stateFromSave(save: Record<string, any>): PersistedState {
     printers: cleanList<PrinterProfile>(save.printers, validPrinter, DEFAULT_PRINTERS),
     spools: cleanList<FilamentSpool>(save.spools, validSpool, DEFAULT_SPOOLS),
     hardware: cleanList<HardwareItem>(save.hardware, validHardware, DEFAULT_HARDWARE),
-    currentQuote: validQuote(save.currentQuote) ? (save.currentQuote as PrintQuoteInput) : DEFAULT_CURRENT_QUOTE,
-    catalog: Array.isArray(save.catalog) ? (save.catalog as unknown[]).filter(validQuote) as PrintQuoteInput[] : DEFAULT_CATALOG,
+    currentQuote: validQuote(repairQuote(save.currentQuote)) ? (repairQuote(save.currentQuote) as PrintQuoteInput) : DEFAULT_CURRENT_QUOTE,
+    catalog: Array.isArray(save.catalog) ? (save.catalog as unknown[]).map(repairQuote).filter(validQuote) as PrintQuoteInput[] : DEFAULT_CATALOG,
     completedJobs: withoutSeededSamples(Array.isArray(save.completedJobs) ? (save.completedJobs as unknown[]).filter(validJob) as CompletedPrintJob[] : DEFAULT_COMPLETED_JOBS),
   };
 }
@@ -703,24 +704,14 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
     };
     setState((prev) => {
       if (isDuplicateTap(prev.completedJobs, entry, Date.now())) return prev;
-      const deductMap = new Map<string, number>();
-      for (const d of slotDeductions) {
-        if (d.spoolId && d.grams > 0) {
-          deductMap.set(d.spoolId, (deductMap.get(d.spoolId) || 0) + d.grams);
-        }
-      }
-      const nextSpools = prev.spools.map((spool) => {
-        const used = deductMap.get(spool.id) || 0;
-        if (used <= 0) return spool;
-        return {
-          ...spool,
-          remainingGrams: Math.max(0, Math.round(spool.remainingGrams - used)),
-        };
-      });
+      const { spools: nextSpools, actual } = applyDeductions(prev.spools, slotDeductions);
+      const stored: CompletedPrintJob = (entry as any).kind === 'production'
+        ? { ...newJob, deductions: actual, totalGramsDeducted: actual.reduce((t, d) => t + d.grams, 0) }
+        : newJob;
       return {
         ...prev,
         spools: nextSpools,
-        completedJobs: [newJob, ...prev.completedJobs],
+        completedJobs: [stored, ...prev.completedJobs],
       };
     });
   };
@@ -729,6 +720,21 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => prev.completedJobs.some((j) => j.id === job.id)
       ? { ...prev, completedJobs: prev.completedJobs.map((j) => (j.id === job.id ? job : j)) }
       : prev);
+  };
+
+  const editProductionJob = (id: string, deductions: Array<{ spoolId: string; grams: number }>): string | null => {
+    const job = state.completedJobs.find((j) => j.id === id);
+    if (!job) return 'That entry is gone.';
+    const check = editProduction(state.spools, job as any, deductions);
+    if ('error' in check) return check.error;
+    setState((prev) => {
+      const j = prev.completedJobs.find((x) => x.id === id);
+      if (!j) return prev;
+      const r = editProduction(prev.spools, j as any, deductions);
+      if ('error' in r) return prev;
+      return { ...prev, spools: r.spools, completedJobs: prev.completedJobs.map((x) => (x.id === id ? (r.job as any) : x)) };
+    });
+    return null;
   };
 
   const removeCompletedJob = (id: string) => {
@@ -848,7 +854,8 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
       printers,
       currentQuote: {
         ...prev.currentQuote,
-        printerId: printers[0].id,
+        // Keep the chosen printer only if it still exists. Never assign the first one.
+        printerId: printers.some((p) => p.id === prev.currentQuote.printerId) ? prev.currentQuote.printerId : '',
       },
     }));
   };
@@ -882,6 +889,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
         logCompletedBatch,
         removeCompletedJob,
         replaceCompletedJob,
+        editProductionJob,
         resetDemoData,
         restoreFromBackupData,
         addSliceReceipt,

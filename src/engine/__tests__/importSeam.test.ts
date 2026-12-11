@@ -119,11 +119,11 @@ describe('3mf attribute order and bad entries', () => {
     expect(r.ok).toBe(true);
     if (r.ok) { expect(r.receipt.printSeconds.value).toBe(1800); expect(r.receipt.slots[0].grams.value).toBe(12.5); }
   });
-  it('drops absurd values and keeps the slicer slot numbers', () => {
+  it('keeps an absurd entry as an unknown slot and keeps the slicer slot numbers', () => {
     const xml = `<config><plate><metadata key="prediction" value="99999999999"/><filament id="1" used_g="9999999" type="PLA"/><filament id="2" used_g="10" type="PETG"/></plate></config>`;
     const r = receiptFromFile(mk(xml), 'a.3mf');
     expect(r.ok).toBe(true);
-    if (r.ok) { expect(r.receipt.printSeconds.value).toBeNull(); expect(r.receipt.slots).toHaveLength(1); expect(r.receipt.slots[0].slot).toBe(2); }
+    if (r.ok) { expect(r.receipt.printSeconds.value).toBeNull(); expect(r.receipt.slots).toHaveLength(2); expect(r.receipt.slots[0].grams.value).toBeNull(); expect(r.receipt.slots[1].slot).toBe(2); expect(r.receipt.totalGrams.value).toBeNull(); }
   });
 });
 

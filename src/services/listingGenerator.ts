@@ -1,6 +1,8 @@
 import { forStore } from './iapService';
 import { FilamentSpool, PrintQuoteInput } from '../engine/pricingEngine';
-import { ThreeTierPricingResult } from '../engine/marketplaceFees';
+
+/** Prices the show note may print. Each is named for the room or channel it was priced on. */
+export interface ShowNotePrices { floor: number; floorRoom: string; retail: number; retailChannel: string }
 
 export interface GeneratedListingCopy {
   etsyTitle: string;
@@ -11,23 +13,28 @@ export interface GeneratedListingCopy {
 
 export function generateMarketplaceListingCopy(
   quote: PrintQuoteInput,
-  pricing: ThreeTierPricingResult,
-  spools: FilamentSpool[]
+  spools: FilamentSpool[],
+  prices: ShowNotePrices
 ): GeneratedListingCopy {
   const usedSpools = quote.filamentSlots
     .map((slot) => spools.find((s) => s.id === slot.spoolId))
     .filter(Boolean) as FilamentSpool[];
 
-  const materials = Array.from(new Set(usedSpools.map((s) => s.material))).join(' & ') || 'PLA';
-  const colors = Array.from(new Set(usedSpools.map((s) => s.colorName))).join(' + ') || 'Custom Color';
+  // Nothing is invented. With no spool chosen, the material and color words are left out.
+  const materialsRaw = Array.from(new Set(usedSpools.map((s) => s.material))).join(' & ');
+  const colorsRaw = Array.from(new Set(usedSpools.map((s) => s.colorName))).join(' + ');
+  const materials = materialsRaw;
+  const colors = colorsRaw;
+  const withSpec = colors && materials ? ` | ${colors} (${materials})` : '';
+  const madeIn = materials ? ` in ${materials}${colors ? ` (${colors})` : ''}` : '';
   const isMulticolor = quote.filamentSlots.length > 1;
 
-  const etsyTitle = `${quote.productName} | ${isMulticolor ? 'Multi-Color ' : ''}3D Printed ${quote.category} | Custom ${colors} (${materials})`.slice(
+  const etsyTitle = `${quote.productName} | ${isMulticolor ? 'Multi-Color ' : ''}3D Printed ${quote.category}${withSpec ? ` | Custom ${colors} (${materials})` : ''}`.slice(
     0,
     140
   );
 
-  const whatnotShowNote = `🔥 ${quote.productName} (${quote.sku}) | Start Floor: $${pricing.auctionFloorWholeDollar} | Target Retail: $${pricing.suggestedRoundedRetailPrice.toFixed(2)} | ${colors} (${materials})`;
+  const whatnotShowNote = `🔥 ${quote.productName} (${quote.sku}) | Start Floor: $${prices.floor} (${prices.floorRoom} fees) | Target Retail: $${prices.retail.toFixed(2)} (${prices.retailChannel} fees)${withSpec}`;
 
   const bomText =
     quote.bomItems.length > 0
@@ -35,12 +42,11 @@ export function generateMarketplaceListingCopy(
       : '';
 
   const descriptionBody = `✨ ${quote.productName}
-3D printed in my shop in ${materials} (${colors}).${isMulticolor ? ' Printed in more than one color, so the color is in the plastic and not painted on.' : ''}
+3D printed in my shop${madeIn}.${isMulticolor ? ' Printed in more than one color, so the color is in the plastic and not painted on.' : ''}
 
 📐 Highlights & Details:
 • Category: ${quote.category}
-• Material: ${materials}
-• Colorway: ${colors}${bomText}
+${materials ? `• Material: ${materials}\n` : ''}${colors ? `• Colorway: ${colors}\n` : ''}${bomText.replace(/^\n/, '')}
 ${quote.notes ? `• Maker Notes: ${quote.notes}\n` : ''}
 Ships ready to use.`;
 
@@ -48,7 +54,7 @@ Ships ready to use.`;
     quote.productName.toLowerCase().slice(0, 20),
     '3d printed',
     quote.category.toLowerCase().slice(0, 20),
-    `${materials.toLowerCase()} print`,
+    materials ? `${materials.toLowerCase()} print` : '3d print',
     isMulticolor ? 'multicolor 3d print' : 'custom 3d print',
     'maker gift',
     'desk decor',

@@ -12,14 +12,10 @@ import {
 import * as Clipboard from 'expo-clipboard';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
 import { confirmReset } from '../../src/services/confirmReset';
-import { analyzePrintQuote } from '../../src/engine/pricingEngine';
-import {
-  calculateThreeTierPricing,
-  getMarketplacePreset,
-} from '../../src/engine/marketplaceFees';
+import { getMarketplacePreset } from '../../src/engine/marketplaceFees';
 import { generateMarketplaceListingCopy } from '../../src/services/listingGenerator';
 import { useEntitlement } from '../../src/services/EntitlementProvider';
-import { checkItem } from '../../src/engine/itemGuard';
+import { priceItem, auctionFloorFor } from '../../src/engine/itemGuard';
 import { ledgerTotals as computeTotals, productionEntry, saleEntry, editSale } from '../../src/records/ledger';
 import { canUse } from '../../src/services/tierGates';
 
@@ -34,6 +30,7 @@ export default function StudioScreen() {
     logCompletedBatch,
     removeCompletedJob,
     replaceCompletedJob,
+    editProductionJob,
     resetDemoData,
   } = useLayerCost();
 
@@ -44,28 +41,20 @@ export default function StudioScreen() {
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [batchLoggedBanner, setBatchLoggedBanner] = useState<string | null>(null);
 
-  // Display math only. Finish and sale are blocked by the guard when the printer does not match.
-  const selectedPrinter = useMemo(
-    () => printers.find((p) => p.id === currentQuote.printerId) || printers[0],
-    [printers, currentQuote.printerId]
-  );
+  // One door to computed money. A pending job has no analysis and no pricing, only reasons.
+  const priced = useMemo(() => priceItem(currentQuote, printers, spools), [currentQuote, printers, spools]);
+  const guard = priced.check;
+  const threeTier = priced.pricing;
+  const analysis = priced.analysis;
 
-  const analysis = useMemo(
-    () => analyzePrintQuote(currentQuote, selectedPrinter, spools),
-    [currentQuote, selectedPrinter, spools]
-  );
-
-  const guard = useMemo(() => checkItem(currentQuote, printers, spools), [currentQuote, printers, spools]);
-
-  const threeTier = useMemo(
-    () => calculateThreeTierPricing(analysis.activeUnit, currentQuote),
-    [analysis.activeUnit, currentQuote]
-  );
-
-  const listingCopy = useMemo(
-    () => generateMarketplaceListingCopy(currentQuote, threeTier, spools),
-    [currentQuote, threeTier, spools]
-  );
+  const listingCopy = useMemo(() => {
+    if (!priced.pricing || !priced.analysis) return null;
+    const room = auctionFloorFor(priced.analysis.activeUnit, currentQuote, 'whatnot');
+    return generateMarketplaceListingCopy(currentQuote, spools, {
+      floor: room.floor, floorRoom: room.roomName,
+      retail: priced.pricing.suggestedRoundedRetailPrice, retailChannel: priced.pricing.marketplace.shortName,
+    });
+  }, [priced, currentQuote, spools]);
 
   const ledgerTotals = useMemo(() => computeTotals(completedJobs), [completedJobs]);
 
@@ -101,7 +90,7 @@ export default function StudioScreen() {
     }));
     const entry = productionEntry({
       productName: currentQuote.productName, sku: currentQuote.sku, marketplaceName: preset.shortName,
-      units: qty, deductions, plateCost: threeTier.plateTotalCost,
+      units: qty, deductions, plateCost: threeTier ? threeTier.plateTotalCost : 0,
     });
     Alert.alert(
       'Finish this plate?',
@@ -124,17 +113,39 @@ export default function StudioScreen() {
   };
 
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDeds, setEditDeds] = useState<Record<string, string>>({});
+  const editingJob = completedJobs.find((j) => j.id === editingId) as any;
+  const editingProduction = !!editingJob && editingJob.kind === 'production';
+  const startEditProduction = (job: any) => {
+    setEditingId(job.id);
+    setEditDeds(Object.fromEntries((job.deductions ?? []).map((d: any) => [d.spoolId, String(d.grams)])));
+  };
+  const handleSaveProductionEdit = () => {
+    const deds = Object.entries(editDeds).map(([spoolId, g]) => ({ spoolId, grams: Number(String(g).replace(',', '.')) }));
+    if (deds.some((d) => !Number.isFinite(d.grams) || d.grams < 0)) { Alert.alert('Check the grams', 'Enter zero or more grams for each spool.'); return; }
+    Alert.alert('Save these changes?', 'The old grams go back on the spools, then the new grams come off.', [
+      { text: 'Cancel', style: 'cancel', onPress: cancelEdit },
+      { text: 'Save changes', onPress: () => {
+        if (finishLock.current) return;
+        finishLock.current = true;
+        setTimeout(() => { finishLock.current = false; }, 2500);
+        const err = editProductionJob(editingId as string, deds);
+        if (err) Alert.alert('Not saved', err);
+        cancelEdit();
+      } },
+    ]);
+  };
   const startEdit = (job: { id: string; unitsSold: number; grossRevenue: number; platformFees: number }) => {
     setEditingId(job.id); setSaleUnits(String(job.unitsSold)); setSaleGross(String(job.grossRevenue)); setSaleFees(String(job.platformFees));
   };
-  const cancelEdit = () => { setEditingId(null); setSaleGross(''); setSaleFees(''); setSaleUnits('1'); };
+  const cancelEdit = () => { setEditingId(null); setEditDeds({}); setSaleGross(''); setSaleFees(''); setSaleUnits('1'); };
   const handleSaveEdit = () => {
     const job = completedJobs.find((j) => j.id === editingId);
     if (!job) { cancelEdit(); return; }
     const e = editSale(job as any, { units: Number(saleUnits), gross: Number(saleGross.replace(',', '.')), fees: Number((saleFees || '0').replace(',', '.')) });
     if ('error' in e) { Alert.alert('Check the sale', e.error); return; }
     Alert.alert('Save these changes?', `${e.unitsSold} x ${e.productName}. Received $${e.grossRevenue.toFixed(2)}, fees $${e.platformFees.toFixed(2)}, cost $${e.productionCost.toFixed(2)}.`, [
-      { text: 'Cancel', style: 'cancel' },
+      { text: 'Cancel', style: 'cancel', onPress: cancelEdit },
       { text: 'Save changes', onPress: () => {
         if (finishLock.current) return;
         finishLock.current = true;
@@ -146,11 +157,13 @@ export default function StudioScreen() {
   };
 
   const handleRecordSale = () => {
-    if (editingId) { handleSaveEdit(); return; }
+    if (editingId && !editingProduction) { handleSaveEdit(); return; }
+    if (editingProduction) { Alert.alert('Editing a plate', 'Finish or cancel the plate edit first.'); return; }
     if (!guard.ready) {
       Alert.alert('Not ready', `${guard.reasons.join('. ')}. A sale needs a real cost, so finish these in the calculator first.`);
       return;
     }
+    if (!threeTier) return;
     const unitCost = threeTier.retailEvaluation.trueUnitCost;
     const e = saleEntry({
       productName: currentQuote.productName, sku: currentQuote.sku,
@@ -234,9 +247,9 @@ export default function StudioScreen() {
               {currentQuote.plateQuantity}x {currentQuote.productName}
             </Text>
             <Text style={styles.batchMeta}>
-              Total Plate Filament: {Math.round(analysis.batchUnit.totalGramsForPlate)}g across{' '}
-              {currentQuote.filamentSlots.length} slot(s) • Est. Net Profit: $
-              {threeTier.plateTotalNetProfit.toFixed(2)}
+              {analysis && threeTier
+                ? `Total Plate Filament: ${Math.round(analysis.batchUnit.totalGramsForPlate)}g across ${currentQuote.filamentSlots.length} slot(s) • Est. Net Profit: $${threeTier.plateTotalNetProfit.toFixed(2)}`
+                : `Not priced yet. ${priced.reasons.join('. ')}. Finish these in the calculator.`}
             </Text>
           </View>
           <TouchableOpacity
@@ -307,8 +320,29 @@ export default function StudioScreen() {
           <TextInput value={saleUnits} onChangeText={setSaleUnits} keyboardType="number-pad" placeholder="Units sold" placeholderTextColor="#64748B" style={styles.saleInput} />
           <TextInput value={saleGross} onChangeText={setSaleGross} keyboardType="decimal-pad" placeholder="Amount received, $" placeholderTextColor="#64748B" style={styles.saleInput} />
           <TextInput value={saleFees} onChangeText={setSaleFees} keyboardType="decimal-pad" placeholder="Fees paid, $ (optional)" placeholderTextColor="#64748B" style={styles.saleInput} />
+          {editingId ? (
+            <View style={{ backgroundColor: '#78350F', borderRadius: 8, padding: 10, marginBottom: 8 }}>
+              <Text style={{ color: '#FDE68A', fontWeight: '800' }}>
+                {editingProduction ? `Editing a finished plate: ${editingJob?.productName}` : 'Editing a recorded sale. Nothing new is being recorded.'}
+              </Text>
+              {editingProduction ? (editingJob?.deductions ?? []).map((d: any) => (
+                <View key={d.spoolId} style={{ marginTop: 6 }}>
+                  <Text style={{ color: '#FDE68A', fontSize: 12 }}>Grams taken from {spools.find((sp) => sp.id === d.spoolId)?.colorName ?? 'a deleted spool'}</Text>
+                  <TextInput value={editDeds[d.spoolId] ?? ''} onChangeText={(t) => setEditDeds((p) => ({ ...p, [d.spoolId]: t }))} keyboardType="decimal-pad" style={styles.saleInput} />
+                </View>
+              )) : null}
+              {editingProduction ? (
+                <TouchableOpacity style={[styles.logBatchBtn, { marginTop: 8 }]} onPress={handleSaveProductionEdit}>
+                  <Text style={styles.logBatchBtnText}>Review and save plate changes</Text>
+                </TouchableOpacity>
+              ) : null}
+              <TouchableOpacity onPress={cancelEdit} style={{ marginTop: 8 }}>
+                <Text style={{ color: '#FDE68A', fontWeight: '800', textDecorationLine: 'underline' }}>Cancel editing</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
           <TouchableOpacity style={styles.logBatchBtn} onPress={handleRecordSale}>
-            <Text style={styles.logBatchBtnText}>Review and record sale</Text>
+            <Text style={styles.logBatchBtnText}>{editingId && !editingProduction ? 'Review and save sale changes' : 'Review and record sale'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -335,11 +369,15 @@ export default function StudioScreen() {
                   <Text style={styles.jobFeeSub}>Fees ${job.platformFees.toFixed(2)} | Cost ${job.productionCost.toFixed(2)}</Text>
                 </>
               )}
-              {job.kind !== 'production' ? (
+              {job.kind === 'production' ? (
+                <TouchableOpacity onPress={() => startEditProduction(job)}>
+                  <Text style={{ color: '#93C5FD', fontSize: 12, marginTop: 4 }}>Edit</Text>
+                </TouchableOpacity>
+              ) : (
                 <TouchableOpacity onPress={() => startEdit(job)}>
                   <Text style={{ color: '#93C5FD', fontSize: 12, marginTop: 4 }}>Edit</Text>
                 </TouchableOpacity>
-              ) : null}
+              )}
               <TouchableOpacity onPress={() => confirmDelete(job.id, job.kind === 'production')}>
                 <Text style={{ color: '#F87171', fontSize: 12, marginTop: 4 }}>Delete</Text>
               </TouchableOpacity>
@@ -363,7 +401,9 @@ export default function StudioScreen() {
           Filled in from your active quote ({currentQuote.productName}), materials, and 3-tier pricing.
         </Text>
 
-        {hasCopywriter ? (
+        {hasCopywriter && !listingCopy ? (
+          <Text style={styles.sectionSub}>Not priced yet. {priced.reasons.join('. ')}. The listing and show note need a real cost, so finish these in the calculator first.</Text>
+        ) : hasCopywriter && listingCopy ? (
           <>
         {/* Etsy SEO Title */}
         <View style={styles.copyBlock}>
@@ -384,7 +424,7 @@ export default function StudioScreen() {
         {/* Whatnot / PalmStreet Live Show Note */}
         <View style={styles.copyBlock}>
           <View style={styles.copyHeader}>
-            <Text style={styles.copyLabel}>Whatnot / PalmStreet Pinned Show Note</Text>
+            <Text style={styles.copyLabel}>Live Show Note (floor priced on Whatnot fees)</Text>
             <TouchableOpacity
               style={styles.copyBtn}
               onPress={() => handleCopy('whatnotNote', listingCopy.whatnotShowNote)}

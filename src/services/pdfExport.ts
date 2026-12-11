@@ -10,6 +10,8 @@ import {
   PrintQuoteInput,
 } from '../engine/pricingEngine';
 import { calculateThreeTierPricing } from '../engine/marketplaceFees';
+import { priceItem, auctionFloorFor } from '../engine/itemGuard';
+import { sheetRows } from '../engine/sheetRows';
 
 export interface PdfOptions {
   /** Pro and Studio and an unlocked free job show the auction floor and wholesale math. Free sheets show cost and retail only. */
@@ -24,9 +26,12 @@ export async function exportSingleQuotePdf(
   spools: FilamentSpool[],
   opts: PdfOptions
 ): Promise<void> {
-  const analysis = analyzePrintQuote(quote, printer, spools);
-  const pricing = calculateThreeTierPricing(analysis.activeUnit, quote);
+  const priced = priceItem(quote, [printer], spools);
+  if (!priced.analysis || !priced.pricing) throw new Error(`Not priced yet. ${priced.reasons.join('. ')}.`);
+  const analysis = priced.analysis;
+  const pricing = priced.pricing;
   const u = analysis.activeUnit;
+  const floorRoom = auctionFloorFor(u, quote, 'whatnot');
 
   const html = `<!DOCTYPE html>
 <html>
@@ -65,9 +70,9 @@ export async function exportSingleQuotePdf(
 
   <div class="cards">
     ${opts.paid ? `    <div class="card">
-      <div class="card-label">Live Auction Floor (Break-Even)</div>
-      <div class="card-price">$${pricing.auctionFloorWholeDollar}.00</div>
-      <div class="card-note">Break even: $${pricing.breakEvenPrice.toFixed(2)} • Cash floor: $${pricing.hardCashFloorPrice.toFixed(2)}</div>
+      <div class="card-label">Live Auction Floor (${esc(floorRoom.roomName)} fees)</div>
+      <div class="card-price">$${floorRoom.floor}.00</div>
+      <div class="card-note">Break even on ${esc(floorRoom.roomName)}: $${floorRoom.breakEven.toFixed(2)}. Starting fee rates, check your own account.</div>
     </div>
     <div class="card">
       <div class="card-label">Wholesale B2B (${quote.wholesaleMultiplier}x)</div>
@@ -82,6 +87,7 @@ export async function exportSingleQuotePdf(
     </div>
   </div>
 
+  ${pricing.priceNotes.length ? `<ul style="font-size:12px;color:#475569;">${pricing.priceNotes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
   <h3>Unit Cost Breakdown (Plate of ${u.batchSize})</h3>
   <table>
     <thead>
@@ -159,21 +165,21 @@ export async function exportCatalogCheatSheetPdf(
   spools: FilamentSpool[],
   opts: PdfOptions
 ): Promise<void> {
-  const rowsHtml = catalog
-    .map((item) => {
-      const printer = printers.find((p) => p.id === item.printerId) || printers[0];
-      const analysis = analyzePrintQuote(item, printer, spools);
-      const pricing = calculateThreeTierPricing(analysis.activeUnit, item);
-      const u = analysis.activeUnit;
-      return `<tr>
-        <td><strong>${esc(item.productName)}</strong><br/><span style="color:#64748B;font-size:11px;">${esc(item.sku)} • Plate of ${u.batchSize} (${u.totalGramsPerUnit.toFixed(0)}g/ea)</span></td>
-        <td class="right">$${u.trueUnitCost.toFixed(2)}</td>
-        ${opts.paid ? `<td class="right" style="color:#B45309;font-weight:700;">$${pricing.auctionFloorWholeDollar}.00</td><td class="right">$${pricing.wholesalePrice.toFixed(2)}</td>` : ''}
-        <td class="right" style="color:#047857;font-weight:800;">$${pricing.retailEvaluation.listingPrice.toFixed(2)}</td>
-        <td class="right">$${pricing.retailEvaluation.netProfit.toFixed(2)} (${pricing.retailEvaluation.netMarginPercent.toFixed(0)}%)</td>
-      </tr>`;
-    })
+  const { rows, skipped } = sheetRows(catalog, printers, spools);
+  if (rows.length === 0) throw new Error(`Nothing to put on the sheet. ${skipped.map((k) => `${k.name}: ${k.reasons.join(', ')}`).join('. ')}`);
+  const rowsHtml = rows
+    .map((r) => `<tr>
+        <td><strong>${esc(r.name)}</strong><br/><span style="color:#64748B;font-size:11px;">${esc(r.sku)} • Plate of ${r.batchSize} (${r.gramsPerUnit.toFixed(0)}g/ea)</span></td>
+        <td class="right">$${r.trueCost.toFixed(2)}</td>
+        ${opts.paid ? `<td class="right" style="color:#B45309;font-weight:700;">$${r.floor}.00</td><td class="right">$${r.wholesale.toFixed(2)}</td>` : ''}
+        <td class="right" style="color:#047857;font-weight:800;">$${r.retail.toFixed(2)}<br/><span style="font-size:10px;color:#64748B;">${esc(r.retailChannel)} fees</span></td>
+        <td class="right">$${r.net.toFixed(2)} (${r.margin.toFixed(0)}%)</td>
+      </tr>`)
     .join('');
+  const noteLines = Array.from(new Set(rows.flatMap((r) => r.notes.filter((n) => !n.startsWith('Wholesale is your cost')).map((n) => `${r.name}: ${n}`))));
+  const skipHtml = skipped.length
+    ? `<p style="margin-top:16px;font-size:12px;color:#92400E;"><strong>Left off this sheet, not priced yet:</strong> ${skipped.map((k) => `${esc(k.name)} (${esc(k.reasons.join(', '))})`).join('; ')}</p>` : '';
+  const noteHtml = noteLines.length ? `<ul style="font-size:11px;color:#475569;">${noteLines.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
 
   const html = `<!DOCTYPE html>
 <html>
@@ -198,7 +204,7 @@ export async function exportCatalogCheatSheetPdf(
       <tr>
         <th>Product / SKU</th>
         <th class="right">True Cost</th>
-        ${opts.paid ? '<th class="right">Auction Floor</th><th class="right">Wholesale</th>' : ''}
+        ${opts.paid ? '<th class="right">Auction Floor (Whatnot fees)</th><th class="right">Wholesale</th>' : ''}
         <th class="right">Retail Price</th>
         <th class="right">Net Profit</th>
       </tr>
@@ -207,6 +213,8 @@ export async function exportCatalogCheatSheetPdf(
       ${rowsHtml}
     </tbody>
   </table>
+  ${skipHtml}${noteHtml}
+  ${skipHtml}${noteHtml}
   ${opts.footer ? `<p style="margin-top:20px;font-size:12px;color:#475569;">${esc(opts.footer)}</p>` : ''}
 </body>
 </html>`;

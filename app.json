@@ -3,7 +3,7 @@
     "android": {
       "package": "com.layercost3d.app",
       "permissions": [],
-      "versionCode": 6,
+      "versionCode": 7,
       "blockedPermissions": [
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",

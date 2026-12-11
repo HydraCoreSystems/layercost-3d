@@ -1,4 +1,5 @@
 import { PrintQuoteInput, UnitCostBreakdown } from './pricingEngine';
+import { ceilCent } from './format';
 
 export interface MarketplacePreset {
   id: string;
@@ -151,6 +152,8 @@ export interface ThreeTierPricingResult {
   wholesaleMarginPercent: number;
   /** Plain notes about how the prices were reached, shown next to them. Nothing is changed silently. */
   priceNotes: string[];
+  /** True when the fee rates add up to 95 percent or more of the price, so no price can cover them. */
+  feesImpossible: boolean;
 
   /** Tier 3: Recommended Retail / Marketplace Listing Price */
   retailEvaluation: FeeEvaluation;
@@ -267,7 +270,9 @@ export function solvePriceForTargetNetProfit(
     : marketplace.processingRate;
 
   const fixedFees = marketplace.fixedFee + marketplace.listingFee;
-  const denominator = Math.max(0.05, 1 - rateOnItem);
+  // Fees of 95 percent or more leave nothing to solve for. The caller says so.
+  if (1 - rateOnItem <= 0.05) return Number.POSITIVE_INFINITY;
+  const denominator = 1 - rateOnItem;
 
   const numerator =
     targetNetProfit +
@@ -322,29 +327,26 @@ export function calculateThreeTierPricing(
 ): ThreeTierPricingResult {
   const marketplace = presetForQuote(input as any);
 
+  const priceNotes: string[] = [];
   // Tier 1: Break-Even Floor (0 net profit above trueUnitCost)
-  const breakEvenPrice = solvePriceForTargetNetProfit(
-    0,
-    unit.trueUnitCost,
-    input,
-    marketplace
-  );
-  const hardCashFloorPrice = solvePriceForTargetNetProfit(
-    0,
-    unit.hardOutOfPocketCost,
-    input,
-    marketplace
-  );
+  const rawBreakEven = solvePriceForTargetNetProfit(0, unit.trueUnitCost, input, marketplace);
+  const feesImpossible = !Number.isFinite(rawBreakEven);
+  if (feesImpossible) priceNotes.push(`The ${marketplace.shortName} fee rates add up to 95 percent or more of the price, so no price can cover them. The prices below are cost only and must not be used. Check the fee rates.`);
+  const breakEvenPrice = ceilCent(feesImpossible ? unit.trueUnitCost : rawBreakEven);
+  const hardRaw = solvePriceForTargetNetProfit(0, unit.hardOutOfPocketCost, input, marketplace);
+  const hardCashFloorPrice = ceilCent(Number.isFinite(hardRaw) ? hardRaw : unit.hardOutOfPocketCost);
   const auctionFloorWholeDollar = Math.max(1, Math.ceil(breakEvenPrice));
+  if ((input.shippingChargedToBuyer || 0) > 0 || (input.shippingActualCost || 0) > 0) {
+    priceNotes.push('Shipping you charge counts as money in, and the label you pay counts as money out. Marketplace fees apply to shipping on Etsy, eBay and TikTok only.');
+  }
 
   // Tier 2: Wholesale Price (B2B direct multiplier)
-  const priceNotes: string[] = [];
   const wholesaleOk = Number.isFinite(input.wholesaleMultiplier) && input.wholesaleMultiplier > 0;
   const wholesaleMult = wholesaleOk ? input.wholesaleMultiplier : 2.0;
   if (!wholesaleOk) priceNotes.push('The wholesale multiplier was not a usable number, so 2.0 was used.');
   if (wholesaleMult < 1) priceNotes.push('The wholesale multiplier is below 1, so wholesale is under your cost.');
   priceNotes.push('Wholesale is your cost times the multiplier. It includes no marketplace fees and no shipping.');
-  const wholesalePrice = unit.trueUnitCost * wholesaleMult;
+  const wholesalePrice = ceilCent(unit.trueUnitCost * wholesaleMult);
   const wholesaleNetProfit = wholesalePrice - unit.trueUnitCost;
   const wholesaleMarginPercent =
     wholesalePrice > 0 ? (wholesaleNetProfit / wholesalePrice) * 100 : 0;
@@ -395,6 +397,8 @@ export function calculateThreeTierPricing(
     }
   }
 
+  if (!Number.isFinite(targetRetailPrice)) targetRetailPrice = breakEvenPrice;
+  targetRetailPrice = ceilCent(targetRetailPrice);
   const retailEvaluation = evaluateListingPrice(
     targetRetailPrice,
     unit,
@@ -422,6 +426,7 @@ export function calculateThreeTierPricing(
     wholesaleNetProfit,
     wholesaleMarginPercent,
     priceNotes,
+    feesImpossible,
     retailEvaluation,
     suggestedRoundedRetailPrice,
     plateTotalRevenue,

@@ -35,6 +35,30 @@ export const REFUSAL_TEXT: Record<ReceiptRefusal, string> = {
 
 export type ReceiptResult = { ok: true; receipt: SliceReceipt } | { ok: false; reason: ReceiptRefusal };
 
+export const MAX_SLOTS = 16;
+const RANGES: Record<string, [number, number, string]> = {
+  layerHeightMm: [0.01, 2, 'layer height'], firstLayerHeightMm: [0.01, 3, 'first layer height'],
+  nozzleDiameterMm: [0.1, 2, 'nozzle diameter'], wallLoops: [0, 50, 'wall loops'], infillPercent: [0, 100, 'infill percent'],
+};
+/** Values outside a believable range are left unavailable, with a note. Never half used. */
+function finishReceipt(r: SliceReceipt): SliceReceipt {
+  for (const [k, [lo, hi, label]] of Object.entries(RANGES)) {
+    const f = (r.settings as any)[k] as ReceiptField<number>;
+    if (f.value !== null && (f.value < lo || f.value > hi)) {
+      (r.settings as any)[k] = { value: null, provenance: 'unavailable' };
+      r.unavailable.push(label);
+      r.notes.push(`The ${label} in the file (${f.value}) is outside the believable range, so it was not used.`);
+    }
+  }
+  const tot = r.totalGrams.value;
+  const purge = r.purgeGrams.value;
+  if (purge !== null && (purge < 0 || purge > MAX_GRAMS || (tot !== null && purge > tot))) {
+    r.purgeGrams = { value: null, provenance: 'unavailable' };
+    r.notes.push('The wipe tower weight in the file is more than the total, so it was not used.');
+    if (r.modelGrams.provenance === 'inferred') r.modelGrams = { value: null, provenance: 'unavailable' };
+  }
+  return r;
+}
 const na = <T,>(): ReceiptField<T> => ({ value: null, provenance: 'unavailable' });
 const read = <T,>(value: T, source: string): ReceiptField<T> => ({ value, provenance: 'read', source });
 const inferred = <T,>(value: T, source: string): ReceiptField<T> => ({ value, provenance: 'inferred', source });
@@ -204,6 +228,7 @@ export function receiptFromGcode(text: string, fileName: string, bytes: number, 
   if (totalG !== null && (totalG < 0 || totalG > MAX_GRAMS)) totalG = null;
   if (totalG === null && grams.length && grams.every((g) => g !== null)) totalG = Number((grams as number[]).reduce((a, b) => a + b, 0).toFixed(2));
   if (totalG !== null && totalG > 0) r.totalGrams = read(Number(totalG.toFixed(2)), 'slicer filament total');
+  if (grams.length > MAX_SLOTS) { grams = grams.slice(0, MAX_SLOTS); r.notes.push(`The file lists more than ${MAX_SLOTS} filaments. Only the first ${MAX_SLOTS} were read.`); }
   if (grams.length) {
     r.slots = grams.map((g, i): ReceiptSlot => ({
       slot: i + 1,
@@ -259,8 +284,8 @@ export function receiptFromGcode(text: string, fileName: string, bytes: number, 
   if (printer) r.printer = read(printer, 'file config');
   else r.unavailable.push('printer name');
 
-  if (r.totalGrams.value === null && r.printSeconds.value === null) return { ok: false, reason: 'no_usable_numbers' };
-  return { ok: true, receipt: r };
+  if (r.totalGrams.value === null && r.printSeconds.value === null && !r.slots.some((x) => x.grams.value !== null)) return { ok: false, reason: 'no_usable_numbers' };
+  return { ok: true, receipt: finishReceipt(r) };
 }
 
 /** Archive entries LayerCost is willing to inflate. Everything else stays compressed and unread. */
@@ -328,27 +353,30 @@ export function receiptFrom3mf(bytes: Uint8Array, fileName: string, now: Date = 
 
   let sum = 0;
   let position = 0;
+  let allValid = true;
   for (const m of plate.matchAll(/<filament\b[^>]*>/gi)) {
     position += 1;
+    if (position > MAX_SLOTS) { r.notes.push(`The file lists more than ${MAX_SLOTS} filaments. Only the first ${MAX_SLOTS} were read.`); break; }
     const a = attrs(m[0]);
     const g = num(a.get('used_g'));
-    if (g === null || g <= 0 || g > MAX_GRAMS) {
-      if (a.get('used_g') !== undefined) r.notes.push(`Filament entry ${position} had a weight that could not be used and was left out.`);
-      continue;
-    }
-    sum += g;
+    const good = g !== null && g > 0 && g <= MAX_GRAMS;
     const idN = parseInt(a.get('id') ?? '', 10);
     const hex = normHex(a.get('color'));
     const type = a.get('type');
+    if (!good) {
+      allValid = false;
+      r.notes.push(`Filament entry ${position} had a weight that could not be used. Its grams are unknown, so nothing is priced until you enter them.`);
+    } else sum += g as number;
     r.slots.push({
-      // The slicer's own filament number is kept, so slots stay matched to the slicer when an entry is left out.
+      // The slicer's own filament number is kept, so slots stay matched to the slicer.
       slot: Number.isFinite(idN) && idN > 0 ? idN : position,
       material: type ? read(type.slice(0, 20), 'slice_info.config') : na(),
       colorHex: hex ? read(hex, 'slice_info.config') : na(),
-      grams: read(Number(g.toFixed(2)), 'slice_info.config'),
+      grams: good ? read(Number((g as number).toFixed(2)), 'slice_info.config') : na(),
     });
   }
-  if (sum > 0) r.totalGrams = read(Number(sum.toFixed(2)), 'slice_info.config filament list');
+  if (sum > 0 && allValid && sum <= MAX_GRAMS) r.totalGrams = read(Number(sum.toFixed(2)), 'slice_info.config filament list');
+  else if (!allValid || sum > MAX_GRAMS) r.unavailable.push('filament grams');
   else {
     const w = num(meta('weight'));
     if (w !== null && w > 0 && w <= MAX_GRAMS) r.totalGrams = read(Number(w.toFixed(2)), 'slice_info.config weight');
@@ -394,8 +422,8 @@ export function receiptFrom3mf(bytes: Uint8Array, fileName: string, now: Date = 
   if (r.settings.supportsOn.value === null) r.unavailable.push('supports on or off');
   if (r.printer.value === null) r.unavailable.push('printer name');
 
-  if (r.totalGrams.value === null && r.printSeconds.value === null) return { ok: false, reason: 'no_usable_numbers' };
-  return { ok: true, receipt: r };
+  if (r.totalGrams.value === null && r.printSeconds.value === null && !r.slots.some((x) => x.grams.value !== null)) return { ok: false, reason: 'no_usable_numbers' };
+  return { ok: true, receipt: finishReceipt(r) };
 }
 
 /** Routes by extension. Anything else is refused. */

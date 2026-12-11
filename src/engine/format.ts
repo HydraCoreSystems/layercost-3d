@@ -18,3 +18,6 @@ export function esc(v: unknown): string {
 /** Price per kilogram for a spool of any size, or null when the weight is missing. */
 export const spoolPerKg = (price: number, weightGrams: number): number | null =>
   weightGrams > 0 && Number.isFinite(price) ? (price / weightGrams) * 1000 : null;
+
+/** A charged price rounded UP to the cent, so the number shown is never below what the math needs. */
+export const ceilCent = (n: number): number => (Number.isFinite(n) ? Math.ceil(n * 100 - 1e-7) / 100 : n);

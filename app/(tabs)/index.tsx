@@ -1,8 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { sizeRefusal, nextFrame } from '../../src/engine/fileGuard';
+import { sizeRefusal, nextFrame, PICK_LIMIT_COPY } from '../../src/engine/fileGuard';
 import { hm } from '../../src/engine/format';
 import { FEE_PRESET_NOTE } from '../../src/engine/marketplaceFees';
 import { productionEntry } from '../../src/records/ledger';
+import { resolveSize } from '../../src/services/pickedSize';
 import { spoolPerKg } from '../../src/engine/format';
 import { pastedMaterial } from '../../src/engine/slicerParser';
 import { quantityLocked, buildImportedQuote, pendingFor, pendingText } from '../../src/engine/importSeam';
@@ -268,7 +269,7 @@ export default function CalculatorScreen() {
 
       const asset = res.assets[0];
       const fileName = asset.name || 'print.3mf';
-      const tooBig = sizeRefusal(fileName, asset.size, 'slice');
+      const tooBig = sizeRefusal(fileName, resolveSize(asset as any), 'slice');
       if (tooBig) { Alert.alert('Slicer Import Notice', tooBig); return; }
       setImporting(true);
       await nextFrame();
@@ -357,17 +358,16 @@ export default function CalculatorScreen() {
     const room = hasBatchOptimizer || currentQuote.filamentSlots.length < slotLimit;
     if (!room && !requireFeature('amsBatchOptimizer')) return;
     const nextIdx = currentQuote.filamentSlots.length + 1;
-    const defaultSpool =
-      spools[(nextIdx - 1) % spools.length]?.id || spools[0].id;
     updateCurrentQuote({
       filamentSlots: [
         ...currentQuote.filamentSlots,
         {
           slotIndex: nextIdx,
-          spoolId: defaultSpool,
-          modelGramsPerUnit: 15,
+          // Blank on purpose. Nothing is invented for a new slot.
+          spoolId: '',
+          modelGramsPerUnit: 0,
           supportGramsPerUnit: 0,
-          purgeGramsPerPlate: 18,
+          purgeGramsPerPlate: 0,
         },
       ],
     });
@@ -506,6 +506,7 @@ export default function CalculatorScreen() {
         </ScrollView>
 
         <View style={styles.importBtnsRow}>
+          <Text style={{ color: '#94A3B8', fontSize: 11, marginBottom: 6 }}>{PICK_LIMIT_COPY}</Text>
           <Pressable onPress={handleImportSlicerFile} style={styles.importBtn}>
             <Text style={styles.importBtnText}>{importing ? 'Reading file...' : 'Import a sliced file'}</Text>
           </Pressable>

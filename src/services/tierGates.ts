@@ -158,7 +158,8 @@ export function limitQuoteForTier<T extends TierLimitedQuote>(
     };
   }
   if (!canUseMarketplacePreset(tier, next.marketplaceId)) {
-    next = { ...next, marketplaceId: FREE_MARKETPLACE_PRESET_ID };
+    // Rates typed for another channel must not ride along onto Cash.
+    next = { ...next, marketplaceId: FREE_MARKETPLACE_PRESET_ID, feeOverride: null, etsyOffsiteAdsEnabled: false };
   }
   return next;
 }

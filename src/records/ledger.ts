@@ -102,7 +102,7 @@ export function restoreDeductions<S extends { id: string; remainingGrams: number
   for (const d of deductions) back.set(d.spoolId, (back.get(d.spoolId) ?? 0) + d.grams);
   return spools.map((s) => {
     const g = back.get(s.id);
-    return g ? { ...s, remainingGrams: Math.min(s.spoolWeightGrams > 0 ? s.spoolWeightGrams : s.remainingGrams + g, s.remainingGrams + g) } : s;
+    return g ? { ...s, remainingGrams: s.spoolWeightGrams > 0 ? Math.min(s.spoolWeightGrams, s.remainingGrams + g) : s.remainingGrams + g } : s;
   });
 }
 
@@ -122,4 +122,31 @@ export function editSale(job: LedgerJob, args: { units: number; gross: number; f
   const e = saleEntry({ productName: job.productName, sku: job.sku, marketplaceName: job.marketplaceName, units: args.units, gross: args.gross, fees: args.fees, unitCost: perUnit });
   if ('error' in e) return e;
   return { ...job, ...e, id: job.id, dateIso: job.dateIso };
+}
+
+type SpoolLike = { id: string; remainingGrams: number; spoolWeightGrams: number };
+type Ded = { spoolId: string; grams: number };
+
+/** Takes grams off spools, never below zero. Returns what was actually taken, so a delete puts back exactly that. */
+export function applyDeductions<S extends SpoolLike>(spools: S[], deductions: Ded[]): { spools: S[]; actual: Ded[] } {
+  const want = new Map<string, number>();
+  for (const d of deductions) if (d.spoolId && d.grams > 0) want.set(d.spoolId, (want.get(d.spoolId) ?? 0) + d.grams);
+  const actual: Ded[] = [];
+  const next = spools.map((s) => {
+    const w = want.get(s.id);
+    if (!w) return s;
+    const took = Math.min(Math.round(w), Math.max(0, s.remainingGrams));
+    if (took > 0) actual.push({ spoolId: s.id, grams: took });
+    return { ...s, remainingGrams: s.remainingGrams - took };
+  });
+  return { spools: next, actual };
+}
+
+/** Change what a finished plate took off the spools. Puts the old grams back, then takes the new ones. */
+export function editProduction<S extends SpoolLike>(spools: S[], job: LedgerJob, newDeds: Ded[]): { spools: S[]; job: LedgerJob } | { error: string } {
+  if (job.kind !== 'production') return { error: 'Only a finished plate can be edited this way.' };
+  if (newDeds.some((d) => !Number.isFinite(d.grams) || d.grams < 0)) return { error: 'Grams must be zero or more.' };
+  const restored = restoreDeductions(spools, job.deductions);
+  const { spools: after, actual } = applyDeductions(restored, newDeds);
+  return { spools: after, job: { ...job, deductions: actual, totalGramsDeducted: actual.reduce((a, d) => a + d.grams, 0) } };
 }

@@ -5,7 +5,7 @@
 import type { FilamentSlotUsage, FilamentSpool, PrintQuoteInput, PrinterProfile } from './pricingEngine';
 import type { SliceReceipt } from '../records/types';
 
-export type PendingCode = 'assumptions' | 'printer' | 'time' | 'grams' | `spool:${number}`;
+export type PendingCode = 'assumptions' | 'printer' | 'time' | 'grams' | `spool:${number}` | `slotgrams:${number}`;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -40,7 +40,7 @@ export interface ImportInput {
   printerName: string | null;
   printSeconds: number | null;
   /** Per filament grams as the source stated them. */
-  slots: Array<{ material: string | null; grams: number | null }>;
+  slots: Array<{ material: string | null; grams: number | null; slot?: number }>;
   /** Grams the source listed on top of the slots (labeled flush or tower in pasted text). Null when the slots already hold them. */
   separatePurgeGrams: number | null;
   separateSupportGrams: number | null;
@@ -50,7 +50,7 @@ export interface ImportInput {
 
 export function inputFromReceipt(r: SliceReceipt): ImportInput {
   const slots = r.slots.length
-    ? r.slots.map((s) => ({ material: s.material.value ?? null, grams: s.grams.value ?? null }))
+    ? r.slots.map((s) => ({ material: s.material.value ?? null, grams: s.grams.value ?? null, slot: s.slot }))
     : r.totalGrams.value !== null ? [{ material: null, grams: r.totalGrams.value }] : [];
   return { fileName: r.file.name, receiptId: r.id, printerName: r.printer.value ?? null, printSeconds: r.printSeconds.value ?? null, slots, separatePurgeGrams: null, separateSupportGrams: null, includedTowerGrams: r.purgeGrams.value ?? null };
 }
@@ -68,9 +68,10 @@ export function buildImportedQuote(src: SliceReceipt | ImportInput, ctx: {
   const slots: FilamentSlotUsage[] = slotsIn.map((sl, i) => {
     const sp = matchSpool(sl.material, ctx.spools);
     return {
-      slotIndex: i + 1,
+      slotIndex: sl.slot ?? i + 1,
       spoolId: sp ? sp.id : '',
       label: sl.material ?? undefined,
+      gramsUnknown: sl.grams === null ? true : undefined,
       modelGramsPerUnit: sl.grams ?? 0,
       supportGramsPerUnit: i === 0 ? input.separateSupportGrams ?? 0 : 0,
       purgeGramsPerPlate: i === 0 ? input.separatePurgeGrams ?? 0 : 0,
@@ -81,6 +82,8 @@ export function buildImportedQuote(src: SliceReceipt | ImportInput, ctx: {
     notes.push(`The slot weights already include ${input.includedTowerGrams} g of wipe tower, so it is not added again.`);
   }
 
+  const unknownSlots = slots.filter((x) => x.gramsUnknown).map((x) => x.slotIndex);
+  if (unknownSlots.length) notes.push(`The file did not give grams for slot ${unknownSlots.join(', ')}, so nothing is priced until you enter them.`);
   const secs = input.printSeconds;
   const mins = secs === null ? 0 : Math.round(secs / 60);
 
@@ -98,6 +101,7 @@ export function buildImportedQuote(src: SliceReceipt | ImportInput, ctx: {
       ? `Pricing mode switched to retail multiplier ${prior.retailMultiplier}, because the old test price belongs to the old job`
       : `Pricing mode ${prior.pricingMode} with ${pricingValue}, from your last quote`,
     `Wholesale multiplier ${prior.wholesaleMultiplier}, from your last quote`,
+    `Also kept from your last quote, in case you switch pricing mode: retail multiplier ${prior.retailMultiplier}, target profit ${prior.targetNetProfitPerUnit} dollars, target margin ${prior.targetMarginPercent} percent`,
     `Sales channel ${prior.marketplaceId} with its preset fees, from your last quote`,
     printer ? `Printer ${printer.name}, matched from the file` : 'The file did not name a printer you have, so none is chosen. Choose one.',
     'No hardware, packaging, hands on minutes, bed warmup, color swap time, scrap allowance or shipping. Add any that apply.',
@@ -147,15 +151,15 @@ export function pendingFor(q: PrintQuoteInput, printers: PrinterProfile[], spool
   if (q.assumptionsPending) out.push('assumptions');
   const printerOk = !!q.printerId && printers.some((p) => p.id === q.printerId);
   if (!printerOk) out.push('printer');
-  // Every job needs a print time. An imported plate must also carry its grams.
+  // Every job needs a print time and filament grams, typed or imported.
   if ((q.printHoursPerUnit || 0) * 60 + (q.printMinutesPerUnit || 0) <= 0) out.push('time');
-  if (q.sliceReceiptId || q.importAssumptions) {
-    const grams = q.filamentSlots.reduce((a, s) => a + (s.modelGramsPerUnit || 0) + (s.supportGramsPerUnit || 0) + (s.purgeGramsPerPlate || 0), 0);
-    if (grams <= 0) out.push('grams');
-  }
+  const total = q.filamentSlots.reduce((a, s) => a + (s.modelGramsPerUnit || 0) + (s.supportGramsPerUnit || 0) + (s.purgeGramsPerPlate || 0), 0);
+  if (!(total > 0)) out.push('grams');
   for (const s of q.filamentSlots) {
-    const has = (s.modelGramsPerUnit || 0) + (s.supportGramsPerUnit || 0) + (s.purgeGramsPerPlate || 0) > 0;
-    if (has && !s.costPerKgOverride && !spools.some((sp) => sp.id === s.spoolId)) out.push(`spool:${s.slotIndex}`);
+    const g = (s.modelGramsPerUnit || 0) + (s.supportGramsPerUnit || 0) + (s.purgeGramsPerPlate || 0);
+    if (s.gramsUnknown && g <= 0) { out.push(`slotgrams:${s.slotIndex}`); continue; }
+    const hasOverride = typeof s.costPerKgOverride === 'number' && Number.isFinite(s.costPerKgOverride) && s.costPerKgOverride > 0;
+    if (g > 0 && !hasOverride && !spools.some((sp) => sp.id === s.spoolId)) out.push(`spool:${s.slotIndex}`);
   }
   return out;
 }
@@ -166,7 +170,10 @@ export const PENDING_TEXT: Record<string, string> = {
   time: 'Enter the print time',
   grams: 'Enter the filament weight',
 };
-export const pendingText = (c: PendingCode) => (c.startsWith('spool:') ? `Choose the spool for slot ${c.slice(6)}` : PENDING_TEXT[c]);
+export const pendingText = (c: PendingCode) =>
+  c.startsWith('spool:') ? `Choose the spool for slot ${c.slice(6)}`
+  : c.startsWith('slotgrams:') ? `Enter the grams for slot ${c.slice(10)}, the file did not give them`
+  : PENDING_TEXT[c];
 
 /** A plate that came from a file (sliced or pasted) is one whole plate. Its quantity is not a free typed value. */
 export const quantityLocked = (q: { sliceReceiptId?: string | null; importAssumptions?: string[] | null }): boolean =>

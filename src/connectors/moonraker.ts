@@ -17,6 +17,9 @@ export type Fetcher = (url: string, init?: { headers?: Record<string, string> })
 const octet = '(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)';
 const LOCAL = new RegExp(`^(localhost|127\\.${octet}\\.${octet}\\.${octet}|10\\.${octet}\\.${octet}\\.${octet}|192\\.168\\.${octet}\\.${octet}|172\\.(?:1[6-9]|2\\d|3[01])\\.${octet}\\.${octet}|[a-z0-9-]+\\.local)(:\\d{1,5})?$`, 'i');
 
+/** True when the person typed an https address. LayerCost connects over plain HTTP anyway, and the screen must say so. */
+export const typedHttps = (host: string): boolean => /^\s*https:\/\//i.test(host);
+
 export function localBase(host: string): string | null {
   const h = host.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
   if (!LOCAL.test(h)) return null;

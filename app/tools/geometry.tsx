@@ -1,4 +1,5 @@
-import { sizeRefusal, nextFrame } from '../../src/engine/fileGuard';
+import { sizeRefusal, nextFrame, PICK_LIMIT_COPY } from '../../src/engine/fileGuard';
+import { resolveSize } from '../../src/services/pickedSize';
 import React, { useState } from 'react';
 import { Platform } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -18,7 +19,7 @@ export default function GeometryScreen() {
     const res = await DocumentPicker.getDocumentAsync({ type: ['*/*'], copyToCacheDirectory: true });
     if (res.canceled || !res.assets?.length) return;
     const a = res.assets[0];
-    const tooBig = sizeRefusal(a.name, a.size, 'stl');
+    const tooBig = sizeRefusal(a.name, resolveSize(a as any), 'stl');
     if (tooBig) { setErr(tooBig); setFacts(null); return; }
     try {
       setBusy(true);
@@ -42,7 +43,7 @@ export default function GeometryScreen() {
   return (
     <ToolScreen title="Geometry check">
       <Card>
-        <P>Pick an STL file. Everything stays on this phone.</P>
+        <P>Pick an STL file. Everything stays on this phone. {PICK_LIMIT_COPY}</P>
         <Btn label={busy ? 'Reading file...' : 'Choose an STL file'} onPress={pick} />
       </Card>
       {err && <Card tone="warn"><P>{err}</P></Card>}

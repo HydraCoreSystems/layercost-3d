@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'expo-router';
 import { analyzePrintQuote } from '../../src/engine/pricingEngine';
 import { calculateThreeTierPricing } from '../../src/engine/marketplaceFees';
-import { checkItem, auctionFloorFor } from '../../src/engine/itemGuard';
+import { checkItem, auctionFloorFor, priceItem } from '../../src/engine/itemGuard';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
 import { canUse, limitQuoteForTier, tierForQuote } from '../../src/services/tierGates';
 import { freePlanSlotLimit, isFreeJob } from '../../src/perks/perks';
@@ -36,7 +36,7 @@ export default function CatalogScreen() {
   } = useLayerCost();
   const hasThreeTier = canUse(effectiveTier, 'threeTierPricing');
   const runExport = async (fn: () => Promise<void>) => {
-    try { await fn(); } catch { Alert.alert('Export', 'The PDF could not be made on this device.'); }
+    try { await fn(); } catch (e: any) { Alert.alert('Export', /^(Not priced|Nothing to put)/.test(String(e?.message)) ? e.message : 'The PDF could not be made on this device.'); }
   };
 
   const [search, setSearch] = useState('');
@@ -44,9 +44,9 @@ export default function CatalogScreen() {
 
   const filtered = catalog.filter(
     (c) =>
-      c.productName.toLowerCase().includes(search.toLowerCase()) ||
-      c.sku.toLowerCase().includes(search.toLowerCase()) ||
-      c.category.toLowerCase().includes(search.toLowerCase())
+      (c.productName || '').toLowerCase().includes(search.toLowerCase()) ||
+      (c.sku || '').toLowerCase().includes(search.toLowerCase()) ||
+      (c.category || '').toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -98,12 +98,15 @@ export default function CatalogScreen() {
       ) : null}
 
       {filtered.map((item) => {
-        const chk = checkItem(item, printers, spools);
-        if (!chk.ready || !chk.printer) {
+        // Free plans see the single filament, one unit, cash sale view of each saved item.
+        const shown = limitQuoteForTier(tierForQuote(effectiveTier, isFreeJob(perks, item.sliceReceiptId)), item, { slotLimit: freePlanSlotLimit(outcomes) });
+        const priced = priceItem(shown, printers, spools);
+        const chk = priced.check;
+        if (!priced.analysis || !priced.pricing || !chk.printer) {
           return (
             <View key={item.id} style={styles.card}>
               <Text style={styles.productTitle}>{item.productName}</Text>
-              <Text style={styles.metaLine}>Not priced yet. {chk.reasons.join('. ')}.</Text>
+              <Text style={styles.metaLine}>Not priced yet. {priced.reasons.join('. ')}.</Text>
               <Pressable
                 onPress={() => { if (item.id) { loadCatalogItemIntoCalculator(item.id); router.push('/'); } }}
                 style={styles.editBtn}
@@ -114,10 +117,8 @@ export default function CatalogScreen() {
           );
         }
         const printer = chk.printer;
-        // Free plans see the single filament, one unit, cash sale view of each saved item.
-        const shown = limitQuoteForTier(tierForQuote(effectiveTier, isFreeJob(perks, item.sliceReceiptId)), item, { slotLimit: freePlanSlotLimit(outcomes) });
-        const analysis = analyzePrintQuote(shown, printer, spools);
-        const pricing = calculateThreeTierPricing(analysis.activeUnit, shown);
+        const analysis = priced.analysis;
+        const pricing = priced.pricing;
         const u = analysis.activeUnit;
         const room = auctionFloorFor(u, shown, 'whatnot');
 
@@ -201,6 +202,10 @@ export default function CatalogScreen() {
                 </Text>
               </View>
             </View>
+
+            {!liveShowMode && pricing.priceNotes.filter((n) => !n.startsWith('Wholesale is your cost')).map((n) => (
+              <Text key={n} style={{ color: '#94A3B8', fontSize: 11, marginTop: 4 }}>{n}</Text>
+            ))}
 
             {!liveShowMode ? (
               <View style={styles.cardFooter}>

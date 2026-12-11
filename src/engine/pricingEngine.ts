@@ -50,6 +50,8 @@ export interface FilamentSlotUsage {
   label?: string;
   colorHex?: string;
   costPerKgOverride?: number;
+  /** The import did not carry this slot's grams. Pending until the person enters them. */
+  gramsUnknown?: boolean;
   /** Model weight in grams for a SINGLE unit */
   modelGramsPerUnit: number;
   /** Support weight in grams for a SINGLE unit */

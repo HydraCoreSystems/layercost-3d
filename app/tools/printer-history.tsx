@@ -1,7 +1,7 @@
 import { hm } from '../../src/engine/format';
 import React, { useState } from 'react';
 import { ToolScreen, Card, H, P, Field, Btn, num } from '../../src/ui/toolsUi';
-import { gramsFromMm, readHistory, type ActualJob } from '../../src/connectors/moonraker';
+import { gramsFromMm, readHistory, typedHttps, type ActualJob } from '../../src/connectors/moonraker';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
 import { useEntitlement } from '../../src/services/EntitlementProvider';
 
@@ -35,7 +35,8 @@ export default function PrinterHistoryScreen() {
       <Card>
         <P>Reads the job history from a printer running Moonraker on your own network. It only reads. It cannot start, pause or cancel anything.</P>
         <Field label="Printer address" value={host} onChange={setHost} placeholder="192.168.1.20 or printer.local" />
-        <Field label="API key (only if the printer asks, kept in memory, never saved)" value={key} onChange={setKey} secure />
+        {typedHttps(host) ? <P>You typed https, but LayerCost connects over plain HTTP, which is not encrypted. Anyone on this network could read the traffic, including an API key.</P> : null}
+        <Field label="API key (only if the printer asks. Held in memory while this screen is open, never saved, and sent to the printer over plain HTTP)" value={key} onChange={setKey} secure />
         <Field label="Filament density in g per cm3 (PLA about 1.24)" value={density} onChange={setDensity} numeric />
         <Field label="Filament diameter in mm (1.75 is the common size, 2.85 is also sold)" value={diameter} onChange={setDiameter} numeric />
         <Btn label={busy ? 'Reading' : 'Read job history'} onPress={read} />

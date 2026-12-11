@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import { resolveSize } from './pickedSize';
 import { backupSizeRefusal, nextFrame } from '../engine/fileGuard';
 import { buildBackup, readBackup, type BackupReadResult } from '../records/backup';
 
@@ -48,11 +49,7 @@ export async function pickBackup(): Promise<BackupReadResult | null> {
   const res = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/plain', '*/*'], copyToCacheDirectory: true });
   if (res.canceled || !res.assets?.length) return null;
   const asset = res.assets[0];
-  let size: number | undefined = asset.size;
-  if (size === undefined && Platform.OS !== 'web') {
-    try { size = new File(asset.uri).size ?? undefined; } catch { size = undefined; }
-  }
-  if (size === undefined && Platform.OS === 'web' && (asset as any).file) size = (asset as any).file.size;
+  const size = resolveSize(asset as any);
   const refusal = backupSizeRefusal(size);
   if (refusal) return { ok: false, reason: 'refused', problems: [refusal] };
   await nextFrame();
