@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
 import {
   Alert,
   Modal,
@@ -123,6 +124,7 @@ function NumField({
 }
 
 export default function CalculatorScreen() {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const isWide = width >= 960;
 
@@ -474,6 +476,10 @@ export default function CalculatorScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.scrollContent}>
+      <Pressable onPress={() => router.push('/tools' as never)} accessibilityRole="button" style={{ backgroundColor: '#111827', borderWidth: 1, borderColor: '#1E293B', borderRadius: 12, padding: 12, marginBottom: 12 }}>
+        <Text style={{ color: '#F8FAFC', fontWeight: '800' }}>Tools</Text>
+        <Text style={{ color: '#94A3B8', fontSize: 12 }}>Decision Receipt, printer library, geometry check, Plan Board, Rescue Path</Text>
+      </Pressable>
       {/* Top Preset Bar & Slicer Import */}
       <View style={styles.topActionsBar}>
         <ScrollView
