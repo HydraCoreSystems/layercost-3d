@@ -49,7 +49,7 @@ interface EntitlementContextValue {
 const EntitlementContext = createContext<EntitlementContextValue | null>(null);
 
 export function EntitlementProvider({ children }: { children: React.ReactNode }) {
-  const { membershipTier, applyVerifiedMembershipTier } = useLayerCost();
+  const { effectiveTier, applyVerifiedMembershipTier } = useLayerCost();
   const [status, setStatus] = useState<EntitlementStatus>('checking');
   const [issue, setIssue] = useState<{ reason: StoreUnavailableReason; detail?: string } | null>(null);
   const [storePrices, setStorePrices] = useState<Partial<Record<ProductId, StoreProductInfo>>>({});
@@ -164,7 +164,7 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
 
   const requireFeature = useCallback<EntitlementContextValue['requireFeature']>(
     (feature) => {
-      if (canUse(membershipTier, feature)) return true;
+      if (canUse(effectiveTier, feature)) return true;
       const m = upgradeMessage(feature);
       Alert.alert(m.title, m.body, [
         { text: 'Not now', style: 'cancel' },
@@ -172,7 +172,7 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
       ]);
       return false;
     },
-    [membershipTier]
+    [effectiveTier]
   );
 
   const storeNotice = issue ? describeStoreIssue(issue.reason, issue.detail) : null;

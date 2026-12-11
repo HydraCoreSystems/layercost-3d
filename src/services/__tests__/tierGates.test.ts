@@ -8,6 +8,7 @@ import {
   canUseMarketplacePreset,
   canUsePlateQuantity,
   limitQuoteForTier,
+  tierForQuote,
   requiredTierFor,
   tierAtLeast,
   type Feature,
@@ -15,9 +16,9 @@ import {
 import { MARKETPLACE_PRESETS } from '../../engine/marketplaceFees';
 import type { MembershipTier } from '../../store/useLayerCostStore';
 
-const FREE_FEATURES: Feature[] = ['singleFilamentCalculator', 'onePrinterProfile', 'basicMarkup'];
-const PRO_FEATURES: Feature[] = ['amsBatchOptimizer', 'slicerImport', 'allMarketplacePresets', 'threeTierPricing'];
-const STUDIO_FEATURES: Feature[] = ['spoolDepletion', 'taxProfitLedger', 'lowFilamentWarnings', 'aiListingCopywriter'];
+const FREE_FEATURES: Feature[] = ['singleFilamentCalculator', 'onePrinterProfile', 'basicMarkup', 'decisionReceipt', 'printerLibrary', 'geometryCheck'];
+const PRO_FEATURES: Feature[] = ['amsBatchOptimizer', 'slicerImport', 'allMarketplacePresets', 'threeTierPricing', 'variantCompare', 'recipeBook', 'shopMemoryHistory', 'planBoard', 'rescuePath'];
+const STUDIO_FEATURES: Feature[] = ['spoolDepletion', 'taxProfitLedger', 'lowFilamentWarnings', 'aiListingCopywriter', 'printerConnectors'];
 
 describe('tier ordering', () => {
   it('ranks free below pro below studio', () => {
@@ -123,5 +124,34 @@ describe('limitQuoteForTier', () => {
   it('leaves the quote alone on pro and studio', () => {
     expect(limitQuoteForTier('pro', quote)).toBe(quote);
     expect(limitQuoteForTier('studio', quote)).toBe(quote);
+  });
+});
+
+describe('trial, earned slots and the free first job', () => {
+  const quote = {
+    filamentSlots: [1, 2, 3].map((n) => ({ purgeGramsPerPlate: n * 10 })),
+    plateQuantity: 4,
+    marketplaceId: 'etsy',
+  };
+  it('the Studio trial opens every feature, rich core included', () => {
+    for (const f of Object.keys(FEATURE_MIN_TIER) as Feature[]) expect(canUse('studio', f), f).toBe(true);
+  });
+  it('earned slots lift the free slot limit and keep real purge grams', () => {
+    const q = limitQuoteForTier('free', quote, { slotLimit: 3 });
+    expect(q.filamentSlots).toHaveLength(3);
+    expect(q.filamentSlots.map((s) => s.purgeGramsPerPlate)).toEqual([10, 20, 30]);
+    expect(q.plateQuantity).toBe(1);
+    expect(q.marketplaceId).toBe('cash');
+  });
+  it('with no earned slots the free quote is the same as before', () => {
+    const q = limitQuoteForTier('free', quote);
+    expect(q.filamentSlots).toHaveLength(1);
+    expect(q.filamentSlots[0].purgeGramsPerPlate).toBe(0);
+  });
+  it('the free job is priced as Pro depth once, and paid plans are unchanged', () => {
+    expect(tierForQuote('free', true)).toBe('pro');
+    expect(tierForQuote('free', false)).toBe('free');
+    expect(tierForQuote('studio', true)).toBe('studio');
+    expect(canUse(tierForQuote('free', true), 'taxProfitLedger')).toBe(false);
   });
 });

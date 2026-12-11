@@ -11,7 +11,8 @@ import { useRouter } from 'expo-router';
 import { analyzePrintQuote } from '../../src/engine/pricingEngine';
 import { calculateThreeTierPricing } from '../../src/engine/marketplaceFees';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
-import { canUse, limitQuoteForTier } from '../../src/services/tierGates';
+import { canUse, limitQuoteForTier, tierForQuote } from '../../src/services/tierGates';
+import { freePlanSlotLimit, isFreeJob } from '../../src/perks/perks';
 import {
   exportCatalogCheatSheetPdf,
   exportSingleQuotePdf,
@@ -26,8 +27,11 @@ export default function CatalogScreen() {
     loadCatalogItemIntoCalculator,
     deleteCatalogItem,
     membershipTier,
+    effectiveTier,
+    perks,
+    outcomes,
   } = useLayerCost();
-  const hasThreeTier = canUse(membershipTier, 'threeTierPricing');
+  const hasThreeTier = canUse(effectiveTier, 'threeTierPricing');
 
   const [search, setSearch] = useState('');
   const [liveShowMode, setLiveShowMode] = useState(false);
@@ -91,7 +95,7 @@ export default function CatalogScreen() {
         const printer =
           printers.find((p) => p.id === item.printerId) || printers[0];
         // Free plans see the single filament, one unit, cash sale view of each saved item.
-        const shown = limitQuoteForTier(membershipTier, item);
+        const shown = limitQuoteForTier(tierForQuote(effectiveTier, isFreeJob(perks, item.sliceReceiptId)), item, { slotLimit: freePlanSlotLimit(outcomes) });
         const analysis = analyzePrintQuote(shown, printer, spools);
         const pricing = calculateThreeTierPricing(analysis.activeUnit, shown);
         const u = analysis.activeUnit;

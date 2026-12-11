@@ -1,3 +1,4 @@
+import { claimFreeJob, effectiveTier as computeEffectiveTier, startTrial as startTrialRule, type OutcomeEntry, type PerkState } from '../perks/perks';
 import { CURRENT_SCHEMA_VERSION, emptyExtras, migrateSave, readExtras, type SaveExtras } from '../records/migrations';
 import type { JobLedgerEntry, MachineRecord, SliceReceipt, SpoolRecord } from '../records/types';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
@@ -469,6 +470,13 @@ interface LayerCostContextValue extends PersistedState {
   upsertSpoolRecord: (record: SpoolRecord) => void;
   addLedgerEntry: (entry: JobLedgerEntry) => void;
   setShopTimeZone: (zone: string | null) => void;
+  /** The plan the gates read: the verified plan, lifted to Studio while the device trial runs. */
+  effectiveTier: MembershipTier;
+  startStudioTrial: () => void;
+  /** The first imported job on a device is free. Returns true when this receipt got it. */
+  claimFreeJobFor: (receiptId: string) => boolean;
+  markFreeCompareUsed: () => void;
+  addOutcome: (entry: OutcomeEntry) => void;
 }
 
 const LayerCostContext = createContext<LayerCostContextValue | null>(null);
@@ -739,7 +747,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
     const migrated = migrateSave(data);
     if (!migrated.ok) return;
     saveBlockedRef.current = false;
-    setState((prev) => ({ ...stateFromSave(migrated.save), membershipTier: prev.membershipTier, onboardingCompleted: true }));
+    setState((prev) => ({ ...stateFromSave(migrated.save), perks: prev.perks, membershipTier: prev.membershipTier, onboardingCompleted: true }));
   };
 
   const addSliceReceipt = (receipt: SliceReceipt) =>
@@ -753,10 +761,24 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
   const addLedgerEntry = (entry: JobLedgerEntry) =>
     setState((prev) => ({ ...prev, jobLedger: [entry, ...prev.jobLedger] }));
   const setShopTimeZone = (zone: string | null) => setState((prev) => ({ ...prev, shopTimeZone: zone }));
+  const startStudioTrial = () => setState((prev) => ({ ...prev, perks: startTrialRule(prev.perks, new Date()) }));
+  const markFreeCompareUsed = () => setState((prev) => ({ ...prev, perks: { ...prev.perks, freeCompareUsed: true } }));
+  const addOutcome = (entry: OutcomeEntry) =>
+    setState((prev) => ({ ...prev, outcomes: [entry, ...prev.outcomes.filter((o) => o.id !== entry.id)].slice(0, 2000) }));
+  const claimFreeJobFor = (receiptId: string): boolean => {
+    let got = false;
+    setState((prev) => {
+      const next: PerkState = claimFreeJob(prev.perks, receiptId);
+      got = next.freeJobReceiptId === receiptId;
+      return next === prev.perks ? prev : { ...prev, perks: next };
+    });
+    return got;
+  };
 
   const resetDemoData = () => {
     setState((prev) => ({
       ...emptyExtras(),
+      perks: prev.perks, // a reset never gives back a trial or a free job
       membershipTier: prev.membershipTier,
       onboardingCompleted: true,
       settings: DEFAULT_SETTINGS,
@@ -860,6 +882,11 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
         resetDemoData,
         restoreFromBackupData,
         addSliceReceipt,
+        effectiveTier: computeEffectiveTier(state.membershipTier, state.perks, new Date()),
+        startStudioTrial,
+        claimFreeJobFor,
+        markFreeCompareUsed,
+        addOutcome,
         upsertMachine,
         upsertSpoolRecord,
         addLedgerEntry,

@@ -70,6 +70,8 @@ export type PricingMode = 'multiplier' | 'targetProfit' | 'targetMargin' | 'cust
 
 export interface PrintQuoteInput {
   id?: string;
+  /** The Slice Receipt this quote came from, when it came from a file. */
+  sliceReceiptId?: string;
   productName: string;
   sku: string;
   category: string;

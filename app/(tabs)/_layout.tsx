@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { PERK_CONFIG, trialStatus } from '../../src/perks/perks';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -72,6 +73,9 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const {
     membershipTier,
+    effectiveTier,
+    perks,
+    startStudioTrial,
     spools,
     printers,
     settings,
@@ -150,14 +154,19 @@ export default function TabsLayout() {
     closeSetupWizard();
   };
 
-  const lowStockCount = !canUse(membershipTier, 'lowFilamentWarnings') ? 0 : spools.filter(
+  const lowStockCount = !canUse(effectiveTier, 'lowFilamentWarnings') ? 0 : spools.filter(
     (s) => s.remainingGrams <= s.lowStockThresholdGrams
   ).length;
 
   const isLight = settings.themeMode === 'light';
 
+  const trial = trialStatus(perks, new Date());
+  const onTrial = membershipTier === 'free' && trial.state === 'active';
+
   const tierLabel =
-    membershipTier === 'studio'
+    onTrial
+      ? '⚡ STUDIO TRIAL'
+      : membershipTier === 'studio'
       ? '⚡ STUDIO PASS'
       : membershipTier === 'pro'
       ? '💎 PRO UNLOCKED'
@@ -572,6 +581,27 @@ export default function TabsLayout() {
                     <Text style={[styles.tierCardDesc, { textAlign: 'center', marginVertical: 6 }]}>
                       {forStore('Checking with the App Store...', 'Checking with Google Play...')}
                     </Text>
+                  ) : null}
+
+                  {membershipTier === 'free' ? (
+                    <View style={[styles.tierCard, onTrial && styles.tierCardActive]}>
+                      <View style={styles.tierCardTop}>
+                        <Text style={styles.tierCardTitle}>Studio Trial</Text>
+                        <Text style={styles.tierCardPrice}>No charge</Text>
+                      </View>
+                      <Text style={styles.tierCardDesc}>
+                        {trial.state === 'never'
+                          ? `Every feature, including the settings answer, printer library, planning and connection tools, for ${PERK_CONFIG.studioTrialDays} days. Nothing is charged. When it ends you return to Free and nothing you saved is deleted.`
+                          : trial.state === 'active'
+                            ? `Every feature is open. ${trial.daysLeft} day${trial.daysLeft === 1 ? '' : 's'} left. Nothing you saved is deleted when it ends.`
+                            : 'Your Studio trial has ended. Everything you saved is still here.'}
+                      </Text>
+                      {trial.state === 'never' ? (
+                        <Pressable onPress={startStudioTrial}>
+                          <Text style={[styles.tierStatus, { color: '#38BDF8' }]}>Start the Studio trial →</Text>
+                        </Pressable>
+                      ) : null}
+                    </View>
                   ) : null}
 
                   <View

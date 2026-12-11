@@ -12,11 +12,11 @@ export interface BackupEnvelope {
 }
 
 /**
- * Builds a backup file body. The plan tier is never written: purchases come from the
- * store, and a backup must never grant one.
+ * Builds a backup file body. The plan tier and the trial and free job record are never written:
+ * purchases come from the store and a backup must never grant a plan or a second trial.
  */
 export function buildBackup(state: Record<string, unknown>, now: Date = new Date()): string {
-  const { membershipTier: _tier, ...data } = state;
+  const { membershipTier: _tier, perks: _perks, ...data } = state;
   const envelope: BackupEnvelope = {
     app: BACKUP_APP_ID,
     kind: 'backup',

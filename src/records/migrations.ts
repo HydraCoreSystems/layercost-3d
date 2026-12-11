@@ -1,12 +1,17 @@
 import type { ExtensionRecords } from './types';
+import { emptyPerks, readPerks, type OutcomeEntry, type PerkState } from '../perks/perks';
 
 /** Bump when a saved shape changes, and add one rung to MIGRATIONS below. */
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export interface SaveExtras extends ExtensionRecords {
   schemaVersion: number;
   /** IANA name such as America/New_York. Null means use the phone's zone. */
   shopTimeZone: string | null;
+  /** Shop Memory. Travels in backups. */
+  outcomes: OutcomeEntry[];
+  /** Trial and free job state. Device local: never in a backup, never restored from one. */
+  perks: PerkState;
 }
 
 type RawSave = Record<string, unknown>;
@@ -27,6 +32,8 @@ const MIGRATIONS: Array<(save: RawSave) => RawSave> = [
     jobLedger: [],
     shopTimeZone: null,
   }),
+  // 1 to 2: Shop Memory outcomes and device local perks.
+  (save) => ({ ...save, schemaVersion: 2, outcomes: [], perks: emptyPerks() }),
 ];
 
 export function readSchemaVersion(parsed: unknown): number {
@@ -62,6 +69,8 @@ export function readExtras(save: RawSave): SaveExtras {
     briefs: arr(save.briefs),
     sliceReceipts: arr(save.sliceReceipts),
     jobLedger: arr(save.jobLedger),
+    outcomes: arr(save.outcomes),
+    perks: readPerks(save.perks),
     shopTimeZone: typeof save.shopTimeZone === 'string' && save.shopTimeZone ? save.shopTimeZone : null,
   };
 }

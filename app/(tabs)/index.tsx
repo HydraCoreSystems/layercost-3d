@@ -38,7 +38,20 @@ import {
   canUse,
   canUseMarketplacePreset,
   limitQuoteForTier,
+  tierForQuote,
 } from '../../src/services/tierGates';
+import {
+  OUTCOME_LABEL,
+  canCompareFree,
+  compareReceipts,
+  freeJobAvailable,
+  freePlanSlotLimit,
+  isFreeJob,
+  jobsToNextSlot,
+  memoryFor,
+  newOutcome,
+  type OutcomeResult,
+} from '../../src/perks/perks';
 
 function NumField({
   label,
@@ -115,6 +128,13 @@ export default function CalculatorScreen() {
 
   const {
     membershipTier,
+    effectiveTier,
+    perks,
+    outcomes,
+    claimFreeJobFor,
+    markFreeCompareUsed,
+    addOutcome,
+    sliceReceipts,
     printers,
     spools,
     hardware,
@@ -130,19 +150,60 @@ export default function CalculatorScreen() {
 
   // The quote the math runs on. Free plans get single filament, one unit, cash sale;
   // the saved quote is untouched so upgrading or restoring brings everything back.
+  // The first imported job on this device is priced with Pro depth once. Earned slots lift the slot limit.
+  const freeJobActive = isFreeJob(perks, currentQuote.sliceReceiptId);
+  const quoteTier = tierForQuote(effectiveTier, freeJobActive);
+  const slotLimit = freePlanSlotLimit(outcomes);
   const quote = useMemo(
-    () => limitQuoteForTier(membershipTier, currentQuote),
-    [membershipTier, currentQuote]
+    () => limitQuoteForTier(quoteTier, currentQuote, { slotLimit }),
+    [quoteTier, currentQuote, slotLimit]
   );
-  const hasBatchOptimizer = canUse(membershipTier, 'amsBatchOptimizer');
-  const hasThreeTier = canUse(membershipTier, 'threeTierPricing');
-  const hasLowFilamentWarnings = canUse(membershipTier, 'lowFilamentWarnings');
+  const hasBatchOptimizer = canUse(quoteTier, 'amsBatchOptimizer');
+  const hasThreeTier = canUse(quoteTier, 'threeTierPricing');
+  const hasLowFilamentWarnings = canUse(effectiveTier, 'lowFilamentWarnings');
 
   const [scanModalVisible, setScanModalVisible] = useState(false);
   const [scanText, setScanText] = useState(
     'Model filament: 64.5g\nFlush / Purge filament: 28.4g\nSupport: 3.2g\nTotal time: 2h 45m'
   );
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  // Shop Memory and the second job compare read the Slice Receipt this quote came from.
+  const quoteReceiptIndex = sliceReceipts.findIndex((r) => r.id === currentQuote.sliceReceiptId);
+  const quoteReceipt = quoteReceiptIndex >= 0 ? sliceReceipts[quoteReceiptIndex] : null;
+  const previousReceipt = quoteReceiptIndex >= 0 ? sliceReceipts[quoteReceiptIndex + 1] ?? null : null;
+  const thisJobOutcome = quoteReceipt ? outcomes.find((o) => o.receiptId === quoteReceipt.id) ?? null : null;
+  const memoryMaterial = quoteReceipt?.slots.find((sl) => sl.material.value)?.material.value ?? null;
+  const pastOutcomes = quoteReceipt
+    ? memoryFor(outcomes.filter((o) => o.receiptId !== quoteReceipt.id), memoryMaterial, quoteReceipt.printer.value)
+    : [];
+  const comparison = compareOpen && quoteReceipt && previousReceipt ? compareReceipts(previousReceipt, quoteReceipt) : null;
+
+  const handleCompare = () => {
+    if (!quoteReceipt || !previousReceipt) return;
+    if (canUse(effectiveTier, 'variantCompare')) {
+      setCompareOpen(true);
+      return;
+    }
+    if (canCompareFree(perks)) {
+      markFreeCompareUsed();
+      setCompareOpen(true);
+      return;
+    }
+    requireFeature('variantCompare');
+  };
+
+  const handleOutcome = (result: OutcomeResult) => {
+    if (!quoteReceipt) return;
+    const entry = newOutcome(quoteReceipt, result, null, new Date());
+    const before = freePlanSlotLimit(outcomes);
+    addOutcome(entry);
+    const after = freePlanSlotLimit([entry, ...outcomes]);
+    showToast(
+      after > before ? `Saved to Shop Memory. You earned filament slot ${after} of 5.` : 'Saved to Shop Memory.'
+    );
+  };
 
   const selectedPrinter = useMemo(
     () => printers.find((p) => p.id === currentQuote.printerId) || printers[0],
@@ -175,7 +236,8 @@ export default function CalculatorScreen() {
   };
 
   const handleImportSlicerFile = async () => {
-    if (!requireFeature('slicerImport')) return;
+    // The first imported job is free on any plan. After that, import needs Pro.
+    if (!canUse(effectiveTier, 'slicerImport') && !freeJobAvailable(perks) && !requireFeature('slicerImport')) return;
     try {
       const res = await DocumentPicker.getDocumentAsync({
         type: ['*/*'],
@@ -246,17 +308,19 @@ export default function CalculatorScreen() {
     updateCurrentQuote({
       productName: receipt.file.name.replace(/\.(gcode|gco|g|3mf)$/i, '').replace(/[_-]+/g, ' ').trim() || currentQuote.productName,
       plateQuantity: 1,
+      sliceReceiptId: receipt.id,
       ...(mins === null ? {} : { printHoursPerUnit: Math.floor(mins / 60), printMinutesPerUnit: mins % 60 }),
       filamentSlots: slots,
     });
     addSliceReceipt(receipt);
+    const gotFreeJob = claimFreeJobFor(receipt.id) && effectiveTier === 'free';
     const where = receipt.slicer.name.value ? ` from ${receipt.slicer.name.value}` : '';
     const missing = [
       q.printSeconds === null ? 'print time' : null,
       q.purgeGrams === null && receipt.slots.length > 1 ? 'purge grams' : null,
     ].filter(Boolean);
     showToast(
-      `✓ Read${where}: ${q.modelGrams === null ? 'no weight' : `${q.modelGrams.toFixed(1)}g`}${mins === null ? '' : `, ${Math.floor(mins / 60)}h ${mins % 60}m`} for the whole plate (quote set to 1 plate). ${q.basis}${missing.length ? ` Not in the file: ${missing.join(', ')}.` : ''}`
+      `${gotFreeJob ? 'This is your free first job. ' : ''}✓ Read${where}: ${q.modelGrams === null ? 'no weight' : `${q.modelGrams.toFixed(1)}g`}${mins === null ? '' : `, ${Math.floor(mins / 60)}h ${mins % 60}m`} for the whole plate (quote set to 1 plate). ${q.basis}${missing.length ? ` Not in the file: ${missing.join(', ')}.` : ''}`
     );
   };
 
@@ -307,7 +371,9 @@ export default function CalculatorScreen() {
   };
 
   const addFilamentSlot = () => {
-    if (!requireFeature('amsBatchOptimizer')) return;
+    // Free plans earn slots from real jobs, up to the ceiling. Paid plans and the free job have no limit.
+    const room = hasBatchOptimizer || currentQuote.filamentSlots.length < slotLimit;
+    if (!room && !requireFeature('amsBatchOptimizer')) return;
     const nextIdx = currentQuote.filamentSlots.length + 1;
     const defaultSpool =
       spools[(nextIdx - 1) % spools.length]?.id || spools[0].id;
@@ -504,6 +570,66 @@ export default function CalculatorScreen() {
           </View>
         </View>
 
+
+        {freeJobActive && effectiveTier === 'free' ? (
+          <View style={styles.perkCard}>
+            <Text style={styles.perkTitle}>Your free first job</Text>
+            <Text style={styles.perkBody}>
+              Full cost, marketplace price and profit per printer hour for this file, at no charge. The next file you import needs LayerCost Pro, or start the Studio trial from the plans screen.
+            </Text>
+            <Pressable onPress={openPaywall}>
+              <Text style={styles.perkLink}>See plans and the trial</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {quoteReceipt ? (
+          <View style={styles.perkCard}>
+            <Text style={styles.perkTitle}>How did it go?</Text>
+            {thisJobOutcome ? (
+              <Text style={styles.perkBody}>Saved as: {OUTCOME_LABEL[thisJobOutcome.result]}. Tap another to change it.</Text>
+            ) : (
+              <Text style={styles.perkBody}>
+                One tap after printing keeps it in your Shop Memory.
+                {jobsToNextSlot(outcomes) !== null && !hasBatchOptimizer
+                  ? ' Each real job you record earns a filament slot, up to 5.'
+                  : ''}
+              </Text>
+            )}
+            <View style={styles.perkChips}>
+              {(Object.keys(OUTCOME_LABEL) as OutcomeResult[]).map((k) => (
+                <Pressable
+                  key={k}
+                  onPress={() => handleOutcome(k)}
+                  style={[styles.perkChip, thisJobOutcome?.result === k && styles.perkChipOn]}
+                >
+                  <Text style={[styles.perkChipText, thisJobOutcome?.result === k && styles.perkChipTextOn]}>{OUTCOME_LABEL[k]}</Text>
+                </Pressable>
+              ))}
+            </View>
+            {pastOutcomes.length > 0 ? (
+              <Text style={styles.perkBody}>
+                Before, with this {memoryMaterial ?? 'printer'}: {pastOutcomes.map((o) => OUTCOME_LABEL[o.result]).join(', ')}.
+              </Text>
+            ) : null}
+            {previousReceipt ? (
+              <Pressable onPress={handleCompare}>
+                <Text style={styles.perkLink}>Compare with the job before ({previousReceipt.file.name})</Text>
+              </Pressable>
+            ) : null}
+            {comparison ? (
+              <View style={{ gap: 4, marginTop: 6 }}>
+                {comparison.rows.map((row) => (
+                  <Text key={row.label} style={styles.perkBody}>
+                    {row.label}: {row.a} then {row.b}{row.delta ? ` (${row.delta})` : ''}
+                  </Text>
+                ))}
+                <Text style={styles.perkBody}>{comparison.note}</Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
         <View style={[styles.tiersRow, isWide && styles.tiersRowWide]}>
           {hasThreeTier ? (
             <>
@@ -627,7 +753,7 @@ export default function CalculatorScreen() {
                   <Pressable
                     key={qty}
                     onPress={() => {
-                      if (qty > 1 && !requireFeature('amsBatchOptimizer')) return;
+                      if (qty > 1 && !hasBatchOptimizer && !requireFeature('amsBatchOptimizer')) return;
                       updateCurrentQuote({ plateQuantity: qty });
                     }}
                     style={[styles.batchChip, active && styles.batchChipActive]}
@@ -914,7 +1040,7 @@ export default function CalculatorScreen() {
                   <Pressable
                     key={mp.id}
                     onPress={() => {
-                      if (!canUseMarketplacePreset(membershipTier, mp.id) && !requireFeature('allMarketplacePresets')) return;
+                      if (!canUseMarketplacePreset(quoteTier, mp.id) && !requireFeature('allMarketplacePresets')) return;
                       updateCurrentQuote({ marketplaceId: mp.id });
                     }}
                     style={[styles.mpChip, active && styles.mpChipActive]}
@@ -1474,6 +1600,15 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '800',
   },
+  perkCard: { backgroundColor: '#0F172A', borderRadius: 12, padding: 12, gap: 6, borderWidth: 1, borderColor: '#1E293B', marginBottom: 12 },
+  perkTitle: { color: '#E2E8F0', fontSize: 13, fontWeight: '700' },
+  perkBody: { color: '#94A3B8', fontSize: 12, lineHeight: 17 },
+  perkLink: { color: '#38BDF8', fontSize: 12, fontWeight: '600', marginTop: 2 },
+  perkChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  perkChip: { borderWidth: 1, borderColor: '#334155', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 },
+  perkChipOn: { backgroundColor: '#0EA5E9', borderColor: '#0EA5E9' },
+  perkChipText: { color: '#CBD5E1', fontSize: 12 },
+  perkChipTextOn: { color: '#0B1220', fontWeight: '700' },
   trueCostSub: {
     color: '#64748B',
     fontSize: 11,

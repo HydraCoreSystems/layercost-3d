@@ -20,7 +20,17 @@ export type Feature =
   | 'spoolDepletion'
   | 'taxProfitLedger'
   | 'lowFilamentWarnings'
-  | 'aiListingCopywriter';
+  | 'aiListingCopywriter'
+  // Rich core. The line for each can move: change the table below, nothing else.
+  | 'decisionReceipt'
+  | 'printerLibrary'
+  | 'geometryCheck'
+  | 'variantCompare'
+  | 'recipeBook'
+  | 'shopMemoryHistory'
+  | 'planBoard'
+  | 'rescuePath'
+  | 'printerConnectors';
 
 export const FEATURE_MIN_TIER: Record<Feature, MembershipTier> = {
   singleFilamentCalculator: 'free',
@@ -36,6 +46,19 @@ export const FEATURE_MIN_TIER: Record<Feature, MembershipTier> = {
   taxProfitLedger: 'studio',
   lowFilamentWarnings: 'studio',
   aiListingCopywriter: 'studio',
+
+  // Rich core, placed from the design brief: free keeps the common answer and the geometry core,
+  // Pro keeps comparison, memory and planning depth, Studio keeps living connectors.
+  // The Studio trial opens every row, because it lifts the whole plan to Studio.
+  decisionReceipt: 'free',
+  printerLibrary: 'free',
+  geometryCheck: 'free',
+  variantCompare: 'pro',
+  recipeBook: 'pro',
+  shopMemoryHistory: 'pro',
+  planBoard: 'pro',
+  rescuePath: 'pro',
+  printerConnectors: 'studio',
 };
 
 /**
@@ -115,14 +138,21 @@ export interface TierLimitedQuote {
  * paid plan. Free users get the single filament, one unit, cash sale version of it. The
  * saved quote itself is never changed, so upgrading or restoring brings everything back.
  */
-export function limitQuoteForTier<T extends TierLimitedQuote>(tier: MembershipTier, quote: T): T {
+export function limitQuoteForTier<T extends TierLimitedQuote>(
+  tier: MembershipTier,
+  quote: T,
+  opts: { slotLimit?: number } = {}
+): T {
   let next = quote;
   if (!canUse(tier, 'amsBatchOptimizer')) {
+    // Earned slots lift the slot limit. Purge stays in the math once there is more than one slot,
+    // because the grams are real and hiding them would understate the cost.
+    const limit = Math.max(FREE_LIMITS.filamentSlots, opts.slotLimit ?? FREE_LIMITS.filamentSlots);
     next = {
       ...next,
-      filamentSlots: next.filamentSlots.slice(0, FREE_LIMITS.filamentSlots).map((slot) => ({
+      filamentSlots: next.filamentSlots.slice(0, limit).map((slot) => ({
         ...slot,
-        purgeGramsPerPlate: 0,
+        purgeGramsPerPlate: limit > 1 ? slot.purgeGramsPerPlate : 0,
       })),
       plateQuantity: 1,
     };
@@ -131,4 +161,12 @@ export function limitQuoteForTier<T extends TierLimitedQuote>(tier: MembershipTi
     next = { ...next, marketplaceId: FREE_MARKETPLACE_PRESET_ID };
   }
   return next;
+}
+
+/**
+ * The plan one quote is priced under. The first imported job gets Pro depth whatever the plan,
+ * once. Every other quote uses the effective plan.
+ */
+export function tierForQuote(effective: MembershipTier, isFreeJob: boolean): MembershipTier {
+  return isFreeJob && effective === 'free' ? 'pro' : effective;
 }

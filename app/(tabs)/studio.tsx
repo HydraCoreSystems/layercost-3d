@@ -22,6 +22,7 @@ import { canUse } from '../../src/services/tierGates';
 export default function StudioScreen() {
   const {
     membershipTier,
+    effectiveTier,
     currentQuote,
     printers,
     spools,
@@ -31,8 +32,8 @@ export default function StudioScreen() {
   } = useLayerCost();
 
   const { openPaywall, requireFeature } = useEntitlement();
-  const hasLedger = canUse(membershipTier, 'taxProfitLedger');
-  const hasCopywriter = canUse(membershipTier, 'aiListingCopywriter');
+  const hasLedger = canUse(effectiveTier, 'taxProfitLedger');
+  const hasCopywriter = canUse(effectiveTier, 'aiListingCopywriter');
 
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [batchLoggedBanner, setBatchLoggedBanner] = useState<string | null>(null);

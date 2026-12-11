@@ -143,3 +143,30 @@ describe('backup and restore', () => {
     expect(readBackup(newer)).toEqual({ ok: false, reason: 'newer_than_app' });
   });
 });
+
+describe('schema 2: shop memory and device local perks', () => {
+  it('moves a version 1 save up with empty outcomes and a fresh perk record', () => {
+    const m = migrateSave({ ...OLD_SAVE, schemaVersion: 1, machines: [], spoolRecords: [], briefs: [], sliceReceipts: [], jobLedger: [], shopTimeZone: null });
+    expect(m.ok).toBe(true);
+    if (!m.ok) return;
+    const x = readExtras(m.save);
+    expect(x.schemaVersion).toBe(2);
+    expect(x.outcomes).toEqual([]);
+    expect(x.perks).toEqual({ trialStartedIso: null, freeJobReceiptId: null, freeCompareUsed: false });
+  });
+  it('a backup never carries the trial or the free job, but does carry outcomes', () => {
+    const outcome = { id: 'o1', receiptId: 'r1', atIso: '2026-12-10T00:00:00Z', result: 'worked', nextChange: null, material: 'PLA', printerLabel: 'A1', grams: 5, seconds: 60 };
+    const state = { ...OLD_SAVE, schemaVersion: 2, outcomes: [outcome], perks: { trialStartedIso: '2026-12-10T00:00:00Z', freeJobReceiptId: 'r1', freeCompareUsed: true } };
+    const env = JSON.parse(buildBackup(state, new Date('2026-12-10T12:00:00Z')));
+    expect(env.data.perks).toBeUndefined();
+    expect(env.data.outcomes).toEqual([outcome]);
+  });
+  it('a saved perk record with bad values is repaired to empty', () => {
+    const m = migrateSave({ ...OLD_SAVE, schemaVersion: 2, outcomes: 'nope', perks: { trialStartedIso: 'not a date', freeCompareUsed: 'yes' } });
+    if (!m.ok) throw new Error('x');
+    const x = readExtras(m.save);
+    expect(x.outcomes).toEqual([]);
+    expect(x.perks.trialStartedIso).toBeNull();
+    expect(x.perks.freeCompareUsed).toBe(false);
+  });
+});

@@ -35,6 +35,7 @@ const MATERIAL_OPTIONS: MaterialType[] = [
 export default function GarageScreen() {
   const {
     membershipTier,
+    effectiveTier,
     spools,
     printers,
     hardware,
@@ -48,7 +49,7 @@ export default function GarageScreen() {
   } = useLayerCost();
 
   const { requireFeature } = useEntitlement();
-  const hasLowStockWarnings = canUse(membershipTier, 'lowFilamentWarnings');
+  const hasLowStockWarnings = canUse(effectiveTier, 'lowFilamentWarnings');
 
   const [subTab, setSubTab] = useState<GarageSubTab>('spools');
 
@@ -107,7 +108,7 @@ export default function GarageScreen() {
   const handleAddPrinter = () => {
     if (!printerName.trim()) return;
     // Free plans keep one printer profile. Existing profiles are never removed.
-    if (!canAddPrinterProfile(membershipTier, printers.length) && !requireFeature('amsBatchOptimizer')) return;
+    if (!canAddPrinterProfile(effectiveTier, printers.length) && !requireFeature('amsBatchOptimizer')) return;
     const newPrinter: PrinterProfile = {
       id: `printer-${Date.now()}`,
       name: printerName.trim(),

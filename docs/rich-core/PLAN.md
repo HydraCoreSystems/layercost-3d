@@ -43,3 +43,7 @@ Same as the release message. One argued change: build the Slice 2 data pipeline 
 ## Printer library status, 2026-12-10
 
 Imported 136 desk records in 32 brands, strict census 0 problems. Follow up pass fixed three wrong source links (Prusa CORE One, Prusa MINI+, Bambu P1P) and filled fields on 9 records from maker pages, all linked. Core field test (build volume, hotend, bed, nozzle size list, enclosure, materials all present) is met by 1 record of 136, so the 95 percent claim is not made. Largest gaps: nozzle size list (3 present), enclosure (50), materials (81). Rebuild order: import script, then follow up script.
+
+## Trial and rewards, 2026-12-10 (Phil approved)
+
+Built: Studio trial (device local, beside the verified plan, never in a backup, a reset or a restore gives nothing back), free first imported job priced at Pro depth, earned filament slots (one per distinct imported job with a recorded outcome, 5 slots in total at most), second job compare (free once, then Pro), outcomes memory (one tap, travels in backups). Rich core gate table lives in `src/services/tierGates.ts`; the trial lifts the whole plan to Studio so every row opens. Open for Phil: trial length (one value, `PERK_CONFIG.studioTrialDays`), and whether a store run trial should replace the local one (needs a store console change, not made). Pro price untouched.
