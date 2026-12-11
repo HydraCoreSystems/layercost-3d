@@ -8,9 +8,11 @@ import { canUse, requiredTierFor, type Feature } from '../../src/services/tierGa
 const TOOLS: { href: string; title: string; body: string; feature: Feature }[] = [
   { href: '/tools/receipt', title: 'Settings Decision Receipt', body: 'Tell it the part and the printer. It lists each setting it chose, the source rule behind it, and every setting it left alone.', feature: 'decisionReceipt' },
   { href: '/tools/printers', title: 'Printer library', body: 'Look up a printer. Every fact links to the maker page it came from, and a missing fact stays missing.', feature: 'printerLibrary' },
+  { href: '/tools/filaments', title: 'Filament library', body: 'Look up a spool by brand and material. Shows the source, license and what was left out.', feature: 'printerLibrary' },
   { href: '/tools/geometry', title: 'Geometry check', body: 'Open an STL file to read its size, volume and overhang share. Plain measurements only.', feature: 'geometryCheck' },
   { href: '/tools/plan', title: 'Plan Board', body: 'Place a list of jobs on your printers. Late jobs and jobs that do not fit are flagged.', feature: 'planBoard' },
   { href: '/tools/recipes', title: 'Recipe Book', body: 'Material and printer pairings that worked for your shop, built from the results you recorded.', feature: 'recipeBook' },
+  { href: '/tools/printer-history', title: 'Printer history', body: 'Read finished jobs from a Moonraker printer on your own network. Read only.', feature: 'printerConnectors' },
   { href: '/tools/rescue', title: 'Rescue Path', body: 'After a print goes wrong, get one sourced change to try, or an honest note that none exists.', feature: 'rescuePath' },
 ];
 

@@ -18,7 +18,11 @@
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Scan your 3D slicer screen to automatically import filament grams, purge waste, and print time.",
         "NSPhotoLibraryUsageDescription": "Import screenshots of your 3D slicer preview to calculate print costs.",
-        "UISupportsDocumentBrowser": true
+        "UISupportsDocumentBrowser": true,
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        },
+        "NSLocalNetworkUsageDescription": "Read finished jobs from a printer on your own network."
       },
       "supportsTablet": true
     },
@@ -44,6 +48,14 @@
           "backgroundColor": "#090D16",
           "imageWidth": 220,
           "resizeMode": "contain"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
         }
       ]
     ],
