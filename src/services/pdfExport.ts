@@ -58,7 +58,7 @@ export async function exportSingleQuotePdf(
     <div class="card">
       <div class="card-label">Live Auction Floor (Break-Even)</div>
       <div class="card-price">$${pricing.auctionFloorWholeDollar}.00</div>
-      <div class="card-note">Exact break-even: $${pricing.breakEvenPrice.toFixed(2)} • Cash floor: $${pricing.hardCashFloorPrice.toFixed(2)}</div>
+      <div class="card-note">Break even: $${pricing.breakEvenPrice.toFixed(2)} • Cash floor: $${pricing.hardCashFloorPrice.toFixed(2)}</div>
     </div>
     <div class="card">
       <div class="card-label">Wholesale B2B (${quote.wholesaleMultiplier}x)</div>
@@ -113,7 +113,7 @@ export async function exportSingleQuotePdf(
         <td class="right">$${u.scrapBufferCost.toFixed(2)}</td>
       </tr>
       <tr class="total-row">
-        <td>True Landed Production Cost</td>
+        <td>Production cost</td>
         <td>Total Grams: ${u.totalGramsPerUnit.toFixed(1)}g/unit (${u.totalGramsForPlate.toFixed(0)}g full plate)</td>
         <td class="right">$${u.trueUnitCost.toFixed(2)}</td>
       </tr>

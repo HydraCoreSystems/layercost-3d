@@ -2,13 +2,17 @@
   "expo": {
     "android": {
       "package": "com.layercost3d.app",
-      "permissions": [
-        "android.permission.CAMERA"
-      ],
+      "permissions": [],
       "versionCode": 4,
       "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
     "ios": {
@@ -16,8 +20,6 @@
       "bundleIdentifier": "com.layercost3d.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSCameraUsageDescription": "Scan your 3D slicer screen to automatically import filament grams, purge waste, and print time.",
-        "NSPhotoLibraryUsageDescription": "Import screenshots of your 3D slicer preview to calculate print costs.",
         "UISupportsDocumentBrowser": true,
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
@@ -32,14 +34,6 @@
       "expo-router",
       "expo-sqlite",
       "expo-sharing",
-      [
-        "expo-image-picker",
-        {
-          "cameraPermission": "Scan your 3D slicer screen to automatically import filament grams, purge waste, and print time.",
-          "microphonePermission": false,
-          "photosPermission": "Import screenshots of your 3D slicer preview to calculate print costs."
-        }
-      ],
       "expo-iap",
       [
         "expo-splash-screen",

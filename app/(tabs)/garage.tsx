@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useLayerCost } from '../../src/store/useLayerCostStore';
+import { DEFAULT_PRINTERS, useLayerCost } from '../../src/store/useLayerCostStore';
 import { useEntitlement } from '../../src/services/EntitlementProvider';
 import { canAddPrinterProfile, canUse } from '../../src/services/tierGates';
 import {
@@ -109,7 +109,7 @@ export default function GarageScreen() {
   const handleAddPrinter = () => {
     if (!printerName.trim()) return;
     // Free plans keep one printer profile. Existing profiles are never removed.
-    if (!canAddPrinterProfile(effectiveTier, printers.length) && !requireFeature('amsBatchOptimizer')) return;
+    if (!canAddPrinterProfile(effectiveTier, printers.filter((p) => !DEFAULT_PRINTERS.some((d) => d.id === p.id)).length) && !requireFeature('amsBatchOptimizer')) return;
     const watts = parseFloat(printerWatts.replace(',', '.'));
     const price = parseFloat(printerPrice.replace(',', '.'));
     const life = parseFloat(printerLifespan.replace(',', '.'));
@@ -196,7 +196,7 @@ export default function GarageScreen() {
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Filament Spool Locker & Fuel Gauges</Text>
             <Text style={styles.sectionSub}>
-              Track exact $/g per spool and remaining filament weight so a mid-plate runout never ruins a print batch.
+              Track the cost per gram of each spool and the filament left on it, with a warning when a plate needs more than a spool has.
             </Text>
 
             {spools.map((spool) => {
@@ -489,7 +489,7 @@ export default function GarageScreen() {
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Non-Printed Hardware & BOM Parts</Text>
             <Text style={styles.sectionSub}>
-              Enter bulk pack prices (magnets, M3 inserts, keyrings, LEDs, boxes) and LayerCost calculates exact per-piece cost.
+              Enter bulk pack prices (magnets, M3 inserts, keyrings, LEDs, boxes) and LayerCost works out the cost per piece.
             </Text>
 
             {hardware.map((item) => {

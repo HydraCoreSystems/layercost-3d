@@ -35,14 +35,14 @@ export function generateMarketplaceListingCopy(
       : '';
 
   const descriptionBody = `✨ ${quote.productName}
-Precision 3D printed in studio using premium ${materials} (${colors}).${isMulticolor ? ` Multi-material AMS fused color${forStore('—', ', ')}no paint to chip or peel!` : ''}
+3D printed in my shop in ${materials} (${colors}).${isMulticolor ? ' Printed in more than one color, so the color is in the plastic and not painted on.' : ''}
 
 📐 Highlights & Details:
 • Category: ${quote.category}
-• Material: Eco-conscious / high-durability ${materials}
+• Material: ${materials}
 • Colorway: ${colors}${bomText}
 ${quote.notes ? `• Maker Notes: ${quote.notes}\n` : ''}
-📦 Packed with care and ships ready to use.`;
+Ships ready to use.`;
 
   const seoTags = [
     quote.productName.toLowerCase().slice(0, 20),

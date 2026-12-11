@@ -113,9 +113,7 @@ export default function TabsLayout() {
   const [wizLocation, setWizLocation] = useState(settings.locationRegion);
   const [wizKwh, setWizKwh] = useState(String(settings.defaultElectricityRate));
   const [wizLabor, setWizLabor] = useState(String(settings.defaultLaborRate));
-  const [wizSelectedPrinterIds, setWizSelectedPrinterIds] = useState<string[]>(
-    () => printers.map((p) => p.id)
-  );
+  const [wizSelectedPrinterIds, setWizSelectedPrinterIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!splashVisible) return;
@@ -144,14 +142,16 @@ export default function TabsLayout() {
       shopName: wizShopName.trim() || 'LayerCost 3D Studio',
       ownerName: wizOwnerName.trim() || 'Studio Maker',
       locationRegion: wizLocation,
-      defaultElectricityRate: parseFloat(wizKwh) || 0.14,
-      defaultLaborRate: parseFloat(wizLabor) || 22,
+      defaultElectricityRate: Number.isFinite(parseFloat(wizKwh)) ? parseFloat(wizKwh) : settings.defaultElectricityRate,
+      defaultLaborRate: Number.isFinite(parseFloat(wizLabor)) ? parseFloat(wizLabor) : settings.defaultLaborRate,
     });
     const chosen = WIZARD_PRINTER_CATALOG.filter((p) =>
       wizSelectedPrinterIds.includes(p.id)
     );
+    // Printers you added yourself are kept. Starter printers you ticked are added, none are removed.
     if (chosen.length > 0) {
-      setPrintersList(chosen);
+      const have = new Set(printers.map((p) => p.id));
+      setPrintersList([...printers, ...chosen.filter((p) => !have.has(p.id))]);
     }
     closeSetupWizard();
   };
@@ -163,7 +163,7 @@ export default function TabsLayout() {
   const isLight = settings.themeMode === 'light';
 
   const trial = trialStatus(perks, new Date());
-  const onTrial = membershipTier === 'free' && trial.state === 'active';
+  const onTrial = membershipTier !== 'studio' && trial.state === 'active';
 
   const tierLabel =
     onTrial
@@ -291,12 +291,12 @@ export default function TabsLayout() {
           </View>
           <Text style={styles.splashTitle}>LayerCost 3D</Text>
           <Text style={styles.splashSubtitle}>
-            Precision 3D Print Costing, AMS Purge Optimizer & Live Show Pricing Studio
+            3D print costing and pricing for people who sell what they print
           </Text>
 
           <View style={styles.splashBadgesRow}>
             <View style={styles.splashBadge}>
-              <Text style={styles.splashBadgeText}>AMS Purge & Batch Math</Text>
+              <Text style={styles.splashBadgeText}>Filament and batch math</Text>
             </View>
             <View style={styles.splashBadge}>
               <Text style={styles.splashBadgeText}>Etsy • Whatnot • PalmStreet</Text>
@@ -313,7 +313,7 @@ export default function TabsLayout() {
             {splashProgress < 40
               ? 'Loading printer fleet & filament locker...'
               : splashProgress < 80
-              ? 'Calibrating AMS multicolor purge & marketplace fee tables...'
+              ? 'Loading marketplace fee tables...'
               : 'Ready! Entering LayerCost 3D Studio...'}
           </Text>
 
@@ -354,7 +354,7 @@ export default function TabsLayout() {
                   style={styles.wizInput}
                   value={wizShopName}
                   onChangeText={setWizShopName}
-                  placeholder="e.g. Precision Layer Works"
+                  placeholder="Your shop name"
                   placeholderTextColor="#64748B"
                 />
                 <Text style={styles.wizLabel}>Owner / Maker Name</Text>
@@ -395,7 +395,7 @@ export default function TabsLayout() {
                     </Pressable>
                   ))}
                 </View>
-                <Text style={styles.wizLabel}>Exact Electricity Rate ($/kWh)</Text>
+                <Text style={styles.wizLabel}>Electricity rate ($/kWh)</Text>
                 <TextInput
                   style={styles.wizInput}
                   value={wizKwh}
@@ -416,7 +416,7 @@ export default function TabsLayout() {
             {wizStep === 2 && (
               <ScrollView style={{ maxHeight: 420 }}>
                 <Text style={styles.modalSubtitle}>
-                  Step 2: Tap the 3D printers you own so LayerCost pre-loads their wattage, depreciation, and hourly wear.
+                  Step 2: Optional. Tick a printer you own to start from typical wattage, price and life figures. These are starting guesses, not maker specifications. Edit them in the Garage with your own numbers.
                 </Text>
                 {WIZARD_PRINTER_CATALOG.map((p) => {
                   const checked = wizSelectedPrinterIds.includes(p.id);
@@ -434,7 +434,7 @@ export default function TabsLayout() {
                         {checked ? '☑️ ' : '⬜ '} {p.name}
                       </Text>
                       <Text style={styles.tierStatus}>
-                        {p.powerWatts}W • ${p.purchasePrice} over {p.lifespanHours} hrs
+                        Starting guess: {p.powerWatts} W, ${p.purchasePrice}, {p.lifespanHours} hrs of life
                       </Text>
                     </Pressable>
                   );
@@ -585,7 +585,7 @@ export default function TabsLayout() {
                     </Text>
                   ) : null}
 
-                  {membershipTier === 'free' ? (
+                  {membershipTier !== 'studio' ? (
                     <View style={[styles.tierCard, onTrial && styles.tierCardActive]}>
                       <View style={styles.tierCardTop}>
                         <Text style={styles.tierCardTitle}>Studio Trial</Text>
@@ -593,7 +593,7 @@ export default function TabsLayout() {
                       </View>
                       <Text style={styles.tierCardDesc}>
                         {trial.state === 'never'
-                          ? `Every feature, including the settings answer, printer library, planning and connection tools, for ${PERK_CONFIG.studioTrialDays} days. Nothing is charged. When it ends you return to Free and nothing you saved is deleted.`
+                          ? `Every feature, including the settings answer, printer library, planning and connection tools, for ${PERK_CONFIG.studioTrialDays} days. Nothing is charged. It is recorded on this device only. When it ends you return to your plan and nothing you saved is deleted.`
                           : trial.state === 'active'
                             ? `Every feature is open. ${trial.daysLeft} day${trial.daysLeft === 1 ? '' : 's'} left. Nothing you saved is deleted when it ends.`
                             : 'Your Studio trial has ended. Everything you saved is still here.'}

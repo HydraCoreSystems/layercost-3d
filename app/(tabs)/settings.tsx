@@ -223,7 +223,7 @@ export default function SettingsScreen() {
 
         <View style={styles.formGrid}>
           <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Exact Electricity Rate ($/kWh)</Text>
+            <Text style={styles.label}>Electricity rate ($/kWh)</Text>
             <TextInput
               style={[styles.input, isLight && styles.inputLight]}
               value={String(settings.defaultElectricityRate)}

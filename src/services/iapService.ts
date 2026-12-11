@@ -62,9 +62,9 @@ export const APP_STORE_PRODUCTS: AppStoreProduct[] = [
     badge: 'POPULAR • PAY ONCE',
     priceString: PRICE_FROM_STORE,
     billingPeriod: 'one-time',
-    headline: '4-Slot AMS Batch Optimizer, Marketplace Fee Solver, slicer file import and 3-tier pricing.',
+    headline: 'Plate batch estimate, marketplace fee solver, slicer file import and 3-tier pricing.',
     features: [
-      '4-Slot AMS Multicolor Purge ("Poop") & Full-Plate Batch Optimizer',
+      'Multi-slot filament purge and a plate batch estimate',
       'Direct .gcode & .3mf Slicer File Auto-Import',
       'Reverse Fee Calculator (Etsy + Offsite Ads, Whatnot, PalmStreet, TikTok, eBay, Shopify)',
       '3-Tier Output: Live Auction Floor, Wholesale B2B & Retail Price',
@@ -81,9 +81,9 @@ export const APP_STORE_PRODUCTS: AppStoreProduct[] = [
     headline: 'Everything in Pro + Automated Spool Depletion, Profit Log & Listing Copy Templates.',
     features: [
       'Includes ALL LayerCost Pro features',
-      '1-Tap Print Batch Completion & Automatic Spool Gram Depletion',
-      'Low-Filament Mid-Plate Runout Warnings',
-      'Profit Log (estimates COGS, marketplace fees & kg used from your quotes)',
+      'Finish a plate and take its filament off your spools, with an undo',
+      'Warning when a plate needs more filament than a spool has left',
+      'Plates and Sales log: record sales you confirm, with fees and cost',
       'Listing Copy Templates: Etsy 140-Char Title, Whatnot Show Note & Tags (built from your quote, no AI service)',
     ],
   },
@@ -173,10 +173,22 @@ export const PRIVACY_POLICY_TEXT = `LayerCost 3D Privacy Policy (Effective Novem
 1. Local-First Data Storage:
 LayerCost 3D stores your printer profiles, filament spool inventory, product catalog, and profit ledger locally on your device. We do not sell, rent, or share your business or pricing data with third parties.
 
-2. Slicer Files (.3mf / .gcode):
-All .3mf and .gcode file parsing occurs directly on your device. Your proprietary 3D models and sliced files are never uploaded to external servers.
+2. Files you open (.3mf, .gcode, .stl):
+These files are read on your device only. Your models and sliced files are never uploaded. LayerCost keeps the numbers it reads, not the file.
 
-3. In-App Purchases:
+3. Printer connection (Moonraker):
+If you enter a printer address, LayerCost reads job information from that printer on your local network. It is read only and nothing goes to us or to any server on the internet. A printer API key you enter is kept on this device.
+
+4. Backups:
+A backup is a file you create and save yourself. LayerCost does not send it anywhere. It does not contain your purchase or trial status.
+
+5. Studio trial:
+The 30 day Studio trial is recorded on this device only. Deleting the app or changing the clock may reset it, and LayerCost has no server that could tell.
+
+6. Permissions:
+LayerCost does not use your camera or ask for access to your photos or storage. Files are opened with the system file picker.
+
+7. In-App Purchases:
 ${forStore('All payment transactions and subscription management are processed securely by Apple via StoreKit / App Store. LayerCost 3D never receives or stores your credit card or Apple ID billing details.', GOOGLE_PLAY_WORDING.privacyPurchases)}`;
 
 export const TERMS_OF_USE_TEXT = `LayerCost 3D Terms of Use & EULA (Effective November 2026)
@@ -185,7 +197,7 @@ export const TERMS_OF_USE_TEXT = `LayerCost 3D Terms of Use & EULA (Effective No
 ${forStore('LayerCost 3D grants you a personal, non-transferable license to use the application on any Apple-branded or compatible device that you own or control, subject to the Apple Standard End User License Agreement (EULA).', GOOGLE_PLAY_WORDING.license)}
 
 2. Subscriptions & Pro Unlock:
-• LayerCost Pro is a one-time non-consumable lifetime unlock of the 4-slot AMS batch optimizer, slicer file import, 3-tier pricing and unlimited printers and spools. The product catalog and PDF price sheets are free on every plan.
+• LayerCost Pro is a one-time non-consumable lifetime unlock of the plate batch estimate, slicer file import, 3-tier pricing and unlimited printers and spools. The product catalog and PDF price sheets are free on every plan.
 • LayerCost Studio Pass is an optional auto-renewing subscription that unlocks automated spool inventory depletion, profit log tracking, and listing copy templates. ${forStore('You may cancel auto-renewal at any time in your device\'s App Store Settings.', GOOGLE_PLAY_WORDING.cancel)}
 
 3. Pricing Estimates Disclaimer:

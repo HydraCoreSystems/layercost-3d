@@ -14,6 +14,7 @@ check versionName "$(attr 'android:versionName')" "${EXPECT_VERSION_NAME:-1.0.0}
 echo "     targetSdk: $(attr 'android:targetSdkVersion')"
 if grep -q 'android:debuggable="true"' "$W/m.xml"; then echo "FAIL debuggable"; FAIL=1; else echo "ok   not debuggable"; fi
 if grep -q 'com.android.vending.BILLING' "$W/m.xml"; then echo "ok   billing permission"; else echo "FAIL no billing permission"; FAIL=1; fi
+for P in CAMERA READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE READ_MEDIA_IMAGES; do if grep -q "android.permission.$P\"" "$W/m.xml"; then echo "FAIL forbidden permission $P (FORBIDDEN)"; FAIL=1; fi; done
 echo "     permissions:"; { grep -o 'uses-permission[^>]*android:name="[^"]*"' "$W/m.xml" || true; } | sed 's/.*android:name="/       /; s/"$//'
 unzip -q -o "$AAB" base/assets/index.android.bundle -d "$W"
 for ID in pro_lifetime studio_monthly studio_annual; do

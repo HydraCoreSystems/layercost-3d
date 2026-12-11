@@ -746,10 +746,10 @@ export default function CalculatorScreen() {
               <Text style={styles.cardTitle}>
                 ⚡ Single Print vs. Full Plate Batch Optimizer
               </Text>
-              <Text style={styles.cardBadge}>AMS Poop Saver</Text>
+              <Text style={styles.cardBadge}>Batch estimate</Text>
             </View>
             <Text style={styles.cardHint}>
-              Printing multiple items on one build plate shares AMS color purge waste and bed prep across the whole batch:
+              Estimate for printing more than one copy on a plate. Purge and bed prep are shared across the copies by a simple model, not by a slice:
             </Text>
 
             <View style={styles.batchChipsRow}>
@@ -815,14 +815,14 @@ export default function CalculatorScreen() {
             </View>
           </View>
 
-          {/* 2. FILAMENT & AMS MULTICOLOR SLOTS */}
+          {/* 2. FILAMENT SLOTS */}
           <View style={styles.card}>
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>
-                🎨 Filament Spools & AMS Purge ("Poop")
+                Filament spools and purge
               </Text>
               <Pressable onPress={addFilamentSlot} style={styles.smallAddBtn}>
-                <Text style={styles.smallAddBtnText}>+ Add AMS Slot</Text>
+                <Text style={styles.smallAddBtnText}>+ Add filament slot</Text>
               </Pressable>
             </View>
 
@@ -840,7 +840,7 @@ export default function CalculatorScreen() {
                         ]}
                       />
                       <Text style={styles.slotTitle}>
-                        AMS Slot A{index + 1}: {currentSpool?.brand}{' '}
+                        Filament slot {index + 1}: {currentSpool?.brand}{' '}
                         {currentSpool?.colorName} ({currentSpool?.material})
                       </Text>
                     </View>
@@ -908,7 +908,7 @@ export default function CalculatorScreen() {
                     />
                     {hasBatchOptimizer ? (
                     <NumField
-                      label="AMS Purge (g / plate)"
+                      label="Purge or wipe tower (g / plate)"
                       value={slot.purgeGramsPerPlate}
                       onChange={(n) =>
                         updateSlot(index, { purgeGramsPerPlate: n })
@@ -1003,7 +1003,7 @@ export default function CalculatorScreen() {
                 step={5}
               />
               <NumField
-                label="AMS Swap Overhead / Plate"
+                label="Color change time / plate"
                 value={currentQuote.plateColorSwapMinutes}
                 onChange={(n) =>
                   updateCurrentQuote({ plateColorSwapMinutes: n })
@@ -1220,7 +1220,7 @@ export default function CalculatorScreen() {
               </View>
               <View style={styles.receiptRow}>
                 <Text style={styles.receiptLabel}>
-                  True Landed Production Cost (Plate of {u.batchSize})
+                  Production cost (plate of {u.batchSize})
                 </Text>
                 <Text style={styles.receiptVal}>
                   −${u.trueUnitCost.toFixed(2)}
@@ -1356,7 +1356,7 @@ export default function CalculatorScreen() {
                 color: '#10B981',
               },
               {
-                label: `AMS Purge / Flush Waste (${u.purgeGramsPerUnit.toFixed(
+                label: `Purge and flush waste (${u.purgeGramsPerUnit.toFixed(
                   1
                 )}g amortized)`,
                 val: u.purgeFilamentCost,
@@ -1425,7 +1425,7 @@ export default function CalculatorScreen() {
               📋 Paste Slicer Text (Bambu Studio, OrcaSlicer, PrusaSlicer)
             </Text>
             <Text style={styles.modalSub}>
-              Paste the text from your slicer preview window to auto-extract Model Grams, AMS Flush/Purge Grams, and Print Time:
+              Paste the text from your slicer preview window to auto-extract Model grams, flush or purge grams, and Print Time:
             </Text>
             <TextInput
               value={scanText}
