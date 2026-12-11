@@ -1,0 +1,233 @@
+[
+  {
+    "id": "anycubic-kobra",
+    "brand": "Anycubic",
+    "model": "Kobra",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 250
+        },
+        "sourceUrl": "https://store.anycubic.com/blogs/3d-printing-guides/anycubic-kobra-vs-kobra-plus-vs-kobra-max",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "anycubic-kobra-2",
+    "brand": "Anycubic",
+    "model": "Kobra 2",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 250
+        },
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 260,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "PETG",
+          "TPU"
+        ],
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "anycubic-kobra-2-plus",
+    "brand": "Anycubic",
+    "model": "Kobra 2 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 320,
+          "y": 320,
+          "z": 400
+        },
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2-plus",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 260,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2-plus",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 90,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2-plus",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2-plus",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "anycubic-kobra-2-pro",
+    "brand": "Anycubic",
+    "model": "Kobra 2 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 250
+        },
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2-pro",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 260,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2-pro",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2-pro",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-2-pro",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "anycubic-kobra-max",
+    "brand": "Anycubic",
+    "model": "Kobra Max",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 400,
+          "y": 400,
+          "z": 450
+        },
+        "sourceUrl": "https://store.anycubic.com/products/kobra-max",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 260,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-max",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 90,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-max",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-max",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "PETG",
+          "TPU"
+        ],
+        "sourceUrl": "https://store.anycubic.com/products/kobra-max",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "anycubic-kobra-plus",
+    "brand": "Anycubic",
+    "model": "Kobra Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 350
+        },
+        "sourceUrl": "https://store.anycubic.com/products/kobra-plus",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 260,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-plus",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-plus",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://store.anycubic.com/products/kobra-plus",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "PETG",
+          "TPU"
+        ],
+        "sourceUrl": "https://store.anycubic.com/products/kobra-plus",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

@@ -1,0 +1,214 @@
+[
+  {
+    "id": "geeetech-a10",
+    "brand": "Geeetech",
+    "model": "A10",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 260
+        },
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_A10_3D_Printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "geeetech-a20",
+    "brand": "Geeetech",
+    "model": "A20",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 255,
+          "y": 255,
+          "z": 255
+        },
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_A20_3D_printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "geeetech-a30",
+    "brand": "Geeetech",
+    "model": "A30",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 320,
+          "y": 320,
+          "z": 420
+        },
+        "sourceUrl": "https://wiki.geeetech.com/index.php?title=Geeetech_A30_3D_Printer&oldid=8459",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "geeetech-mizar-m",
+    "brand": "Geeetech",
+    "model": "Mizar M",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 255,
+          "y": 255,
+          "z": 260
+        },
+        "sourceUrl": "https://wiki.geeetech.com/index.php?title=Mizar_M&oldid=8782",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "geeetech-mizar-pro",
+    "brand": "Geeetech",
+    "model": "Mizar Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 260
+        },
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_Mizar_Pro_3D_Printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 250,
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_Mizar_Pro_3D_Printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_Mizar_Pro_3D_Printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_Mizar_Pro_3D_Printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "PETG",
+          "Silk PLA",
+          "Wood Polymer"
+        ],
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_Mizar_Pro_3D_Printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "geeetech-mizar-s",
+    "brand": "Geeetech",
+    "model": "Mizar S",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 255,
+          "y": 255,
+          "z": 260
+        },
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_Mizar_S_3D_Printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 250,
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_Mizar_S_3D_Printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_Mizar_S_3D_Printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_Mizar_S_3D_Printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "PETG",
+          "Silk PLA",
+          "Wood Polymer"
+        ],
+        "sourceUrl": "https://wiki.geeetech.com/index.php/Geeetech_Mizar_S_3D_Printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "geeetech-thunder",
+    "brand": "Geeetech",
+    "model": "Thunder",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Official wiki lists optional nozzle diameters, no default captured"
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 250,
+          "y": 250,
+          "z": 260
+        },
+        "sourceUrl": "https://wiki.geeetech.com/index.php?title=Geeetech_Thunder_3D_printer&oldid=8643",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 250,
+        "sourceUrl": "https://wiki.geeetech.com/index.php?title=Geeetech_Thunder_3D_printer&oldid=8643",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://wiki.geeetech.com/index.php?title=Geeetech_Thunder_3D_printer&oldid=8643",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

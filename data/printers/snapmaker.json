@@ -1,0 +1,252 @@
+[
+  {
+    "id": "snapmaker-2-0-a250t",
+    "brand": "Snapmaker",
+    "model": "2.0 A250T",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "3-in-1 machine counted once; single-extrusion FDM build volume."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 230,
+          "y": 250,
+          "z": 235
+        },
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 275,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "PETG",
+          "TPU"
+        ],
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "snapmaker-2-0-a350t",
+    "brand": "Snapmaker",
+    "model": "2.0 A350T",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "3-in-1 machine counted once; single-extrusion FDM build volume."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 320,
+          "y": 350,
+          "z": 330
+        },
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 275,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 80,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "PETG",
+          "TPU"
+        ],
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "snapmaker-artisan",
+    "brand": "Snapmaker",
+    "model": "Artisan",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "3-in-1 counted once; dual-nozzle FDM volume used (left nozzle 375x400x400mm, right 400x400x400mm); max bed is inner zone 110C, outer zone 80C."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 350,
+          "y": 400,
+          "z": 400
+        },
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "PETG",
+          "TPU",
+          "PVA",
+          "Breakaway PLA",
+          "HIPS",
+          "PA-CF",
+          "PA-GF",
+          "ASA"
+        ],
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "snapmaker-j1s",
+    "brand": "Snapmaker",
+    "model": "J1s",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "IDEX; build volume is Default/Backup mode; Copy 160x200x200mm and Mirror 150x200x200mm per maker."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 200,
+          "z": 200
+        },
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "HIPS",
+          "PC",
+          "TPU",
+          "TPE",
+          "PETG",
+          "ASA",
+          "PP",
+          "PVA",
+          "PA",
+          "PA-GF",
+          "PA-CF"
+        ],
+        "sourceUrl": "https://us.snapmaker.com/pages/snapmaker-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "snapmaker-u1",
+    "brand": "Snapmaker",
+    "model": "U1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Four toolheads per maker."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 270,
+          "y": 270,
+          "z": 270
+        },
+        "sourceUrl": "https://us.snapmaker.com/collections/3d-printer-machines/products/snapmaker-u1-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://us.snapmaker.com/collections/3d-printer-machines/products/snapmaker-u1-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://us.snapmaker.com/collections/3d-printer-machines/products/snapmaker-u1-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.snapmaker.com/collections/3d-printer-machines/products/snapmaker-u1-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

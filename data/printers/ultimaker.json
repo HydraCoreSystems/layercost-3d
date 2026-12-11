@@ -1,0 +1,84 @@
+[
+  {
+    "id": "ultimaker-s3",
+    "brand": "UltiMaker",
+    "model": "S3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker page lists 230 x 190 x 200 mm; support page variant 230 x 192 x 200 not used."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 230,
+          "y": 190,
+          "z": 200
+        },
+        "sourceUrl": "https://ultimaker.com/de/learn/introducing-the-ultimaker-s3/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "ultimaker-s5",
+    "brand": "UltiMaker",
+    "model": "S5",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker product page; temps/nozzle default/specific materials not listed in retrieved spec text."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 330,
+          "y": 240,
+          "z": 300
+        },
+        "sourceUrl": "https://ultimaker.com/3d-printers/s-series/ultimaker-s5/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "ultimaker-s8",
+    "brand": "UltiMaker",
+    "model": "S8",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker manual: heated flexible build plate up to 120 C; maker product page says fully enclosed."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 330,
+          "y": 240,
+          "z": 300
+        },
+        "sourceUrl": "https://um-support-files.ultimaker.com/manuals/user-manual/S8/EN-UltiMakerS8-V1.4-2025-07.pdf",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://um-support-files.ultimaker.com/manuals/user-manual/S8/EN-UltiMakerS8-V1.4-2025-07.pdf",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://um-support-files.ultimaker.com/manuals/user-manual/S8/EN-UltiMakerS8-V1.4-2025-07.pdf",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

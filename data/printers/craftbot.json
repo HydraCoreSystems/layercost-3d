@@ -1,0 +1,133 @@
+[
+  {
+    "id": "craftbot-flow",
+    "brand": "Craftbot",
+    "model": "Flow",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "All-metal hotend up to 300C on product page."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 200,
+          "z": 250
+        },
+        "sourceUrl": "https://craftbot.com/products/craftbot-flow",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://craftbot.com/products/craftbot-flow",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "craftbot-flow-idex",
+    "brand": "Craftbot",
+    "model": "Flow IDEX",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "MK2 spec sheet; total printing area, single head 386x250x250, dual 351x250x250."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 425,
+          "y": 250,
+          "z": 250
+        },
+        "sourceUrl": "https://craftbot.com/uploads/CBFG_IDEX_onepager_A4_CBFI_MK2_ID2020.pdf",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://craftbot.com/uploads/CBFG_IDEX_onepager_A4_CBFI_MK2_ID2020.pdf",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://craftbot.com/uploads/CBFG_IDEX_onepager_A4_CBFI_MK2_ID2020.pdf",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://craftbot.com/uploads/CBFG_IDEX_onepager_A4_CBFI_MK2_ID2020.pdf",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "HIPS",
+          "PET",
+          "Nylon",
+          "Carbon Fiber"
+        ],
+        "sourceUrl": "https://craftbot.com/uploads/CBFG_IDEX_onepager_A4_CBFI_MK2_ID2020.pdf",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "craftbot-flow-idex-xl",
+    "brand": "Craftbot",
+    "model": "Flow IDEX XL",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "MK2 spec sheet; total printing area, single head 386x250x500, dual 351x250x500."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 425,
+          "y": 250,
+          "z": 500
+        },
+        "sourceUrl": "https://craftbot.com/uploads/CBFG_IDEX_onepager_A4_CBFI_MK2_ID2020.pdf",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://craftbot.com/uploads/CBFG_IDEX_onepager_A4_CBFI_MK2_ID2020.pdf",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://craftbot.com/uploads/CBFG_IDEX_onepager_A4_CBFI_MK2_ID2020.pdf",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://craftbot.com/uploads/CBFG_IDEX_onepager_A4_CBFI_MK2_ID2020.pdf",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "HIPS",
+          "PET",
+          "Nylon",
+          "Carbon Fiber"
+        ],
+        "sourceUrl": "https://craftbot.com/uploads/CBFG_IDEX_onepager_A4_CBFI_MK2_ID2020.pdf",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

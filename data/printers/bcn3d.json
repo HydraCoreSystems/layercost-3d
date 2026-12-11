@@ -1,0 +1,208 @@
+[
+  {
+    "id": "bcn3d-epsilon-w27",
+    "brand": "BCN3D",
+    "model": "Epsilon W27",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker manual specifications; temps not in retrieved text."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 420,
+          "y": 300,
+          "z": 220
+        },
+        "sourceUrl": "https://blog.bcn3d.com/hubfs/Knowledge%20base/Epsilon/warranty,%20user%20guide,%20quick%20start%20guide%20(Epsilon)/2023/Epsilon%20Series/UG-Epsilon-series-2023-AC-1.0.pdf",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://blog.bcn3d.com/hubfs/Knowledge%20base/Epsilon/warranty,%20user%20guide,%20quick%20start%20guide%20(Epsilon)/2023/Epsilon%20Series/UG-Epsilon-series-2023-AC-1.0.pdf",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://blog.bcn3d.com/hubfs/Knowledge%20base/Epsilon/warranty,%20user%20guide,%20quick%20start%20guide%20(Epsilon)/2023/Epsilon%20Series/UG-Epsilon-series-2023-AC-1.0.pdf",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "Tough PLA",
+          "PET-G",
+          "TPU 98A",
+          "PVA",
+          "BVOH",
+          "ABS",
+          "PP",
+          "PA"
+        ],
+        "sourceUrl": "https://blog.bcn3d.com/hubfs/Knowledge%20base/Epsilon/warranty,%20user%20guide,%20quick%20start%20guide%20(Epsilon)/2023/Epsilon%20Series/UG-Epsilon-series-2023-AC-1.0.pdf",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bcn3d-epsilon-w50",
+    "brand": "BCN3D",
+    "model": "Epsilon W50",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Gen 2 datasheet."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 420,
+          "y": 300,
+          "z": 400
+        },
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2023/01/BCN3D-Datasheet-Epsilon-W50-Gen2_EN-v1.0.pdf",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2023/01/BCN3D-Datasheet-Epsilon-W50-Gen2_EN-v1.0.pdf",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2023/01/BCN3D-Datasheet-Epsilon-W50-Gen2_EN-v1.0.pdf",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2023/01/BCN3D-Datasheet-Epsilon-W50-Gen2_EN-v1.0.pdf",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2023/01/BCN3D-Datasheet-Epsilon-W50-Gen2_EN-v1.0.pdf",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "Tough PLA",
+          "PET-G",
+          "TPU 98A",
+          "PVA",
+          "BVOH",
+          "ABS",
+          "PP",
+          "PA"
+        ],
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2023/01/BCN3D-Datasheet-Epsilon-W50-Gen2_EN-v1.0.pdf",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bcn3d-omega-i60",
+    "brand": "BCN3D",
+    "model": "Omega I60",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "0.4 mm tip included; active heated chamber to 70 C; bed 120 C from maker comparison sheet."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 450,
+          "y": 300,
+          "z": 450
+        },
+        "sourceUrl": "https://bcn3d.com/bcn3d-omega/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://bcn3d.com/bcn3d-omega/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://bcn3d.com/bcn3d-omega/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://bcn3d.com/bcn3d-omega/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "ASA",
+          "PA",
+          "ABS",
+          "reinforced PA"
+        ],
+        "sourceUrl": "https://bcn3d.com/bcn3d-omega/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bcn3d-sigma-d25",
+    "brand": "BCN3D",
+    "model": "Sigma D25",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Materials from maker Sigma series page."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 420,
+          "y": 300,
+          "z": 200
+        },
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2021/07/BCN3D-Datasheet-Sigma-D25-EN-v1.6.pdf",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2021/07/BCN3D-Datasheet-Sigma-D25-EN-v1.6.pdf",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 80,
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2021/07/BCN3D-Datasheet-Sigma-D25-EN-v1.6.pdf",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2021/07/BCN3D-Datasheet-Sigma-D25-EN-v1.6.pdf",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PET-G",
+          "TPU",
+          "PVA"
+        ],
+        "sourceUrl": "https://bcn3d.com/wp-content/uploads/2021/07/BCN3D-Datasheet-Sigma-D25-EN-v1.6.pdf",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

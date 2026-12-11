@@ -1,0 +1,458 @@
+[
+  {
+    "id": "bambu-a1",
+    "brand": "Bambu Lab",
+    "model": "A1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 256,
+          "y": 256,
+          "z": 256
+        },
+        "sourceUrl": "https://us.store.bambulab.com/products/a1",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://us.store.bambulab.com/products/a1",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://us.store.bambulab.com/products/a1",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.store.bambulab.com/products/a1",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bambu-a1-mini",
+    "brand": "Bambu Lab",
+    "model": "A1 mini",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 180,
+          "y": 180,
+          "z": 180
+        },
+        "sourceUrl": "https://us.store.bambulab.com/products/a1-mini",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://us.store.bambulab.com/products/a1-mini",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 80,
+        "sourceUrl": "https://us.store.bambulab.com/products/a1-mini",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.store.bambulab.com/products/a1-mini",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "PVA"
+        ],
+        "sourceUrl": "https://us.store.bambulab.com/products/a1-mini",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bambu-h2d",
+    "brand": "Bambu Lab",
+    "model": "H2D",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Build volume shown is the maker single nozzle volume. Maker also lists dual nozzle and total volumes."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 325,
+          "y": 320,
+          "z": 325
+        },
+        "sourceUrl": "https://bambulab.com/en/h2d/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 350,
+        "sourceUrl": "https://bambulab.com/en/h2d/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://bambulab.com/en/h2d/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://bambulab.com/en/h2d/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://bambulab.com/en/h2d/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "PVA",
+          "BVOH",
+          "ABS",
+          "ASA",
+          "PC",
+          "PA",
+          "PET",
+          "PPS"
+        ],
+        "sourceUrl": "https://bambulab.com/en/h2d/tech-specs",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bambu-h2s",
+    "brand": "Bambu Lab",
+    "model": "H2S",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 340,
+          "y": 320,
+          "z": 340
+        },
+        "sourceUrl": "https://bambulab.com/en/h2s/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 350,
+        "sourceUrl": "https://bambulab.com/en/h2s/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://bambulab.com/en/h2s/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://bambulab.com/en/h2s/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://bambulab.com/en/h2s/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "PVA",
+          "BVOH",
+          "ABS",
+          "ASA",
+          "PC",
+          "PA",
+          "PET",
+          "PPS"
+        ],
+        "sourceUrl": "https://bambulab.com/en/h2s/tech-specs",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bambu-p1p",
+    "brand": "Bambu Lab",
+    "model": "P1P",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 256,
+          "y": 256,
+          "z": 256
+        },
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "open",
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "PVA",
+          "PET",
+          "PA",
+          "PC",
+          "ABS",
+          "ASA"
+        ],
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bambu-p1s",
+    "brand": "Bambu Lab",
+    "model": "P1S",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 256,
+          "y": 256,
+          "z": 256
+        },
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "PVA",
+          "PET",
+          "ABS",
+          "ASA",
+          "PA",
+          "PC"
+        ],
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bambu-p2s",
+    "brand": "Bambu Lab",
+    "model": "P2S",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 256,
+          "y": 256,
+          "z": 256
+        },
+        "sourceUrl": "https://bambulab.com/en/p2s/specs",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://bambulab.com/en/p2s/specs",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://bambulab.com/en/p2s/specs",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://bambulab.com/en/p2s/specs",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://bambulab.com/en/p2s/specs",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "ABS",
+          "ASA",
+          "TPU",
+          "PET",
+          "PA",
+          "PC",
+          "PVA",
+          "PLA-CF",
+          "PETG-CF",
+          "ABS-GF",
+          "ASA-CF",
+          "PA6-CF",
+          "PA6-GF",
+          "PAHT-CF",
+          "PPA-CF",
+          "PET-CF"
+        ],
+        "sourceUrl": "https://bambulab.com/en/p2s/specs",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bambu-x1-carbon",
+    "brand": "Bambu Lab",
+    "model": "X1 Carbon",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker lists bed maximum as 110 C at 220 V and 120 C at 110 V."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 256,
+          "y": 256,
+          "z": 256
+        },
+        "sourceUrl": "https://public-cdn.bambulab.com/store/X1-Carbon%20tech%20specs.pdf",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://public-cdn.bambulab.com/store/X1-Carbon%20tech%20specs.pdf",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://public-cdn.bambulab.com/store/X1-Carbon%20tech%20specs.pdf",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://public-cdn.bambulab.com/store/X1-Carbon%20tech%20specs.pdf",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://public-cdn.bambulab.com/store/X1-Carbon%20tech%20specs.pdf",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bambu-x1e",
+    "brand": "Bambu Lab",
+    "model": "X1E",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker lists bed maximum as 110 C at 220 V and 120 C at 110 V."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 256,
+          "y": 256,
+          "z": 256
+        },
+        "sourceUrl": "https://cdn1.bambulab.com/x1e/spec/X1E%20Spec(EN).pdf",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 320,
+        "sourceUrl": "https://cdn1.bambulab.com/x1e/spec/X1E%20Spec(EN).pdf",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://cdn1.bambulab.com/x1e/spec/X1E%20Spec(EN).pdf",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

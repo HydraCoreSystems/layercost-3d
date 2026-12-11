@@ -1,0 +1,167 @@
+[
+  {
+    "id": "kingroon-klp1",
+    "brand": "Kingroon",
+    "model": "KLP1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "210 variant on maker product page; protective enclosure"
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 210,
+          "y": 210,
+          "z": 210
+        },
+        "sourceUrl": "https://kingroon.com/products/kingroon-klp1-corexy-3d-printer-with-klipper-firmware",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://kingroon.com/products/kingroon-klp1-corexy-3d-printer-with-klipper-firmware",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "kingroon-kp3s-3-0",
+    "brand": "Kingroon",
+    "model": "KP3S 3.0",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 180,
+          "y": 180,
+          "z": 180
+        },
+        "sourceUrl": "https://kingroon.com/products/official-kingroon-kp3s-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "TPU",
+          "PETG"
+        ],
+        "sourceUrl": "https://kingroon.com/products/official-kingroon-kp3s-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "kingroon-kp5l",
+    "brand": "Kingroon",
+    "model": "KP5L",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 330
+        },
+        "sourceUrl": "https://kingroon.com/products/official-kingroon-kp5l-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 260,
+        "sourceUrl": "https://kingroon.com/products/official-kingroon-kp5l-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://kingroon.com/products/official-kingroon-kp5l-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PETG",
+          "TPU",
+          "PLA",
+          "wood filament"
+        ],
+        "sourceUrl": "https://kingroon.com/products/official-kingroon-kp5l-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "kingroon-kp5l-pro",
+    "brand": "Kingroon",
+    "model": "KP5L Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 340
+        },
+        "sourceUrl": "https://kingroon.com/es/products/kingroon-kp5l-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 260,
+        "sourceUrl": "https://kingroon.com/es/products/kingroon-kp5l-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://kingroon.com/es/products/kingroon-kp5l-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "Wood",
+          "PETG",
+          "TPU"
+        ],
+        "sourceUrl": "https://kingroon.com/es/products/kingroon-kp5l-pro-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "kingroon-kp5m",
+    "brand": "Kingroon",
+    "model": "KP5M",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Volume listed on maker KP5L product page size comparison"
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 230,
+          "y": 230,
+          "z": 230
+        },
+        "sourceUrl": "https://kingroon.com/products/official-kingroon-kp5l-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

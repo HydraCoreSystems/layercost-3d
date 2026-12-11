@@ -1,0 +1,154 @@
+[
+  {
+    "id": "lulzbot-mini-3",
+    "brand": "LulzBot",
+    "model": "Mini 3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 180,
+          "y": 180,
+          "z": 180
+        },
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-mini-v3-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 290,
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-mini-v3-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-mini-v3-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.5,
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-mini-v3-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-mini-v3-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "TPU",
+          "ABS",
+          "PETg",
+          "PVA",
+          "PVB",
+          "Nylon",
+          "PC"
+        ],
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-mini-v3-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "lulzbot-taz-8",
+    "brand": "LulzBot",
+    "model": "TAZ 8",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Max print volume."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 295,
+          "y": 295,
+          "z": 285
+        },
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-taz-8",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 290,
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-taz-8",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-taz-8",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.5,
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-taz-8",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "lulzbot-taz-pro-s",
+    "brand": "LulzBot",
+    "model": "TAZ Pro S",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Spec table 285 cube; overview also says 280 x 280 x 285 mm."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 285,
+          "y": 285,
+          "z": 285
+        },
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-taz-pro-s-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 290,
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-taz-pro-s-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-taz-pro-s-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.5,
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-taz-pro-s-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-taz-pro-s-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "TPU",
+          "ABS",
+          "PETg",
+          "PVA",
+          "PVB",
+          "Nylon",
+          "PC"
+        ],
+        "sourceUrl": "https://buy.lulzbot.com/products/lulzbot-3d-printer-taz-pro-s-boxed-for-retail-na",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

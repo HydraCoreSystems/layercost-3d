@@ -10,7 +10,7 @@
  * another app's compiled table. Records are built from the maker's own pages and manuals.
  */
 
-export type Enclosure = 'open' | 'enclosed' | 'enclosed_heated';
+export type Enclosure = 'open' | 'enclosed' | 'enclosed_heated' | 'optional';
 
 export interface SourcedFact<T> {
   value: T;
@@ -31,11 +31,15 @@ export interface PrinterModelRecord {
   /** Who checked the record, and when. */
   reviewer: string;
   reviewedOn: string;
+  /** Plain notes the maker page supports, such as delta round bed or dual nozzle volumes. */
+  notes?: string[];
   facts: {
     buildVolumeMm?: SourcedFact<{ x: number; y: number; z: number }>;
     hotendMaxC?: SourcedFact<number>;
     bedMaxC?: SourcedFact<number>;
     nozzleDiametersMm?: SourcedFact<number[]>;
+    /** The nozzle the maker ships by default. A different fact from the list of sizes the maker supports. */
+    nozzleDefaultMm?: SourcedFact<number>;
     nozzleMaterial?: SourcedFact<string>;
     enclosure?: SourcedFact<Enclosure>;
     /** Materials the maker states this printer supports, as the maker wrote them. */
@@ -90,10 +94,11 @@ export function validatePrinterRecord(r: PrinterModelRecord): Problem[] {
   if (f.buildVolumeMm && !(bv && between(bv.x, 30, 2000) && between(bv.y, 30, 2000) && between(bv.z, 30, 2000)))
     p.push({ id, code: 'build_volume_out_of_range', detail: JSON.stringify(bv) });
   if (f.hotendMaxC && !between(f.hotendMaxC.value, 180, 500)) p.push({ id, code: 'hotend_out_of_range', detail: String(f.hotendMaxC.value) });
-  if (f.bedMaxC && !between(f.bedMaxC.value, 0, 200)) p.push({ id, code: 'bed_out_of_range', detail: String(f.bedMaxC.value) });
+  if (f.bedMaxC && !between(f.bedMaxC.value, 0, 250)) p.push({ id, code: 'bed_out_of_range', detail: String(f.bedMaxC.value) });
   if (f.nozzleDiametersMm && !(Array.isArray(f.nozzleDiametersMm.value) && f.nozzleDiametersMm.value.length > 0 && f.nozzleDiametersMm.value.every((n) => between(n, 0.1, 2.0))))
     p.push({ id, code: 'nozzle_out_of_range', detail: JSON.stringify(f.nozzleDiametersMm.value) });
-  if (f.enclosure && !['open', 'enclosed', 'enclosed_heated'].includes(f.enclosure.value)) p.push({ id, code: 'bad_enclosure', detail: String(f.enclosure.value) });
+  if (f.enclosure && !['open', 'enclosed', 'enclosed_heated', 'optional'].includes(f.enclosure.value)) p.push({ id, code: 'bad_enclosure', detail: String(f.enclosure.value) });
+  if (f.nozzleDefaultMm && !between(f.nozzleDefaultMm.value, 0.1, 2.0)) p.push({ id, code: 'default_nozzle_out_of_range', detail: String(f.nozzleDefaultMm.value) });
   if (f.hotendMaxC && f.bedMaxC && f.bedMaxC.value > f.hotendMaxC.value) p.push({ id, code: 'bed_hotter_than_hotend', detail: '' });
   if (f.multicolorSlots && !between(f.multicolorSlots.value, 1, 32)) p.push({ id, code: 'slots_out_of_range', detail: String(f.multicolorSlots.value) });
   if (f.makerMaterials && !(Array.isArray(f.makerMaterials.value) && f.makerMaterials.value.length > 0)) p.push({ id, code: 'empty_materials', detail: '' });

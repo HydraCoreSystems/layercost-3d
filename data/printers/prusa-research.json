@@ -1,0 +1,283 @@
+[
+  {
+    "id": "prusa-core-one",
+    "brand": "Prusa Research",
+    "model": "CORE One",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 250,
+          "y": 220,
+          "z": 270
+        },
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 290,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "prusa-core-one-l-plus",
+    "brand": "Prusa Research",
+    "model": "CORE One L+",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Standard hotend maximum shown. Maker lists a higher maximum with an optional hotend."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 330
+        },
+        "sourceUrl": "https://www.prusa3d.com/product/prusa-core-one-l/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 290,
+        "sourceUrl": "https://www.prusa3d.com/product/prusa-core-one-l/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.prusa3d.com/product/prusa-core-one-l/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.prusa3d.com/product/prusa-core-one-l/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.prusa3d.com/product/prusa-core-one-l/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "prusa-mk3s-plus",
+    "brand": "Prusa Research",
+    "model": "i3 MK3S+",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker page lists conflicting nozzle maxima so that field is left missing."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 250,
+          "y": 210,
+          "z": 210
+        },
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "prusa-mini-plus",
+    "brand": "Prusa Research",
+    "model": "MINI+",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 180,
+          "y": 180,
+          "z": 180
+        },
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 280,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "prusa-mk4",
+    "brand": "Prusa Research",
+    "model": "MK4",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 250,
+          "y": 210,
+          "z": 220
+        },
+        "sourceUrl": "https://help.prusa3d.com/article/faq-frequently-asked-questions_1932",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://help.prusa3d.com/article/faq-frequently-asked-questions_1932",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "prusa-mk4s",
+    "brand": "Prusa Research",
+    "model": "MK4S",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 250,
+          "y": 210,
+          "z": 220
+        },
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 290,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "open",
+        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "prusa-xl",
+    "brand": "Prusa Research",
+    "model": "XL",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 360,
+          "y": 360,
+          "z": 360
+        },
+        "sourceUrl": "https://www.prusa3d.com/p/prusa-xl-business/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 290,
+        "sourceUrl": "https://www.prusa3d.com/p/prusa-xl-business/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.prusa3d.com/p/prusa-xl-business/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.prusa3d.com/p/prusa-xl-business/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://www.prusa3d.com/p/prusa-xl-business/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "ASA",
+          "ABS",
+          "PC",
+          "PA",
+          "TPU",
+          "PVA",
+          "HIPS",
+          "PP",
+          "CPE",
+          "PVB"
+        ],
+        "sourceUrl": "https://www.prusa3d.com/p/prusa-xl-business/",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

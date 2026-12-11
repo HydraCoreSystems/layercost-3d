@@ -1,0 +1,218 @@
+[
+  {
+    "id": "zortrax-endureal",
+    "brand": "Zortrax",
+    "model": "Endureal",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Heated chamber to 200 C."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 400,
+          "y": 300,
+          "z": 300
+        },
+        "sourceUrl": "https://zortrax.com/3d-printers/endureal",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 480,
+        "sourceUrl": "https://zortrax.com/3d-printers/endureal",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 220,
+        "sourceUrl": "https://zortrax.com/3d-printers/endureal",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://zortrax.com/3d-printers/endureal",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://zortrax.com/3d-printers/endureal",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "zortrax-m200-plus",
+    "brand": "Zortrax",
+    "model": "M200 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "LPD filament."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 200,
+          "y": 200,
+          "z": 180
+        },
+        "sourceUrl": "https://zortrax.com/3d-printers/m200-plus/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 290,
+        "sourceUrl": "https://zortrax.com/3d-printers/m200-plus/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 105,
+        "sourceUrl": "https://zortrax.com/3d-printers/m200-plus/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://zortrax.com/3d-printers/m200-plus/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "Z-ABS",
+          "Z-ABS 2",
+          "Z-ASA Pro",
+          "Z-ESD",
+          "Z-FLEX",
+          "Z-GLASS",
+          "Z-HIPS",
+          "Z-NYLON",
+          "Z-PCABS",
+          "Z-PETG",
+          "Z-PLA",
+          "Z-PLA Pro",
+          "Z-ULTRAT"
+        ],
+        "sourceUrl": "https://zortrax.com/3d-printers/m200-plus/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "zortrax-m300-dual",
+    "brand": "Zortrax",
+    "model": "M300 Dual",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "LPD Plus; single extrusion dedicated list shown."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 265,
+          "y": 265,
+          "z": 300
+        },
+        "sourceUrl": "https://zortrax.com/3d-printers/m300-dual/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 310,
+        "sourceUrl": "https://zortrax.com/3d-printers/m300-dual/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 105,
+        "sourceUrl": "https://zortrax.com/3d-printers/m300-dual/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://zortrax.com/3d-printers/m300-dual/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "Z-ABS",
+          "Z-ASA Pro",
+          "Z-ESD",
+          "Z-FLEX",
+          "Z-GLASS",
+          "Z-HIPS",
+          "Z-NYLON",
+          "Z-PETG",
+          "Z-PLA",
+          "Z-PLA Pro",
+          "Z-ULTRAT"
+        ],
+        "sourceUrl": "https://zortrax.com/3d-printers/m300-dual/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "zortrax-m300-plus",
+    "brand": "Zortrax",
+    "model": "M300 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "LPD filament; 0.4 mm standard."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 300
+        },
+        "sourceUrl": "https://zortrax.com/3d-printers/m300-plus/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 290,
+        "sourceUrl": "https://zortrax.com/3d-printers/m300-plus/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 105,
+        "sourceUrl": "https://zortrax.com/3d-printers/m300-plus/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://zortrax.com/3d-printers/m300-plus/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "Z-ABS",
+          "Z-ABS 2",
+          "Z-ASA Pro",
+          "Z-ESD",
+          "Z-FLEX",
+          "Z-GLASS",
+          "Z-HIPS",
+          "Z-NYLON",
+          "Z-PCABS",
+          "Z-PETG",
+          "Z-PLA",
+          "Z-PLA Pro",
+          "Z-ULTRAT"
+        ],
+        "sourceUrl": "https://zortrax.com/3d-printers/m300-plus/",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

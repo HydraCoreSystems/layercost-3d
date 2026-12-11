@@ -1,0 +1,199 @@
+[
+  {
+    "id": "artillery-m1-pro",
+    "brand": "Artillery",
+    "model": "M1 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 260,
+          "y": 260,
+          "z": 260
+        },
+        "sourceUrl": "https://www.artillery3d.com/products/m1-carbon",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 320,
+        "sourceUrl": "https://www.artillery3d.com/products/m1-carbon",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.artillery3d.com/products/m1-carbon",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "PVA",
+          "PET",
+          "ABS",
+          "ASA",
+          "PA",
+          "PC",
+          "PLA-CF",
+          "PETG-CF",
+          "PET-CF",
+          "PA-CF",
+          "PA6-CF",
+          "PPA-CF"
+        ],
+        "sourceUrl": "https://www.artillery3d.com/products/m1-carbon",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "artillery-m1-pro-s1",
+    "brand": "Artillery",
+    "model": "M1 Pro S1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 260,
+          "y": 260,
+          "z": 260
+        },
+        "sourceUrl": "https://uk.artillery3d.com/products/m1-pro-s1",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "artillery-sidewinder-x3-plus",
+    "brand": "Artillery",
+    "model": "Sidewinder X3 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 400
+        },
+        "sourceUrl": "https://www.artillery3d.com/collections/frontpage/products/artillery-sidewinder-x3-plus",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.artillery3d.com/collections/frontpage/products/artillery-sidewinder-x3-plus",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "TPU",
+          "PETG"
+        ],
+        "sourceUrl": "https://www.artillery3d.com/collections/frontpage/products/artillery-sidewinder-x3-plus",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "artillery-sidewinder-x4-plus",
+    "brand": "Artillery",
+    "model": "Sidewinder X4 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 400
+        },
+        "sourceUrl": "https://www.artillery3d.com/products/sidewinder-x4-plus",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.artillery3d.com/products/sidewinder-x4-plus",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.artillery3d.com/products/sidewinder-x4-plus",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "artillery-sidewinder-x4-pro",
+    "brand": "Artillery",
+    "model": "Sidewinder X4 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 240,
+          "y": 240,
+          "z": 260
+        },
+        "sourceUrl": "https://kw.artillery3d.com/products/sidewinder-x4-pro",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://kw.artillery3d.com/products/sidewinder-x4-pro",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "artillery-sidewinder-x4-pro-s1",
+    "brand": "Artillery",
+    "model": "Sidewinder X4 Pro S1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 240,
+          "y": 240,
+          "z": 260
+        },
+        "sourceUrl": "https://es.artillery3d.com/products/sidewinder-x4-pro-s1",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://es.artillery3d.com/products/sidewinder-x4-pro-s1",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://es.artillery3d.com/products/sidewinder-x4-pro-s1",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

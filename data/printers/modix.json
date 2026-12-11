@@ -1,0 +1,138 @@
+[
+  {
+    "id": "modix-big-120x",
+    "brand": "Modix",
+    "model": "BIG-120X",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "GEN5 single head volume; nozzle temp ambiguity as BIG-60."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 1200,
+          "y": 600,
+          "z": 640
+        },
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "modix-big-120z",
+    "brand": "Modix",
+    "model": "BIG-120Z",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "GEN5 single head volume."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 600,
+          "y": 600,
+          "z": 1200
+        },
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "modix-big-60",
+    "brand": "Modix",
+    "model": "BIG-60",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "GEN5 single head volume. Griffin nozzles 0.4/0.6/0.8; hotend rated 500C tested 340C, so max_nozzle left null."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 600,
+          "y": 600,
+          "z": 660
+        },
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "modix-big-meter",
+    "brand": "Modix",
+    "model": "BIG-Meter",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "GEN5; enclosure included."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 980,
+          "y": 1000,
+          "z": 1000
+        },
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.modix3d.com/tech-specs/",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

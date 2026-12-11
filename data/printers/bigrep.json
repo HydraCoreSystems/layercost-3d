@@ -1,0 +1,161 @@
+[
+  {
+    "id": "bigrep-one",
+    "brand": "BigRep",
+    "model": "ONE",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Page describes ONE.5X; nozzles 0.6/1.0/2.0."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 1005,
+          "y": 1005,
+          "z": 1005
+        },
+        "sourceUrl": "https://bigrep.com/bigrep-one/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 280,
+        "sourceUrl": "https://bigrep.com/bigrep-one/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 80,
+        "sourceUrl": "https://bigrep.com/bigrep-one/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "BVOH",
+          "HI-TEMP",
+          "HI-TEMP CF",
+          "PLX",
+          "PRO HT",
+          "rPETG",
+          "rPLA",
+          "TPU 98A"
+        ],
+        "sourceUrl": "https://bigrep.com/bigrep-one/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bigrep-pro",
+    "brand": "BigRep",
+    "model": "PRO",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Dual extruder volume; nozzles 0.6/1.0."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 915,
+          "y": 805,
+          "z": 874
+        },
+        "sourceUrl": "https://bigrep.com/bigrep-pro/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 280,
+        "sourceUrl": "https://bigrep.com/bigrep-pro/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://bigrep.com/bigrep-pro/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://bigrep.com/bigrep-pro/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "ASA",
+          "BVOH",
+          "HI-TEMP",
+          "HI-TEMP CF",
+          "PA6/66",
+          "PA12 CF",
+          "PETG",
+          "PLA",
+          "PLX",
+          "PRO HT",
+          "TPU 98A"
+        ],
+        "sourceUrl": "https://bigrep.com/bigrep-pro/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "bigrep-studio",
+    "brand": "BigRep",
+    "model": "STUDIO",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Nozzles 0.6/1.0, no default stated."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 1000,
+          "y": 500,
+          "z": 500
+        },
+        "sourceUrl": "https://bigrep.com/bigrep-studio/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 280,
+        "sourceUrl": "https://bigrep.com/bigrep-studio/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://bigrep.com/bigrep-studio/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://bigrep.com/bigrep-studio/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "ASA",
+          "BVOH",
+          "HI-TEMP",
+          "HI-TEMP CF",
+          "PA6/66",
+          "PETG",
+          "PLA",
+          "PLX",
+          "PRO HT",
+          "TPU 89A"
+        ],
+        "sourceUrl": "https://bigrep.com/bigrep-studio/",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

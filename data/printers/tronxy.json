@@ -1,0 +1,210 @@
+[
+  {
+    "id": "tronxy-veho-1000",
+    "brand": "Tronxy",
+    "model": "VEHO 1000",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker page conflicts on nozzle temperature (320C high-temp head vs 275C table), so null."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 1000,
+          "y": 1000,
+          "z": 1000
+        },
+        "sourceUrl": "https://store.tronxy.com/product-8000019.html",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://store.tronxy.com/product-8000019.html",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.6,
+        "sourceUrl": "https://store.tronxy.com/product-8000019.html",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "PETG",
+          "PA",
+          "WOOD"
+        ],
+        "sourceUrl": "https://store.tronxy.com/product-8000019.html",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "tronxy-veho-1000-20",
+    "brand": "Tronxy",
+    "model": "VEHO 1000-20",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Distinct tall model listed on maker VEHO collection with 1000x1000x2000mm in title; detail specs not extracted."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 1000,
+          "y": 1000,
+          "z": 2000
+        },
+        "sourceUrl": "https://store.tronxy.com/category-50.html",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "tronxy-veho-600",
+    "brand": "Tronxy",
+    "model": "VEHO 600",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Detailed specs not in extracted maker text; 2E variant not counted separately."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 600,
+          "y": 600,
+          "z": 600
+        },
+        "sourceUrl": "https://store.tronxy.com/product-8000017.html",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "tronxy-veho-800",
+    "brand": "Tronxy",
+    "model": "VEHO 800",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker page conflicts on nozzle temperature (320C/325C high-temp head vs 275C table), so null. PEI/2E variants not counted separately."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 800,
+          "y": 800,
+          "z": 800
+        },
+        "sourceUrl": "https://store.tronxy.com/product-8000018.html",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://store.tronxy.com/product-8000018.html",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.6,
+        "sourceUrl": "https://store.tronxy.com/product-8000018.html",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "PETG",
+          "PA",
+          "WOOD"
+        ],
+        "sourceUrl": "https://store.tronxy.com/product-8000018.html",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "tronxy-veho-800-20",
+    "brand": "Tronxy",
+    "model": "VEHO 800-20",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Distinct tall model listed on maker VEHO collection with 800x800x2000mm in title; detail specs not extracted."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 800,
+          "y": 800,
+          "z": 2000
+        },
+        "sourceUrl": "https://store.tronxy.com/category-50.html",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "tronxy-x5sa",
+    "brand": "Tronxy",
+    "model": "X5SA",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker page conflicts on nozzle temperature (max 270C vs <=260C), so max_nozzle_c left null."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 330,
+          "y": 330,
+          "z": 400
+        },
+        "sourceUrl": "https://www.tronxyonline.com/TRONXY-X5SA-24V-3D-Printer-330-330-400mm-p50616.html",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.tronxyonline.com/TRONXY-X5SA-24V-3D-Printer-330-330-400mm-p50616.html",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.tronxyonline.com/TRONXY-X5SA-24V-3D-Printer-330-330-400mm-p50616.html",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "HIPS",
+          "WOOD",
+          "PC",
+          "PVC"
+        ],
+        "sourceUrl": "https://www.tronxyonline.com/TRONXY-X5SA-24V-3D-Printer-330-330-400mm-p50616.html",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

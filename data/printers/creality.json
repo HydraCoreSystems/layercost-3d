@@ -1,0 +1,651 @@
+[
+  {
+    "id": "creality-ender-3-v3",
+    "brand": "Creality",
+    "model": "Ender-3 V3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 250
+        },
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "open",
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "TPU",
+          "PETG",
+          "ABS",
+          "PLA-CF",
+          "PETG-CF",
+          "CR-carbon"
+        ],
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-ender-3-v3-ke",
+    "brand": "Creality",
+    "model": "Ender-3 V3 KE",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 240
+        },
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/ender-3-v3-se-vs-ke",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/ender-3-v3-se-vs-ke",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/ender-3-v3-se-vs-ke",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/ender-3-v3-se-vs-ke",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "ABS",
+          "TPU",
+          "ASA"
+        ],
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/ender-3-v3-se-vs-ke",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-ender-3-v3-plus",
+    "brand": "Creality",
+    "model": "Ender-3 V3 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 330
+        },
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3-plus",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3-plus",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3-plus",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3-plus",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "TPU",
+          "PETG",
+          "ABS",
+          "PLA-CF",
+          "PETG-CF",
+          "CR-carbon"
+        ],
+        "sourceUrl": "https://www.creality.com/products/creality-ender-3-v3-plus",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-ender-3-v3-se",
+    "brand": "Creality",
+    "model": "Ender-3 V3 SE",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 250
+        },
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/ender-3-v3-se-vs-ke",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 260,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/ender-3-v3-se-vs-ke",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/ender-3-v3-se-vs-ke",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/ender-3-v3-se-vs-ke",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU"
+        ],
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/ender-3-v3-se-vs-ke",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-ender-5-max",
+    "brand": "Creality",
+    "model": "Ender-5 Max",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 400,
+          "y": 400,
+          "z": 400
+        },
+        "sourceUrl": "https://www.creality.com/products/creality-ender-5-max",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.creality.com/products/creality-ender-5-max",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.creality.com/products/creality-ender-5-max",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.creality.com/products/creality-ender-5-max",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://www.creality.com/products/creality-ender-5-max",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "PA",
+          "ABS",
+          "ASA"
+        ],
+        "sourceUrl": "https://www.creality.com/products/creality-ender-5-max",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-ender-5-s1",
+    "brand": "Creality",
+    "model": "Ender-5 S1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 280
+        },
+        "sourceUrl": "https://www.creality.com/blog/creality-launches-ender-5-s1-flagship-of-the-year-reinventing-desktop-3d-printer-experience",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.creality.com/blog/creality-launches-ender-5-s1-flagship-of-the-year-reinventing-desktop-3d-printer-experience",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://www.creality.com/blog/creality-launches-ender-5-s1-flagship-of-the-year-reinventing-desktop-3d-printer-experience",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.creality.com/blog/creality-launches-ender-5-s1-flagship-of-the-year-reinventing-desktop-3d-printer-experience",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "open",
+        "sourceUrl": "https://www.creality.com/blog/creality-launches-ender-5-s1-flagship-of-the-year-reinventing-desktop-3d-printer-experience",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "TPU",
+          "ABS",
+          "PC",
+          "ASA",
+          "HIPS"
+        ],
+        "sourceUrl": "https://www.creality.com/blog/creality-launches-ender-5-s1-flagship-of-the-year-reinventing-desktop-3d-printer-experience",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-hi",
+    "brand": "Creality",
+    "model": "Hi",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 260,
+          "y": 260,
+          "z": 300
+        },
+        "sourceUrl": "https://www.creality.com/products/creality-hi-combo",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.creality.com/products/creality-hi-combo",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.creality.com/products/creality-hi-combo",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.creality.com/products/creality-hi-combo",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "open",
+        "sourceUrl": "https://www.creality.com/products/creality-hi-combo",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "ABS",
+          "PLA-CF"
+        ],
+        "sourceUrl": "https://www.creality.com/products/creality-hi-combo",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-k1",
+    "brand": "Creality",
+    "model": "K1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Coordinator sample check: PA removed, maker compare page lists PLA PETG TPU ABS."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 250
+        },
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "ABS",
+          "TPU"
+        ],
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-k1-max",
+    "brand": "Creality",
+    "model": "K1 Max",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 300
+        },
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "ABS",
+          "PLA",
+          "PETG",
+          "PET",
+          "TPU",
+          "PA",
+          "ASA",
+          "PC",
+          "PLA-CF",
+          "PA-CF",
+          "PET-CF"
+        ],
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-k1c",
+    "brand": "Creality",
+    "model": "K1C",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 250
+        },
+        "sourceUrl": "https://www.creality.com/compare/compare-k1-flagship-series",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.creality.com/compare/compare-k1-flagship-series",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.creality.com/compare/compare-k1-flagship-series",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "ABS",
+          "PLA-CF",
+          "PA-CF",
+          "ASA"
+        ],
+        "sourceUrl": "https://www.creality.com/compare/compare-k1-flagship-series",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-k2",
+    "brand": "Creality",
+    "model": "K2",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 260,
+          "y": 260,
+          "z": 260
+        },
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "PET",
+          "ABS",
+          "PLA-CF"
+        ],
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-k2-plus",
+    "brand": "Creality",
+    "model": "K2 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 350,
+          "y": 350,
+          "z": 350
+        },
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 350,
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "PET",
+          "ABS",
+          "ASA",
+          "PLA-CF",
+          "PA-CF",
+          "PPA-CF"
+        ],
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "creality-k2-pro",
+    "brand": "Creality",
+    "model": "K2 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 300
+        },
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "PET",
+          "ABS",
+          "ASA",
+          "PLA-CF",
+          "PA-CF",
+          "PPA-CF"
+        ],
+        "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

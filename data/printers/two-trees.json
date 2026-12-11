@@ -1,0 +1,26 @@
+[
+  {
+    "id": "twotrees-sp-5v3",
+    "brand": "Two Trees",
+    "model": "SP-5V3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Brand also styled Twotrees; SK1 dropped, official wiki gave only 256x256 without Z"
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 330
+        },
+        "sourceUrl": "https://wiki.twotrees3d.com/en/3DPrinterSeries/SP-5V3/BriefIntroduction",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

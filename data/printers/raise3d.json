@@ -1,0 +1,197 @@
+[
+  {
+    "id": "raise3d-e2",
+    "brand": "Raise3D",
+    "model": "E2",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Single extruder volume; dual 295 x 240 x 240 mm."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 330,
+          "y": 240,
+          "z": 240
+        },
+        "sourceUrl": "https://www.raise3d.com/e2/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.raise3d.com/e2/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://www.raise3d.com/e2/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.raise3d.com/e2/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.raise3d.com/e2/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "HIPS",
+          "PC",
+          "TPU",
+          "TPE",
+          "PETG",
+          "ASA",
+          "PP",
+          "PVA",
+          "Nylon",
+          "Glass Fiber Infused",
+          "Carbon Fiber Infused",
+          "Metal Fill",
+          "Wood Fill"
+        ],
+        "sourceUrl": "https://www.raise3d.com/e2/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "raise3d-pro3",
+    "brand": "Raise3D",
+    "model": "Pro3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Single extruder volume; dual 255 x 300 x 300 mm."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 300
+        },
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "HIPS",
+          "PC",
+          "TPU",
+          "TPE",
+          "PETG",
+          "ASA",
+          "PP",
+          "PVA",
+          "Nylon",
+          "Glass Fiber Infused",
+          "Carbon Fiber Infused",
+          "Metal Fill",
+          "Wood Fill"
+        ],
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "raise3d-pro3-plus",
+    "brand": "Raise3D",
+    "model": "Pro3 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Single extruder volume; dual 255 x 300 x 605 mm."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 605
+        },
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "HIPS",
+          "PC",
+          "TPU",
+          "TPE",
+          "PETG",
+          "ASA",
+          "PP",
+          "PVA",
+          "Nylon",
+          "Glass Fiber Infused",
+          "Carbon Fiber Infused",
+          "Metal Fill",
+          "Wood Fill"
+        ],
+        "sourceUrl": "https://www.raise3d.com/pro3-series/",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "rat-rig-v-core-4-1-400",
+    "brand": "Rat Rig",
+    "model": "V-Core 4.1 - 400",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "400 size only counted once (300/500 sizes not counted as separate models). Included nozzles 0.4 and hardened 0.6, no default stated."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 400,
+          "y": 400,
+          "z": 400
+        },
+        "sourceUrl": "https://ratrig.com/products/rat-rig-v-core-4-1-400mm",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 350,
+        "sourceUrl": "https://ratrig.com/products/rat-rig-v-core-4-1-400mm",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://ratrig.com/products/rat-rig-v-core-4-1-400mm",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

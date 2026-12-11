@@ -1,0 +1,181 @@
+[
+  {
+    "id": "tiertime-up-box-plus",
+    "brand": "Tiertime",
+    "model": "UP BOX Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Build volume listed 25.5 x 20.5 x 20.5 cm."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 255,
+          "y": 205,
+          "z": 205
+        },
+        "sourceUrl": "https://www.tiertime.com/up-box-plus/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.tiertime.com/up-box-plus/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "ABS",
+          "ABS+",
+          "PLA",
+          "PLA Composites",
+          "Conductive",
+          "Wood",
+          "Bronze",
+          "Flexible",
+          "Nylon",
+          "Polycarbonate",
+          "Carbon Fiber",
+          "PET",
+          "ASA"
+        ],
+        "sourceUrl": "https://www.tiertime.com/up-box-plus/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "tiertime-up-mini-2",
+    "brand": "Tiertime",
+    "model": "UP mini 2",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker lists full enclosure; temps/nozzle not on page."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 120,
+          "y": 120,
+          "z": 120
+        },
+        "sourceUrl": "https://www.tiertime.com/up-mini-2/",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.tiertime.com/up-mini-2/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "ABS",
+          "ABS+",
+          "PLA",
+          "PLA Composites",
+          "Conductive",
+          "Wood",
+          "Bronze",
+          "Flexible",
+          "Nylon",
+          "Polycarbonate",
+          "Carbon Fiber",
+          "PET",
+          "ASA"
+        ],
+        "sourceUrl": "https://www.tiertime.com/up-mini-2/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "tiertime-up300",
+    "brand": "Tiertime",
+    "model": "UP300",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Nozzle diameters 0.2/0.4/0.6 and 0.5 TPU listed, no default stated."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 205,
+          "y": 255,
+          "z": 225
+        },
+        "sourceUrl": "https://www.tiertime.com/up300/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 299,
+        "sourceUrl": "https://www.tiertime.com/up300/",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.tiertime.com/up300/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "ABS",
+          "ABS+",
+          "PLA",
+          "TPU"
+        ],
+        "sourceUrl": "https://www.tiertime.com/up300/",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "tiertime-up350",
+    "brand": "Tiertime",
+    "model": "UP350",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Single extruder volume; dual 335x335x350. HT extruder max 350C per maker; nozzles 0.4/0.5/0.6, no default."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 350,
+          "y": 350,
+          "z": 350
+        },
+        "sourceUrl": "https://www.tiertime.com/up350-d/",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 350,
+        "sourceUrl": "https://www.tiertime.com/up350-d/",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "ABS",
+          "ABS+",
+          "PLA",
+          "TPU"
+        ],
+        "sourceUrl": "https://www.tiertime.com/up350-d/",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

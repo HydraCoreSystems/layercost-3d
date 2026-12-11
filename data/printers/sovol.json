@@ -1,0 +1,161 @@
+[
+  {
+    "id": "sovol-m1d",
+    "brand": "Sovol",
+    "model": "M1D",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Up to volume, mode dependent; Essential open, Advanced enclosed; materials version dependent"
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 350
+        },
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-m1d-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-m1d-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-m1d-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-m1d-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "PVA",
+          "ABS",
+          "ASA",
+          "PA",
+          "PC"
+        ],
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-m1d-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "sovol-sv08",
+    "brand": "Sovol",
+    "model": "SV08",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "350x350x330 with open enclosure option"
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 350,
+          "y": 350,
+          "z": 345
+        },
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-sv08-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-sv08-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-sv08-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "ABS",
+          "TPU",
+          "PC",
+          "PA composites"
+        ],
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-sv08-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "sovol-sv08-max",
+    "brand": "Sovol",
+    "model": "SV08 Max",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "500x500x450 with enclosure kit"
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 500,
+          "y": 500,
+          "z": 500
+        },
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-sv08-max-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-sv08-max-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-sv08-max-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-sv08-max-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "optional",
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-sv08-max-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "TPU",
+          "PETG",
+          "ABS",
+          "ASA",
+          "PA",
+          "PC",
+          "PLA-CF",
+          "PETG-CF",
+          "HP-PLA"
+        ],
+        "sourceUrl": "https://www.sovol3d.com/products/sovol-sv08-max-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

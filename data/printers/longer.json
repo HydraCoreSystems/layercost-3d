@@ -1,0 +1,108 @@
+[
+  {
+    "id": "longer-lk10",
+    "brand": "Longer",
+    "model": "LK10",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 225,
+          "y": 225,
+          "z": 265
+        },
+        "sourceUrl": "https://www.longer.net/products/lk10-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "ABS",
+          "ASA",
+          "TPU"
+        ],
+        "sourceUrl": "https://www.longer.net/products/lk10-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "longer-lk10-plus",
+    "brand": "Longer",
+    "model": "LK10 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 320,
+          "y": 320,
+          "z": 400
+        },
+        "sourceUrl": "https://www.longer.net/products/lk10-plus-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "ABS",
+          "ASA",
+          "TPU"
+        ],
+        "sourceUrl": "https://www.longer.net/products/lk10-plus-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "longer-lk4-x",
+    "brand": "Longer",
+    "model": "LK4 X",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 250
+        },
+        "sourceUrl": "https://eu.longer.net/products/longer-lk4-x-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "longer-lk5-pro",
+    "brand": "Longer",
+    "model": "LK5 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 400
+        },
+        "sourceUrl": "https://eu.longer.net/products/lk5-pro-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

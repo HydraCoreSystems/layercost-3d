@@ -1,0 +1,99 @@
+[
+  {
+    "id": "intamsys-funmat-pro-410",
+    "brand": "Intamsys",
+    "model": "FUNMAT PRO 410",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Chamber up to 90C."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 305,
+          "y": 305,
+          "z": 406
+        },
+        "sourceUrl": "https://help.intamsys.com/en/INTAMSYSPRINTERS/FUNMATPRO410",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 500,
+        "sourceUrl": "https://help.intamsys.com/en/INTAMSYSPRINTERS/FUNMATPRO410",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 160,
+        "sourceUrl": "https://help.intamsys.com/en/INTAMSYSPRINTERS/FUNMATPRO410",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://help.intamsys.com/en/INTAMSYSPRINTERS/FUNMATPRO410",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PEEK",
+          "PEEK-CF",
+          "PEEK-GF",
+          "PEKK",
+          "PPS",
+          "PA",
+          "PA-CF",
+          "PC",
+          "ABS"
+        ],
+        "sourceUrl": "https://help.intamsys.com/en/INTAMSYSPRINTERS/FUNMATPRO410",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "intamsys-funmat-pro-610ht",
+    "brand": "Intamsys",
+    "model": "FUNMAT PRO 610HT",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Chamber up to 300C; bed temp not in retrieved spec."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 610,
+          "y": 508,
+          "z": 508
+        },
+        "sourceUrl": "https://help.intamsys.com/en/INTAMSYSPRINTERS/FUNMATPRO610HT",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 500,
+        "sourceUrl": "https://help.intamsys.com/en/INTAMSYSPRINTERS/FUNMATPRO610HT",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://help.intamsys.com/en/INTAMSYSPRINTERS/FUNMATPRO610HT",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PEEK",
+          "ULTEM (PEI)",
+          "PPSU"
+        ],
+        "sourceUrl": "https://help.intamsys.com/en/INTAMSYSPRINTERS/FUNMATPRO610HT",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

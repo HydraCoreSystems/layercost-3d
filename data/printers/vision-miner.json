@@ -1,0 +1,54 @@
+[
+  {
+    "id": "vision-miner-22-idex-v3",
+    "brand": "Vision Miner",
+    "model": "22 IDEX v3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Actively heated chamber; default nozzle not verified."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 350,
+          "y": 350,
+          "z": 450
+        },
+        "sourceUrl": "https://visionminer.com/products/22idexv3",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 500,
+        "sourceUrl": "https://visionminer.com/products/22idexv3",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 200,
+        "sourceUrl": "https://visionminer.com/products/22idexv3",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://visionminer.com/products/22idexv3",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PEEK",
+          "PEKK",
+          "ULTEM",
+          "PEI",
+          "NYLON",
+          "PC",
+          "ABS"
+        ],
+        "sourceUrl": "https://visionminer.com/products/22idexv3",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ankermake-m5",
+    "brand": "AnkerMake/eufyMake",
+    "model": "M5",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker support FAQ build volume; supported nozzle sizes listed but default not asserted."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 235,
+          "y": 235,
+          "z": 250
+        },
+        "sourceUrl": "https://support.eufymake.com/s/article/AnkerMake-M5-3D-Printer-FAQ-1",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "ankermake-m5c",
+    "brand": "AnkerMake/eufyMake",
+    "model": "M5C",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Maker support FAQ build volume only in extracted text."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 250
+        },
+        "sourceUrl": "https://support.ankermake.com/s/article/AnkerMake-M5C-Printer-FAQ",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

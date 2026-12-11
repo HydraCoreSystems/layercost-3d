@@ -1,0 +1,270 @@
+[
+  {
+    "id": "flashforge-ad5x",
+    "brand": "Flashforge",
+    "model": "AD5X",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 220
+        },
+        "sourceUrl": "https://asia.flashforge.com/products/ad5x-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://asia.flashforge.com/products/ad5x-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://asia.flashforge.com/products/ad5x-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://asia.flashforge.com/products/ad5x-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PETG",
+          "PLA",
+          "TPU95A",
+          "PLA-CF",
+          "PETG-CF"
+        ],
+        "sourceUrl": "https://asia.flashforge.com/products/ad5x-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "flashforge-adventurer-5m",
+    "brand": "Flashforge",
+    "model": "Adventurer 5M",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 220
+        },
+        "sourceUrl": "https://latin.flashforge.com/products/flashforge-adventurer-5m",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 280,
+        "sourceUrl": "https://latin.flashforge.com/products/flashforge-adventurer-5m",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://latin.flashforge.com/products/flashforge-adventurer-5m",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://latin.flashforge.com/products/flashforge-adventurer-5m",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "open",
+        "sourceUrl": "https://latin.flashforge.com/products/flashforge-adventurer-5m",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "PLA-CF",
+          "PETG-CF"
+        ],
+        "sourceUrl": "https://latin.flashforge.com/products/flashforge-adventurer-5m",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "flashforge-adventurer-5m-pro",
+    "brand": "Flashforge",
+    "model": "Adventurer 5M Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 220
+        },
+        "sourceUrl": "https://www.flashforge.com/products/adventurer-5m-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 280,
+        "sourceUrl": "https://www.flashforge.com/products/adventurer-5m-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://www.flashforge.com/products/adventurer-5m-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.flashforge.com/products/adventurer-5m-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "ABS",
+          "ASA",
+          "TPU",
+          "PLA-CF",
+          "PETG-CF"
+        ],
+        "sourceUrl": "https://www.flashforge.com/products/adventurer-5m-pro-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "flashforge-creator-5",
+    "brand": "Flashforge",
+    "model": "Creator 5",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 256,
+          "y": 256,
+          "z": 256
+        },
+        "sourceUrl": "https://www.flashforge.com/products/creator-5-multi-color-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 320,
+        "sourceUrl": "https://www.flashforge.com/products/creator-5-multi-color-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.flashforge.com/products/creator-5-multi-color-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.flashforge.com/products/creator-5-multi-color-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "flashforge-creator-5-pro",
+    "brand": "Flashforge",
+    "model": "Creator 5 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 256,
+          "y": 256,
+          "z": 256
+        },
+        "sourceUrl": "https://www.flashforge.com/products/flashforge-creator-5-pro",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 320,
+        "sourceUrl": "https://www.flashforge.com/products/flashforge-creator-5-pro",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://www.flashforge.com/products/flashforge-creator-5-pro",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://www.flashforge.com/products/flashforge-creator-5-pro",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://www.flashforge.com/products/flashforge-creator-5-pro",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "ABS",
+          "ASA",
+          "HIPS",
+          "ABS-GF",
+          "PA-CF",
+          "ASA-CF",
+          "ASA-GF",
+          "PET-CF",
+          "PAHT-CF",
+          "PPA-CF",
+          "PPS-CF"
+        ],
+        "sourceUrl": "https://www.flashforge.com/products/flashforge-creator-5-pro",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "flashforge-guider-3-plus",
+    "brand": "Flashforge",
+    "model": "Guider 3 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 350,
+          "y": 350,
+          "z": 600
+        },
+        "sourceUrl": "https://en.fss.flashforge.com/10000/software/f5fafa5375839580c33da215b930583a.pdf",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://en.fss.flashforge.com/10000/software/f5fafa5375839580c33da215b930583a.pdf",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

@@ -1,0 +1,190 @@
+[
+  {
+    "id": "elegoo-neptune-3",
+    "brand": "Elegoo",
+    "model": "Neptune 3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 280
+        },
+        "sourceUrl": "https://us.elegoo.com/blogs/news/introduce-elegoo-neptune-3-pro-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "elegoo-neptune-3-pro",
+    "brand": "Elegoo",
+    "model": "Neptune 3 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 225,
+          "y": 225,
+          "z": 280
+        },
+        "sourceUrl": "https://us.elegoo.com/products/elegoo-neptune-3-pro-fdm-3d-printer-225x225x280mm",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 260,
+        "sourceUrl": "https://us.elegoo.com/products/elegoo-neptune-3-pro-fdm-3d-printer-225x225x280mm",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 100,
+        "sourceUrl": "https://us.elegoo.com/products/elegoo-neptune-3-pro-fdm-3d-printer-225x225x280mm",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "elegoo-neptune-4",
+    "brand": "Elegoo",
+    "model": "Neptune 4",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 225,
+          "y": 225,
+          "z": 265
+        },
+        "sourceUrl": "https://us.elegoo.com/collections/3d-printing/products/elegoo-neptune-4-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://us.elegoo.com/collections/3d-printing/products/elegoo-neptune-4-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://us.elegoo.com/collections/3d-printing/products/elegoo-neptune-4-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "elegoo-neptune-4-max",
+    "brand": "Elegoo",
+    "model": "Neptune 4 Max",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 420,
+          "y": 420,
+          "z": 480
+        },
+        "sourceUrl": "https://wiki.elegoo.com/en/faq/neptune-4-max-faq",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://wiki.elegoo.com/en/faq/neptune-4-max-faq",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 85,
+        "sourceUrl": "https://wiki.elegoo.com/en/faq/neptune-4-max-faq",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://wiki.elegoo.com/en/faq/neptune-4-max-faq",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "elegoo-neptune-4-plus",
+    "brand": "Elegoo",
+    "model": "Neptune 4 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 320,
+          "y": 320,
+          "z": 385
+        },
+        "sourceUrl": "https://us.elegoo.com/collections/fdm-printers/products/neptune-4-plus-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://us.elegoo.com/collections/fdm-printers/products/neptune-4-plus-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.elegoo.com/collections/fdm-printers/products/neptune-4-plus-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "elegoo-neptune-4-pro",
+    "brand": "Elegoo",
+    "model": "Neptune 4 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 225,
+          "y": 225,
+          "z": 265
+        },
+        "sourceUrl": "https://www.elegoo.com/products/elegoo-neptune-4-pro-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://www.elegoo.com/products/elegoo-neptune-4-pro-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "TPU",
+          "PETG",
+          "ABS",
+          "ASA",
+          "Nylon"
+        ],
+        "sourceUrl": "https://www.elegoo.com/products/elegoo-neptune-4-pro-fdm-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

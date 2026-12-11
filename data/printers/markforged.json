@@ -1,0 +1,89 @@
+[
+  {
+    "id": "markforged-fx10",
+    "brand": "Markforged",
+    "model": "FX10",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "FFF/CFR datasheet; temperature control to 60 C is chamber, not bed."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 375,
+          "y": 300,
+          "z": 300
+        },
+        "sourceUrl": "https://web-objects.markforged.com/craft/downloads/fx10ds.pdf",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "Carbon Fiber"
+        ],
+        "sourceUrl": "https://web-objects.markforged.com/craft/downloads/fx10ds.pdf",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "markforged-mark-two",
+    "brand": "Markforged",
+    "model": "Mark Two",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "FFF/CFR composite; maker page gives no temps/nozzle."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 320,
+          "y": 132,
+          "z": 154
+        },
+        "sourceUrl": "https://markforged.com/3d-printers/mark-two",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "Onyx",
+          "Continuous Carbon Fiber"
+        ],
+        "sourceUrl": "https://markforged.com/3d-printers/mark-two",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "markforged-onyx-pro",
+    "brand": "Markforged",
+    "model": "Onyx Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "FFF/CFF; retrieved maker text verifies volume only."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 320,
+          "y": 132,
+          "z": 154
+        },
+        "sourceUrl": "https://markforged.com/3d-printers/onyx-pro",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

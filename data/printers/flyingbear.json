@@ -1,0 +1,111 @@
+[
+  {
+    "id": "flyingbear-reborn-3",
+    "brand": "Flyingbear",
+    "model": "Reborn 3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "All-metal hotend per maker."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 350
+        },
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-3d-printer-reborn-3",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-3d-printer-reborn-3",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 130,
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-3d-printer-reborn-3",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-3d-printer-reborn-3",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU95A",
+          "ABS",
+          "PA",
+          "PC",
+          "PET",
+          "PET-CF",
+          "PA-CF"
+        ],
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-3d-printer-reborn-3",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "flyingbear-s1",
+    "brand": "Flyingbear",
+    "model": "S1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Fully enclosed room, CoreXY/Klipper per maker; hot bed 60-120C."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 220,
+          "y": 220,
+          "z": 250
+        },
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-high-speed-3d-printer-s1",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-high-speed-3d-printer-s1",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-high-speed-3d-printer-s1",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-high-speed-3d-printer-s1",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-high-speed-3d-printer-s1",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "TPU",
+          "SILK",
+          "PETG"
+        ],
+        "sourceUrl": "https://3dflyingbear.com/collections/3d-printer/products/flying-bear-high-speed-3d-printer-s1",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

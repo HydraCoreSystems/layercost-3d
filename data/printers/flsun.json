@@ -1,0 +1,114 @@
+[
+  {
+    "id": "flsun-s1-pro",
+    "brand": "FLSUN",
+    "model": "S1 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Delta; maker specifies round build area Phi320x430mm, so x/y are the 320mm diameter. Filament promotion not counted as a model."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 320,
+          "y": 320,
+          "z": 430
+        },
+        "sourceUrl": "https://us.store.flsun3d.com/collections/s-series/products/flsun-s1-pro-3d-printer-free-24kg-silk-filament-included",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 350,
+        "sourceUrl": "https://us.store.flsun3d.com/collections/s-series/products/flsun-s1-pro-3d-printer-free-24kg-silk-filament-included",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "flsun-t1",
+    "brand": "FLSUN",
+    "model": "T1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Delta; maker specifies round build area Phi260x330mm, so x/y are the 260mm diameter; acrylic+glass enclosure."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 260,
+          "y": 260,
+          "z": 330
+        },
+        "sourceUrl": "https://us.store.flsun3d.com/products/flsun-t1",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://us.store.flsun3d.com/products/flsun-t1",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 110,
+        "sourceUrl": "https://us.store.flsun3d.com/products/flsun-t1",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.store.flsun3d.com/products/flsun-t1",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://us.store.flsun3d.com/products/flsun-t1",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "PVA",
+          "PET",
+          "ABS",
+          "ASA",
+          "PA",
+          "PC"
+        ],
+        "sourceUrl": "https://us.store.flsun3d.com/products/flsun-t1",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "flsun-t1-max",
+    "brand": "FLSUN",
+    "model": "T1 Max",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "notes": [
+      "Delta; maker specifies Phi300x297mm, so x/y are the 300mm round-bed diameter."
+    ],
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 300,
+          "y": 300,
+          "z": 297
+        },
+        "sourceUrl": "https://us.store.flsun3d.com/collections/t-series/products/flsun-t1-max-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]

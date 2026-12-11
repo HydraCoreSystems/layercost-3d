@@ -1,0 +1,277 @@
+[
+  {
+    "id": "qidi-max4",
+    "brand": "QIDI",
+    "model": "Max4",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 390,
+          "y": 390,
+          "z": 340
+        },
+        "sourceUrl": "https://eu.qidi3d.com/pages/qidi-max4-techspecs",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 370,
+        "sourceUrl": "https://eu.qidi3d.com/pages/qidi-max4-techspecs",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://eu.qidi3d.com/pages/qidi-max4-techspecs",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://eu.qidi3d.com/pages/qidi-max4-techspecs",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "qidi-plus4",
+    "brand": "QIDI",
+    "model": "Plus4",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 305,
+          "y": 305,
+          "z": 280
+        },
+        "sourceUrl": "https://qidi3d.com/blogs/news/qidi-tech-plus4-all3dp-review",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 370,
+        "sourceUrl": "https://qidi3d.com/blogs/news/qidi-tech-plus4-all3dp-review",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://qidi3d.com/blogs/news/qidi-tech-plus4-all3dp-review",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://qidi3d.com/blogs/news/qidi-tech-plus4-all3dp-review",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "qidi-q1-pro",
+    "brand": "QIDI",
+    "model": "Q1 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 245,
+          "y": 245,
+          "z": 240
+        },
+        "sourceUrl": "https://us.qidi3d.com/products/q1-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 350,
+        "sourceUrl": "https://us.qidi3d.com/products/q1-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://us.qidi3d.com/products/q1-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://us.qidi3d.com/products/q1-pro-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "ASA",
+          "PETG",
+          "TPU",
+          "PA",
+          "PC",
+          "Carbon/ Glass Fiber Reinforced Polymer"
+        ],
+        "sourceUrl": "https://us.qidi3d.com/products/q1-pro-3d-printer",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "qidi-x-max-3",
+    "brand": "QIDI",
+    "model": "X-Max 3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 325,
+          "y": 325,
+          "z": 315
+        },
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 350,
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "ASA",
+          "PETG",
+          "TPU",
+          "PC",
+          "Nylon",
+          "PAHT-CF",
+          "PET-CF",
+          "PA12-CF",
+          "UltraPA"
+        ],
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "qidi-x-plus-3",
+    "brand": "QIDI",
+    "model": "X-Plus 3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 280,
+          "y": 280,
+          "z": 270
+        },
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 350,
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "ASA",
+          "PETG",
+          "TPU",
+          "PC",
+          "Nylon",
+          "PAHT-CF",
+          "PET-CF",
+          "PA12-CF",
+          "UltraPA"
+        ],
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "qidi-x-smart-3",
+    "brand": "QIDI",
+    "model": "X-Smart 3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "desk agents, imported by Claude",
+    "reviewedOn": "2026-12-10",
+    "facts": {
+      "buildVolumeMm": {
+        "value": {
+          "x": 175,
+          "y": 180,
+          "z": 170
+        },
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "hotendMaxC": {
+        "value": 300,
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "bedMaxC": {
+        "value": 120,
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "ABS",
+          "ASA",
+          "PETG",
+          "TPU"
+        ],
+        "sourceUrl": "https://eu.qidi3d.com/pages/product-comparison",
+        "accessed": "2026-12-10"
+      }
+    }
+  }
+]
