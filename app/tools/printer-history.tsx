@@ -1,3 +1,4 @@
+import { hm } from '../../src/engine/format';
 import React, { useState } from 'react';
 import { ToolScreen, Card, H, P, Field, Btn, num } from '../../src/ui/toolsUi';
 import { gramsFromMm, readHistory, type ActualJob } from '../../src/connectors/moonraker';
@@ -21,7 +22,7 @@ export default function PrinterHistoryScreen() {
     setBusy(false);
     if (r.ok) setJobs(r.jobs); else { setJobs(null); setErr(r.reason); }
   };
-  const hhmm = (s: number | null) => (s === null ? 'unknown' : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`);
+  const hhmm = (s: number | null) => (s === null ? 'unknown' : hm(s));
 
   return (
     <ToolScreen title="Printer history">

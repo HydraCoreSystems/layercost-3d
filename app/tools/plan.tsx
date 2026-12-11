@@ -1,3 +1,4 @@
+import { hm } from '../../src/engine/format';
 import React, { useState } from 'react';
 import { Text } from 'react-native';
 import { ToolScreen, Card, H, P, Field, Btn, Chips, num } from '../../src/ui/toolsUi';
@@ -8,7 +9,7 @@ import type { MachineRecord } from '../../src/records/types';
 
 interface Row { id: string; name: string; hours: string; material: string; dueHours: string; priority: string }
 const blank = (n: number): Row => ({ id: `j${n}`, name: '', hours: '', material: 'PLA', dueHours: '', priority: '1' });
-const fmt = (min: number) => `${Math.floor(min / 60)} h ${Math.round(min % 60)} min`;
+const fmt = (min: number) => hm(min * 60);
 
 export default function PlanScreen() {
   const { machines } = useLayerCost() as unknown as { machines: MachineRecord[] };

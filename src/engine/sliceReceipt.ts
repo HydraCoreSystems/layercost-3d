@@ -26,9 +26,9 @@ export const REFUSAL_TEXT: Record<ReceiptRefusal, string> = {
   empty: 'That file is empty.',
   not_an_archive: 'That .3mf file is not a readable archive.',
   corrupt_archive: 'That .3mf file is damaged and could not be read.',
-  not_sliced: 'That .3mf has no slice results. Slice it first, then export the sliced file.',
+  not_sliced: 'That .3mf has no slice results LayerCost can read. It reads Bambu Studio and OrcaSlicer sliced files. For other slicers, export .gcode instead.',
   no_usable_numbers: 'That file carries no filament weight or print time that LayerCost could read.',
-  wrong_type: 'LayerCost reads sliced .3mf and .gcode files.',
+  wrong_type: 'LayerCost reads sliced .3mf files from Bambu Studio and OrcaSlicer, and .gcode files from OrcaSlicer, PrusaSlicer and Cura. Other file types, including .bgcode and PrusaSlicer .3mf, are not supported yet.',
 };
 
 export type ReceiptResult = { ok: true; receipt: SliceReceipt } | { ok: false; reason: ReceiptRefusal };
@@ -259,7 +259,18 @@ export function receiptFromGcode(text: string, fileName: string, bytes: number, 
 }
 
 /** Archive entries LayerCost is willing to inflate. Everything else stays compressed and unread. */
-const WANTED = new Set(['Metadata/slice_info.config', 'Metadata/project_settings.config']);
+const WANTED = new Set(['metadata/slice_info.config', 'metadata/project_settings.config']);
+
+/** Attributes of one XML tag in any order, keys lowercased. */
+function attrs(tag: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const m of tag.matchAll(/([A-Za-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) out.set(m[1].toLowerCase(), m[2] ?? m[3] ?? '');
+  return out;
+}
+
+/** Sanity limits. A value outside them is treated as not read, never used. */
+const MAX_GRAMS = 200_000;
+const MAX_SECONDS = 60 * 86_400;
 
 export function receiptFrom3mf(bytes: Uint8Array, fileName: string, now: Date = new Date()): ReceiptResult {
   if (bytes.length > LIMITS.archiveBytes) return { ok: false, reason: 'too_large' };
@@ -267,22 +278,27 @@ export function receiptFrom3mf(bytes: Uint8Array, fileName: string, now: Date = 
   if (!(bytes[0] === 0x50 && bytes[1] === 0x4b)) return { ok: false, reason: 'not_an_archive' };
   let files: Record<string, Uint8Array>;
   try {
-    files = unzipSync(bytes, { filter: (f) => WANTED.has(f.name) && f.originalSize <= LIMITS.entryBytes });
+    files = unzipSync(bytes, { filter: (f) => WANTED.has(f.name.toLowerCase()) && f.originalSize <= LIMITS.entryBytes });
   } catch {
     return { ok: false, reason: 'corrupt_archive' };
   }
-  const info = files['Metadata/slice_info.config'];
+  const infoKey = Object.keys(files).find((k) => k.toLowerCase() === 'metadata/slice_info.config');
+  const info = infoKey ? files[infoKey] : undefined;
   if (!info) return { ok: false, reason: 'not_sliced' };
 
   const r = emptyReceipt('3mf', fileName, bytes.length, now);
   const xml = strFromU8(info);
 
-  const client = xml.match(/key="X-BBL-Client-Type"\s+value="([^"]*)"/i);
-  const ver = xml.match(/key="X-BBL-Client-Version"\s+value="([^"]*)"/i);
+  let client: string | undefined, ver: string | undefined;
+  for (const m of xml.matchAll(/<[A-Za-z_]+\b[^>]*\bkey\s*=[^>]*>/gi)) {
+    const a = attrs(m[0]);
+    if (a.get('key')?.toLowerCase() === 'x-bbl-client-type') client = a.get('value');
+    if (a.get('key')?.toLowerCase() === 'x-bbl-client-version') ver = a.get('value');
+  }
   if (client || ver) {
-    const nm = /orca/i.test(client?.[1] || '') ? 'OrcaSlicer' : 'Bambu Studio';
+    const nm = /orca/i.test(client || '') ? 'OrcaSlicer' : 'Bambu Studio';
     r.slicer.name = inferred(nm, 'slice_info header');
-    const v = /^[\w.+-]{1,24}$/.test(ver?.[1] || '') ? (ver?.[1] as string) : null;
+    const v = /^[\w.+-]{1,24}$/.test(ver || '') ? (ver as string) : null;
     if (v) r.slicer.version = read(v, 'slice_info header');
   }
 
@@ -291,36 +307,48 @@ export function receiptFrom3mf(bytes: Uint8Array, fileName: string, now: Date = 
   if (plates.length > 1) {
     r.notes.push(`This file holds ${plates.length} plates. The receipt reads plate 1 only. Export one plate to read another.`);
   }
-  const meta = (key: string): string | undefined => plate.match(new RegExp(`<metadata\\s+key="${key}"\\s+value="([^"]*)"`, 'i'))?.[1];
+  const meta = (key: string): string | undefined => {
+    for (const m of plate.matchAll(/<[A-Za-z_]+\b[^>]*\bkey\s*=[^>]*>/gi)) {
+      const a = attrs(m[0]);
+      if (a.get('key')?.toLowerCase() === key.toLowerCase()) return a.get('value');
+    }
+    return undefined;
+  };
 
   const pred = num(meta('prediction'));
-  if (pred !== null && pred > 0) r.printSeconds = read(Math.round(pred), 'slice_info.config');
+  if (pred !== null && pred > 0 && pred <= MAX_SECONDS) r.printSeconds = read(Math.round(pred), 'slice_info.config');
   else r.unavailable.push('print time');
 
   const objs = [...plate.matchAll(/<object\s[^>]*?>/gi)].filter((m) => !/skipped="true"/i.test(m[0])).length;
   if (objs > 0) r.plateObjects = read(objs, 'slice_info.config');
   else r.unavailable.push('plate quantity');
 
-  let slot = 0;
   let sum = 0;
-  for (const m of plate.matchAll(/<filament\s[^>]*?>/gi)) {
-    const tag = m[0];
-    const g = num(tag.match(/used_g="([^"]*)"/i)?.[1]);
-    if (g === null || g <= 0) continue;
-    slot += 1;
+  let position = 0;
+  for (const m of plate.matchAll(/<filament\b[^>]*>/gi)) {
+    position += 1;
+    const a = attrs(m[0]);
+    const g = num(a.get('used_g'));
+    if (g === null || g <= 0 || g > MAX_GRAMS) {
+      if (a.get('used_g') !== undefined) r.notes.push(`Filament entry ${position} had a weight that could not be used and was left out.`);
+      continue;
+    }
     sum += g;
-    const idAttr = tag.match(/\bid="(\d+)"/i)?.[1];
+    const idN = parseInt(a.get('id') ?? '', 10);
+    const hex = normHex(a.get('color'));
+    const type = a.get('type');
     r.slots.push({
-      slot: idAttr ? parseInt(idAttr, 10) : slot,
-      material: tag.match(/type="([^"]+)"/i) ? read((tag.match(/type="([^"]+)"/i) as RegExpMatchArray)[1].slice(0, 20), 'slice_info.config') : na(),
-      colorHex: normHex(tag.match(/color="([^"]*)"/i)?.[1]) ? read(normHex(tag.match(/color="([^"]*)"/i)?.[1]) as string, 'slice_info.config') : na(),
+      // The slicer's own filament number is kept, so slots stay matched to the slicer when an entry is left out.
+      slot: Number.isFinite(idN) && idN > 0 ? idN : position,
+      material: type ? read(type.slice(0, 20), 'slice_info.config') : na(),
+      colorHex: hex ? read(hex, 'slice_info.config') : na(),
       grams: read(Number(g.toFixed(2)), 'slice_info.config'),
     });
   }
   if (sum > 0) r.totalGrams = read(Number(sum.toFixed(2)), 'slice_info.config filament list');
   else {
     const w = num(meta('weight'));
-    if (w !== null && w > 0) r.totalGrams = read(Number(w.toFixed(2)), 'slice_info.config weight');
+    if (w !== null && w > 0 && w <= MAX_GRAMS) r.totalGrams = read(Number(w.toFixed(2)), 'slice_info.config weight');
     else r.unavailable.push('filament grams');
   }
   r.unavailable.push('purge grams', 'support grams');

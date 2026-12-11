@@ -1,3 +1,4 @@
+import { hm } from '../../src/engine/format';
 import React, { useMemo } from 'react';
 import { Text } from 'react-native';
 import { ToolScreen, Card, H, P } from '../../src/ui/toolsUi';
@@ -24,7 +25,7 @@ export default function RecipesScreen() {
           <H>{r.material}{r.printerLabel ? ` on ${r.printerLabel}` : ''}</H>
           <P>Worked {r.worked} of {r.total} recorded prints.</P>
           {r.avgGrams !== null && <P>Typical weight: {r.avgGrams} g</P>}
-          {r.avgSeconds !== null && <P>Typical time: {Math.floor(r.avgSeconds / 3600)} h {Math.round((r.avgSeconds % 3600) / 60)} min</P>}
+          {r.avgSeconds !== null && <P>Typical time: {hm(r.avgSeconds)}</P>}
           {r.commonProblem && <Text style={{ color: '#FBBF24', fontSize: 14 }}>Most common problem here: {OUTCOME_LABEL[r.commonProblem]}</Text>}
           {r.tried.length > 0 && <P dim>Changes you tried: {r.tried.join(', ')}</P>}
         </Card>

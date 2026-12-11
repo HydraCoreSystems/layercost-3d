@@ -1,0 +1,11 @@
+/** 5400 seconds is "1 h 30 min". Rounds to the minute first, so it never reads "1 h 60 min". */
+export function hm(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds / 60));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return h > 0 ? `${h} h ${m} min` : `${m} min`;
+}
+/** +$1.23 or -$1.23. A loss never shows a plus sign. */
+export function signedMoney(n: number): string {
+  return `${n < 0 ? '-' : '+'}$${Math.abs(n).toFixed(2)}`;
+}

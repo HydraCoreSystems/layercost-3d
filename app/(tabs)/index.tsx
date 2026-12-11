@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { sizeRefusal, nextFrame } from '../../src/engine/fileGuard';
+import { hm } from '../../src/engine/format';
 import { productionEntry } from '../../src/records/ledger';
 import { buildImportedQuote, pendingFor, pendingText } from '../../src/engine/importSeam';
 import { useRouter } from 'expo-router';
@@ -497,7 +498,7 @@ export default function CalculatorScreen() {
 
         <View style={styles.importBtnsRow}>
           <Pressable onPress={handleImportSlicerFile} style={styles.importBtn}>
-            <Text style={styles.importBtnText}>{importing ? 'Reading file...' : 'Import sliced .3mf or .gcode'}</Text>
+            <Text style={styles.importBtnText}>{importing ? 'Reading file...' : 'Import a sliced file'}</Text>
           </Pressable>
           <Pressable
             onPress={() => setScanModalVisible(true)}
@@ -525,6 +526,34 @@ export default function CalculatorScreen() {
               {w.remainingGrams}g remains on spool ({w.shortfallGrams.toFixed(0)}g short).
             </Text>
           ))}
+        </View>
+      ) : null}
+
+      <Text style={{ color: '#94A3B8', fontSize: 12, marginBottom: 8 }}>
+        Reads sliced .3mf from Bambu Studio and OrcaSlicer, and .gcode from OrcaSlicer, PrusaSlicer and Cura. Other slicers are not supported.
+      </Text>
+      {quoteReceipt ? (
+        <View style={[styles.card, { marginBottom: 12 }]}>
+          <Text style={styles.cardTitle}>Slice receipt</Text>
+          <Text style={styles.cardHint}>{quoteReceipt.file.name}{quoteReceipt.slicer.name.value ? ` from ${quoteReceipt.slicer.name.value}` : ''}</Text>
+          {([
+            ['Printer', quoteReceipt.printer.value, quoteReceipt.printer.provenance],
+            ['Print time', quoteReceipt.printSeconds.value === null ? null : hm(quoteReceipt.printSeconds.value), quoteReceipt.printSeconds.provenance],
+            ['Total filament', quoteReceipt.totalGrams.value === null ? null : `${quoteReceipt.totalGrams.value} g`, quoteReceipt.totalGrams.provenance],
+            ['Wipe tower or purge', quoteReceipt.purgeGrams.value === null ? null : `${quoteReceipt.purgeGrams.value} g, already inside the total`, quoteReceipt.purgeGrams.provenance],
+            ['Layer height', quoteReceipt.settings.layerHeightMm.value === null ? null : `${quoteReceipt.settings.layerHeightMm.value} mm`, quoteReceipt.settings.layerHeightMm.provenance],
+            ['Nozzle', quoteReceipt.settings.nozzleDiameterMm.value === null ? null : `${quoteReceipt.settings.nozzleDiameterMm.value} mm`, quoteReceipt.settings.nozzleDiameterMm.provenance],
+          ] as Array<[string, string | null, string]>).map(([label, val, prov]) => (
+            <Text key={label} style={{ color: val === null ? '#FBBF24' : '#E2E8F0', fontSize: 13 }}>
+              {label}: {val === null ? 'not in the file' : val}{val === null ? '' : ` (${prov})`}
+            </Text>
+          ))}
+          {quoteReceipt.slots.map((sl) => (
+            <Text key={sl.slot} style={{ color: '#E2E8F0', fontSize: 13 }}>
+              Slot {sl.slot}: {sl.material.value ?? 'material not in the file'}, {sl.grams.value ?? '?'} g
+            </Text>
+          ))}
+          {quoteReceipt.notes.map((n) => (<Text key={n} style={{ color: '#94A3B8', fontSize: 12 }}>{n}</Text>))}
         </View>
       ) : null}
 

@@ -1,3 +1,4 @@
+import { hm } from '../engine/format';
 // Trial, free first job, earned slots, second job compare, outcomes memory.
 // Pure rules. No React, no store, no clock: callers pass `now`.
 // Nothing here changes the verified plan tier. The trial sits beside it, never inside it,
@@ -158,7 +159,7 @@ const side = (r: SliceReceipt): CompareSide => ({
 });
 
 const pct = (a: number, b: number) => (a === 0 ? null : `${b >= a ? '+' : ''}${(((b - a) / a) * 100).toFixed(0)}%`);
-const dur = (s: number | null) => (s === null ? 'not in the file' : `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m`);
+const dur = (s: number | null) => (s === null ? 'not in the file' : hm(s));
 
 /**
  * Compares two real slices in grams and hours. Only numbers the files carried appear.

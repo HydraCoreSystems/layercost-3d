@@ -80,7 +80,7 @@ describe('second job compare', () => {
   it('shows real grams and hours with change figures', () => {
     const c = compareReceipts(rc('a', 100, 7200), rc('b', 80, 5400));
     expect(c.rows[0]).toMatchObject({ a: '100.0 g', b: '80.0 g', delta: '-20%' });
-    expect(c.rows[1]).toMatchObject({ a: '2h 0m', b: '1h 30m', delta: '-25%' });
+    expect(c.rows[1]).toMatchObject({ a: '2 h 0 min', b: '1 h 30 min', delta: '-25%' });
   });
   it('shows missing as missing and gives no change figure', () => {
     const c = compareReceipts(rc('a', 100, null), rc('b', 80, 5400));

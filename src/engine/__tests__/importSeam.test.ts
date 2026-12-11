@@ -108,3 +108,21 @@ describe('pasted text', () => {
     expect(p.totalPurgeGrams).toBe(28.4);
   });
 });
+
+import { receiptFromFile } from '../sliceReceipt';
+import { zipSync, strToU8 } from 'fflate';
+describe('3mf attribute order and bad entries', () => {
+  const mk = (xml: string, name = 'Metadata/slice_info.config') => zipSync({ [name]: strToU8(xml) });
+  it('reads attributes in any order and a lowercase path', () => {
+    const xml = `<config><plate><metadata value="1800" key="prediction"/><object identify_id="1" name="a"/><filament used_g="12.5" type="PLA" id="1" color="#FF0000"/></plate></config>`;
+    const r = receiptFromFile(mk(xml, 'metadata/slice_info.config'), 'a.3mf');
+    expect(r.ok).toBe(true);
+    if (r.ok) { expect(r.receipt.printSeconds.value).toBe(1800); expect(r.receipt.slots[0].grams.value).toBe(12.5); }
+  });
+  it('drops absurd values and keeps the slicer slot numbers', () => {
+    const xml = `<config><plate><metadata key="prediction" value="99999999999"/><filament id="1" used_g="9999999" type="PLA"/><filament id="2" used_g="10" type="PETG"/></plate></config>`;
+    const r = receiptFromFile(mk(xml), 'a.3mf');
+    expect(r.ok).toBe(true);
+    if (r.ok) { expect(r.receipt.printSeconds.value).toBeNull(); expect(r.receipt.slots).toHaveLength(1); expect(r.receipt.slots[0].slot).toBe(2); }
+  });
+});
