@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -30,8 +31,12 @@ export default function CatalogScreen() {
     effectiveTier,
     perks,
     outcomes,
+    settings,
   } = useLayerCost();
   const hasThreeTier = canUse(effectiveTier, 'threeTierPricing');
+  const runExport = async (fn: () => Promise<void>) => {
+    try { await fn(); } catch { Alert.alert('Export', 'The PDF could not be made on this device.'); }
+  };
 
   const [search, setSearch] = useState('');
   const [liveShowMode, setLiveShowMode] = useState(false);
@@ -72,7 +77,7 @@ export default function CatalogScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => exportCatalogCheatSheetPdf(filtered, printers, spools)}
+            onPress={() => runExport(() => exportCatalogCheatSheetPdf(filtered.map((it) => limitQuoteForTier(tierForQuote(effectiveTier, isFreeJob(perks, it.sliceReceiptId)), it, { slotLimit: freePlanSlotLimit(outcomes) })), printers, spools, { paid: hasThreeTier, shopName: settings.shopName || 'LayerCost 3D', footer: settings.quoteFooterNote }))}
             style={styles.pdfBtn}
           >
             <Text style={styles.pdfBtnText}>📄 Export Master Price Sheet PDF</Text>
@@ -192,7 +197,7 @@ export default function CatalogScreen() {
                 </Text>
                 <View style={styles.footerBtns}>
                   <Pressable
-                    onPress={() => exportSingleQuotePdf(item, printer, spools)}
+                    onPress={() => runExport(() => exportSingleQuotePdf(shown, printer, spools, { paid: hasThreeTier || isFreeJob(perks, item.sliceReceiptId), shopName: settings.shopName || 'LayerCost 3D', footer: settings.quoteFooterNote }))}
                     style={styles.smallBtn}
                   >
                     <Text style={styles.smallBtnText}>📄 Quote PDF</Text>

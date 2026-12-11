@@ -147,6 +147,7 @@ export default function CalculatorScreen() {
     addOutcome,
     sliceReceipts,
     setCurrentQuoteFull,
+    settings,
     printers,
     spools,
     hardware,
@@ -736,8 +737,13 @@ export default function CalculatorScreen() {
         <View style={styles.heroActionsRow}>
           <Pressable
             onPress={() => {
+              if (pending.length > 0) {
+                Alert.alert('Not ready', 'Finish the items in the box at the top before saving this to the catalog.');
+                return;
+              }
+              const existed = catalog.some((c) => c.id === currentQuote.id);
               saveCurrentToCatalog();
-              showToast(`✓ Saved "${currentQuote.productName}" to Product Catalog`);
+              showToast(existed ? `Updated "${currentQuote.productName}" in the catalog` : `Saved "${currentQuote.productName}" to the catalog`);
             }}
             style={styles.heroActionBtn}
           >
@@ -745,9 +751,14 @@ export default function CalculatorScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() =>
-              exportSingleQuotePdf(quote, selectedPrinter, spools)
-            }
+            onPress={async () => {
+              if (pending.length > 0) { Alert.alert('Not ready', 'Finish the items in the box at the top before exporting.'); return; }
+              try {
+                await exportSingleQuotePdf(quote, selectedPrinter, spools, { paid: hasThreeTier, shopName: settings.shopName || 'LayerCost 3D', footer: settings.quoteFooterNote });
+              } catch {
+                Alert.alert('Export', 'The PDF could not be made on this device.');
+              }
+            }}
             style={styles.heroActionBtn}
           >
             <Text style={styles.heroActionBtnText}>📄 Export Quote PDF</Text>

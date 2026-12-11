@@ -9,3 +9,8 @@ export function hm(seconds: number): string {
 export function signedMoney(n: number): string {
   return `${n < 0 ? '-' : '+'}$${Math.abs(n).toFixed(2)}`;
 }
+
+/** Escapes text from the person's own records before it goes into HTML. */
+export function esc(v: unknown): string {
+  return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}

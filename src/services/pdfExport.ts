@@ -1,4 +1,5 @@
 import { forStore } from './iapService';
+import { esc } from '../engine/format';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
@@ -10,10 +11,18 @@ import {
 } from '../engine/pricingEngine';
 import { calculateThreeTierPricing } from '../engine/marketplaceFees';
 
+export interface PdfOptions {
+  /** Pro and Studio and an unlocked free job show the auction floor and wholesale math. Free sheets show cost and retail only. */
+  paid: boolean;
+  shopName: string;
+  footer: string;
+}
+
 export async function exportSingleQuotePdf(
   quote: PrintQuoteInput,
   printer: PrinterProfile,
-  spools: FilamentSpool[]
+  spools: FilamentSpool[],
+  opts: PdfOptions
 ): Promise<void> {
   const analysis = analyzePrintQuote(quote, printer, spools);
   const pricing = calculateThreeTierPricing(analysis.activeUnit, quote);
@@ -23,7 +32,7 @@ export async function exportSingleQuotePdf(
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>LayerCost 3D Quote${forStore(' —', ':')} ${quote.productName}</title>
+  <title>Quote: ${esc(quote.productName)}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0F172A; padding: 32px; max-width: 800px; margin: 0 auto; }
     .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #10B981; padding-bottom: 16px; margin-bottom: 24px; }
@@ -45,8 +54,8 @@ export async function exportSingleQuotePdf(
 <body>
   <div class="header">
     <div>
-      <div class="brand">LayerCost 3D${forStore(' —', ':')} Production & Pricing Sheet</div>
-      <div class="sub">Product: <strong>${quote.productName}</strong> (${quote.sku || 'No SKU'}) • Printer: ${printer.name}</div>
+      <div class="brand">${esc(opts.shopName)} Production and Pricing Sheet</div>
+      <div class="sub">Product: <strong>${esc(quote.productName)}</strong> (${esc(quote.sku) || 'No SKU'}) • Printer: ${esc(printer.name)}</div>
     </div>
     <div style="text-align: right; font-size: 12px; color: #64748B;">
       Date: ${new Date().toLocaleDateString()}<br/>
@@ -55,7 +64,7 @@ export async function exportSingleQuotePdf(
   </div>
 
   <div class="cards">
-    <div class="card">
+    ${opts.paid ? `    <div class="card">
       <div class="card-label">Live Auction Floor (Break-Even)</div>
       <div class="card-price">$${pricing.auctionFloorWholeDollar}.00</div>
       <div class="card-note">Break even: $${pricing.breakEvenPrice.toFixed(2)} • Cash floor: $${pricing.hardCashFloorPrice.toFixed(2)}</div>
@@ -65,6 +74,7 @@ export async function exportSingleQuotePdf(
       <div class="card-price">$${pricing.wholesalePrice.toFixed(2)}</div>
       <div class="card-note">Net Profit: $${pricing.wholesaleNetProfit.toFixed(2)} (${pricing.wholesaleMarginPercent.toFixed(0)}% margin)</div>
     </div>
+` : ''}
     <div class="card highlight">
       <div class="card-label">Retail Price (${pricing.marketplace.shortName})</div>
       <div class="card-price">$${pricing.retailEvaluation.listingPrice.toFixed(2)}</div>
@@ -119,6 +129,7 @@ export async function exportSingleQuotePdf(
       </tr>
     </tbody>
   </table>
+  ${opts.footer ? `<p style="margin-top:20px;font-size:12px;color:#475569;">${esc(opts.footer)}</p>` : ''}
 </body>
 </html>`;
 
@@ -137,7 +148,7 @@ export async function exportSingleQuotePdf(
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(uri, {
       mimeType: 'application/pdf',
-      dialogTitle: `Share ${quote.productName} Quote PDF`,
+      dialogTitle: 'Share quote PDF',
     });
   }
 }
@@ -145,7 +156,8 @@ export async function exportSingleQuotePdf(
 export async function exportCatalogCheatSheetPdf(
   catalog: PrintQuoteInput[],
   printers: PrinterProfile[],
-  spools: FilamentSpool[]
+  spools: FilamentSpool[],
+  opts: PdfOptions
 ): Promise<void> {
   const rowsHtml = catalog
     .map((item) => {
@@ -154,10 +166,9 @@ export async function exportCatalogCheatSheetPdf(
       const pricing = calculateThreeTierPricing(analysis.activeUnit, item);
       const u = analysis.activeUnit;
       return `<tr>
-        <td><strong>${item.productName}</strong><br/><span style="color:#64748B;font-size:11px;">${item.sku} • Plate of ${u.batchSize} (${u.totalGramsPerUnit.toFixed(0)}g/ea)</span></td>
+        <td><strong>${esc(item.productName)}</strong><br/><span style="color:#64748B;font-size:11px;">${esc(item.sku)} • Plate of ${u.batchSize} (${u.totalGramsPerUnit.toFixed(0)}g/ea)</span></td>
         <td class="right">$${u.trueUnitCost.toFixed(2)}</td>
-        <td class="right" style="color:#B45309;font-weight:700;">$${pricing.auctionFloorWholeDollar}.00</td>
-        <td class="right">$${pricing.wholesalePrice.toFixed(2)}</td>
+        ${opts.paid ? `<td class="right" style="color:#B45309;font-weight:700;">$${pricing.auctionFloorWholeDollar}.00</td><td class="right">$${pricing.wholesalePrice.toFixed(2)}</td>` : ''}
         <td class="right" style="color:#047857;font-weight:800;">$${pricing.retailEvaluation.listingPrice.toFixed(2)}</td>
         <td class="right">$${pricing.retailEvaluation.netProfit.toFixed(2)} (${pricing.retailEvaluation.netMarginPercent.toFixed(0)}%)</td>
       </tr>`;
@@ -168,7 +179,7 @@ export async function exportCatalogCheatSheetPdf(
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>LayerCost 3D${forStore(' —', ':')} Live Auction & Craft Show Master Price Sheet</title>
+  <title>${esc(opts.shopName)} Price Sheet</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0F172A; padding: 28px; }
     h1 { color: #047857; margin-bottom: 4px; font-size: 22px; }
@@ -180,15 +191,14 @@ export async function exportCatalogCheatSheetPdf(
   </style>
 </head>
 <body>
-  <h1>LayerCost 3D${forStore(' —', ':')} Live Show & Retail Price Sheet</h1>
-  <div class="sub">Generated ${new Date().toLocaleDateString()} • Keep beside your phone during Whatnot / PalmStreet live shows or craft markets</div>
+  <h1>${esc(opts.shopName)} Price Sheet</h1>
+  <div class="sub">Generated ${new Date().toLocaleDateString()} • Prices are estimates from your own numbers</div>
   <table>
     <thead>
       <tr>
         <th>Product / SKU</th>
         <th class="right">True Cost</th>
-        <th class="right">Auction Floor</th>
-        <th class="right">Wholesale</th>
+        ${opts.paid ? '<th class="right">Auction Floor</th><th class="right">Wholesale</th>' : ''}
         <th class="right">Retail Price</th>
         <th class="right">Net Profit</th>
       </tr>
@@ -197,6 +207,7 @@ export async function exportCatalogCheatSheetPdf(
       ${rowsHtml}
     </tbody>
   </table>
+  ${opts.footer ? `<p style="margin-top:20px;font-size:12px;color:#475569;">${esc(opts.footer)}</p>` : ''}
 </body>
 </html>`;
 
