@@ -27,7 +27,7 @@ Branch `rich-core`, based on `android-1.0.0` at 9c7053c (Wave 1 fixes and versio
 ## Data pipeline (Slice 2 long pole, started)
 - `scripts/data/ofd-census.mjs` counts a checkout of the Open Filament Database and records the commit, date and license file hash. First run, commit 275fdb03d571f6c4433f00dc419ef73ef3fcdbdb dated December 10, 2026: 186 brands, 782 materials, 2,285 filaments, 16,264 variants, 25,536 sizes. These are raw checkout counts before any quality filter. MIT license confirmed in the checkout.
 - Next: a quality filter and a shipped filtered snapshot with its own counts, version, hash and a licenses screen. Logos are never copied.
-- Printer records: built model by model from maker pages in our own schema. Hours estimate from the standard: 60 to 100 hours for the first 100 records plus 15 to 25 for tooling. This is the long pole. It cannot be finished in one session and needs source review.
+- Printer records: built model by model from maker pages in our own schema. Desk agents deliver the records in parallel into data/printers. The validator and census check each file the moment it lands, and the launch count only moves on strictly counted records.
 
 ## What I need from the desk
 1. Real sliced files, one each where possible: Bambu Studio 3MF (single color, multicolor), OrcaSlicer G code, PrusaSlicer G code, UltiMaker Cura G code. Name the slicer versions. Without them no slicer may be named in public copy.
@@ -35,7 +35,7 @@ Branch `rich-core`, based on `android-1.0.0` at 9c7053c (Wave 1 fixes and versio
 3. A ruling on six tabs after seeing pictures (owed from me first).
 
 ## Maintenance, said plainly
-The standard puts steady data work at 9 to 18 hours a month before connectors. Nothing runs by itself. The monthly work is: rerun the census script against a fresh checkout, review the diff, rerun the quality filter, rebuild the snapshot, check printer pages for changes, and ship a data update. I do that when a session is started for it, or when a scheduled task is set up for it. The desk or Phil must start that session or approve the schedule, or the data date goes stale and the app says so on screen.
+Nothing runs by itself. The monthly work is: rerun the census script against a fresh checkout, review the diff, rerun the quality filter, rebuild the snapshot, check printer pages for changes, and ship a data update. I do that when a session is started for it, or when a scheduled task is set up for it. The desk or Phil must start that session or approve the schedule, or the data date goes stale and the app says so on screen.
 
 ## Order
 Same as the release message. One argued change: build the Slice 2 data pipeline beside Slice 1, as instructed, and put the six tab picture proof ahead of any new tab so the layout call is made early.
