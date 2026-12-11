@@ -5,7 +5,7 @@
       "permissions": [
         "android.permission.CAMERA"
       ],
-      "versionCode": 2,
+      "versionCode": 3,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.RECORD_AUDIO"
@@ -62,7 +62,7 @@
     "scheme": "layercost",
     "slug": "layercost-3d",
     "userInterfaceStyle": "dark",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "web": {
       "bundler": "metro",
       "output": "single"
