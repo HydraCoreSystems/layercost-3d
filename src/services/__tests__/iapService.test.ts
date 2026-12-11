@@ -26,11 +26,8 @@ describe('product catalog', () => {
     expect(tierForProductId('not.a.product')).toBe('free');
   });
 
-  it('keeps the advertised prices', () => {
-    const price = (id: string) => APP_STORE_PRODUCTS.find((p) => p.productId === id)?.priceString;
-    expect(price(PRODUCT_IDS.proLifetime)).toBe('$8.99');
-    expect(price(PRODUCT_IDS.studioMonthly)).toBe('$3.99 / month');
-    expect(price(PRODUCT_IDS.studioAnnual)).toBe('$29.99 / year');
+  it('writes no price in the app, the store supplies it', () => {
+    for (const p of APP_STORE_PRODUCTS) expect(p.priceString).toBe('Price shown by the store');
   });
 
   it('recognizes only its own product IDs', () => {
@@ -42,7 +39,7 @@ describe('product catalog', () => {
     expect(PRIVACY_POLICY_TEXT).toContain('LayerCost 3D Privacy Policy (Effective November 2026)');
     expect(PRIVACY_POLICY_TEXT).toContain('processed securely by Apple via StoreKit / App Store');
     expect(TERMS_OF_USE_TEXT).toContain('LayerCost 3D Terms of Use & EULA (Effective November 2026)');
-    expect(TERMS_OF_USE_TEXT).toContain('LayerCost Pro ($8.99) is a one-time non-consumable lifetime unlock');
+    expect(TERMS_OF_USE_TEXT).toContain('LayerCost Pro is a one-time non-consumable lifetime unlock');
     expect(APPLE_SUBSCRIPTION_DISCLOSURE).toContain('Subscriptions automatically renew unless canceled at least 24 hours');
   });
 });

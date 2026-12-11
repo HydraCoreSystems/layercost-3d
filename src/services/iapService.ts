@@ -48,13 +48,19 @@ export const FREE_PLAN = {
   ],
 };
 
+/**
+ * No price is written in this app. The amount on a plan card is read live from the store.
+ * This text shows only while the store has not answered, and the buy button stays off then.
+ */
+export const PRICE_FROM_STORE = 'Price shown by the store';
+
 export const APP_STORE_PRODUCTS: AppStoreProduct[] = [
   {
     productId: PRODUCT_IDS.proLifetime,
     tier: 'pro',
     title: 'LayerCost Pro (Lifetime)',
     badge: 'POPULAR • PAY ONCE',
-    priceString: '$8.99',
+    priceString: PRICE_FROM_STORE,
     billingPeriod: 'one-time',
     headline: '4-Slot AMS Batch Optimizer, Marketplace Fee Solver, slicer file import and 3-tier pricing.',
     features: [
@@ -70,7 +76,7 @@ export const APP_STORE_PRODUCTS: AppStoreProduct[] = [
     tier: 'studio',
     title: 'LayerCost Studio Pass (Monthly)',
     badge: 'FULL BUSINESS SUITE',
-    priceString: '$3.99 / month',
+    priceString: PRICE_FROM_STORE,
     billingPeriod: 'monthly',
     headline: 'Everything in Pro + Automated Spool Depletion, Profit Log & Listing Copy Templates.',
     features: [
@@ -85,13 +91,12 @@ export const APP_STORE_PRODUCTS: AppStoreProduct[] = [
     productId: PRODUCT_IDS.studioAnnual,
     tier: 'studio',
     title: 'LayerCost Studio Pass (Annual)',
-    badge: 'BEST VALUE • SAVE 37%',
-    priceString: '$29.99 / year',
+    badge: 'YEARLY',
+    priceString: PRICE_FROM_STORE,
     billingPeriod: 'annual',
-    headline: 'Full year of Studio Pass ($2.50/mo effective) for active 3D print sellers.',
+    headline: 'A full year of Studio Pass for active 3D print sellers.',
     features: [
       'Includes ALL LayerCost Pro & Studio Pass features',
-      'Save 37% compared to monthly billing',
       'Full year of Profit Log + Listing Copy Templates',
     ],
   },
@@ -180,8 +185,8 @@ export const TERMS_OF_USE_TEXT = `LayerCost 3D Terms of Use & EULA (Effective No
 ${forStore('LayerCost 3D grants you a personal, non-transferable license to use the application on any Apple-branded or compatible device that you own or control, subject to the Apple Standard End User License Agreement (EULA).', GOOGLE_PLAY_WORDING.license)}
 
 2. Subscriptions & Pro Unlock:
-• LayerCost Pro ($8.99) is a one-time non-consumable lifetime unlock of the 4-slot AMS batch optimizer, slicer file import, 3-tier pricing and unlimited printers and spools. The product catalog and PDF price sheets are free on every plan.
-• LayerCost Studio Pass ($3.99/month or $29.99/year) is an optional auto-renewing subscription that unlocks automated spool inventory depletion, profit log tracking, and listing copy templates. ${forStore('You may cancel auto-renewal at any time in your device\'s App Store Settings.', GOOGLE_PLAY_WORDING.cancel)}
+• LayerCost Pro is a one-time non-consumable lifetime unlock of the 4-slot AMS batch optimizer, slicer file import, 3-tier pricing and unlimited printers and spools. The product catalog and PDF price sheets are free on every plan.
+• LayerCost Studio Pass is an optional auto-renewing subscription that unlocks automated spool inventory depletion, profit log tracking, and listing copy templates. ${forStore('You may cancel auto-renewal at any time in your device\'s App Store Settings.', GOOGLE_PLAY_WORDING.cancel)}
 
 3. Pricing Estimates Disclaimer:
 LayerCost 3D provides cost and marketplace fee calculations based on user-supplied parameters and published platform fee schedules. Always verify final shipping labels and tax obligations for your jurisdiction.`;

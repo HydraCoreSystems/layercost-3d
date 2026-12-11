@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 env:
-  TAG: android-1.1.0-3
+  TAG: android-1.1.0-4
 
 jobs:
   build:
@@ -41,7 +41,7 @@ jobs:
           KS="$RUNNER_TEMP/upload.keystore"
           if [ -n "$KS_B64" ]; then
             printf '%s' "$KS_B64" | base64 --decode > "$KS"
-            MODE=release; NAME=layercost3d-1.1.0-3.aab
+            MODE=release; NAME=layercost3d-1.1.0-4.aab
           else
             export KS_PASS="$(openssl rand -hex 16)"; export KEY_PASS="$KS_PASS" KEY_ALIAS=rehearsal
             keytool -genkeypair -keystore "$KS" -storepass:env KS_PASS -keypass:env KEY_PASS -alias rehearsal -dname CN=Rehearsal -keyalg RSA -keysize 2048 -validity 2
@@ -55,12 +55,18 @@ jobs:
           rm -f "$KS"
           echo "AAB=$AAB" >> "$GITHUB_ENV"; echo "MODE=$MODE" >> "$GITHUB_ENV"
       - name: AAB check
-        env: { EXPECT_VERSION_CODE: "3", EXPECT_VERSION_NAME: "1.1.0" }
+        env: { EXPECT_VERSION_CODE: "4", EXPECT_VERSION_NAME: "1.1.0" }
         run: |
           set -euo pipefail
           curl -sSL --fail -o "$RUNNER_TEMP/bt.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
           if [ "$MODE" = release ]; then export EXPECT_SHA1=6D:3E:5F:F0:DE:10:25:95:B6:24:E4:F6:F9:A7:0A:1F:10:64:94:8F; fi
           bash scripts/android-verify.sh "$AAB" "$RUNNER_TEMP/bt.jar" 2>&1 | tee "$RUNNER_TEMP/android-verify.txt"
+      - name: No hard coded plan price in the bundle
+        run: |
+          set -euo pipefail
+          unzip -q -o "$AAB" base/assets/index.android.bundle -d "$RUNNER_TEMP/b"
+          if grep -a -E -q '\$ ?(8\.99|14\.99|3\.99|29\.99)' "$RUNNER_TEMP/b/base/assets/index.android.bundle"; then echo '::error::plan price found in bundle'; exit 1; fi
+          echo 'ok   no plan price string in the JS bundle' | tee -a "$RUNNER_TEMP/android-verify.txt"
       - name: Show check output
         if: always()
         run: |
@@ -72,4 +78,4 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "$TAG" "$AAB" "$RUNNER_TEMP/android-verify.txt" store/play/*.png --target "$GITHUB_SHA" \
-            --title "LayerCost 3D Android 1.1.0 (3)" --notes "Built from $GITHUB_SHA in run $GITHUB_RUN_ID."
+            --title "LayerCost 3D Android 1.1.0 (4)" --notes "Built from $GITHUB_SHA in run $GITHUB_RUN_ID."

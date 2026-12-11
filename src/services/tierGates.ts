@@ -117,12 +117,12 @@ export function upgradeMessage(feature: Feature): { title: string; body: string 
   if (need === 'studio') {
     return {
       title: 'Studio Pass Feature',
-      body: 'This feature is part of LayerCost Studio Pass ($3.99/month or $29.99/year). Open the plans screen to subscribe or restore a purchase.',
+      body: 'This feature is part of LayerCost Studio Pass. Open the plans screen to see the current price, subscribe or restore a purchase.',
     };
   }
   return {
     title: 'LayerCost Pro Feature',
-    body: 'This feature is included with LayerCost Pro ($8.99 once) and with Studio Pass. Open the plans screen to buy or restore a purchase.',
+    body: 'This feature is included with LayerCost Pro and with Studio Pass. Open the plans screen to see the current price, buy or restore a purchase.',
   };
 }
 

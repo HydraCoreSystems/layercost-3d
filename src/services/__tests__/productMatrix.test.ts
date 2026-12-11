@@ -24,11 +24,8 @@ describe('product to tier to feature matrix', () => {
     expect(resolveTier([PRODUCT_IDS.proLifetime, PRODUCT_IDS.studioMonthly])).toBe('studio');
     expect(resolveTier([PRODUCT_IDS.proLifetime])).toBe('pro');
   });
-  it('keeps the offer: Pro $8.99, Studio $3.99 or $29.99', () => {
-    const p = (id: string) => APP_STORE_PRODUCTS.find((x) => x.productId === id)!.priceString;
-    expect(p(PRODUCT_IDS.proLifetime)).toBe('$8.99');
-    expect(p(PRODUCT_IDS.studioMonthly)).toBe('$3.99 / month');
-    expect(p(PRODUCT_IDS.studioAnnual)).toBe('$29.99 / year');
+  it('keeps the three store products, with no price written in the app', () => {
+    expect(APP_STORE_PRODUCTS.map((x) => x.productId).sort()).toEqual([PRODUCT_IDS.proLifetime, PRODUCT_IDS.studioAnnual, PRODUCT_IDS.studioMonthly].sort());
   });
 });
 
@@ -53,7 +50,8 @@ describe('copy truth', () => {
   it('does not claim scanning or the old $2.49 figure', () => {
     expect(shown).not.toMatch(/Scan Slicer Screen|Slicer Screen Reader|Live Text camera|Google Lens/);
     expect(shown).not.toContain('2.49');
-    expect(shown).toContain('$2.50/mo effective');
+    expect(shown).not.toContain('2.50/mo');
+    expect(shown).not.toMatch(/SAVE 37|Save 37/);
   });
   it('lists PDF price sheets as free and not under Pro or Studio', () => {
     expect(FREE_PLAN.features.join(' ')).toMatch(/PDF price sheets/);

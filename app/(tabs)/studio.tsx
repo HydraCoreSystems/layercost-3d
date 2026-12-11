@@ -156,7 +156,7 @@ export default function StudioScreen() {
             onPress={openPaywall}
           >
             <Text style={styles.unlockBtnText}>
-              ⚡ See Studio Pass plans ($3.99/mo or $29.99/yr)
+              ⚡ See Studio Pass plans
             </Text>
           </TouchableOpacity>
         )}
