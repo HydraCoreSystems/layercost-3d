@@ -93,6 +93,16 @@
         ],
         "sourceUrl": "https://us.store.bambulab.com/products/a1-mini",
         "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://bambulab.com/en/a1-mini/tech-specs",
+        "accessed": "2026-12-10"
       }
     }
   },
@@ -154,6 +164,16 @@
         ],
         "sourceUrl": "https://bambulab.com/en/h2d/tech-specs",
         "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://bambulab.com/en-us/h2d/tech-specs",
+        "accessed": "2026-12-10"
       }
     }
   },
@@ -212,6 +232,16 @@
         ],
         "sourceUrl": "https://bambulab.com/en/h2s/tech-specs",
         "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://bambulab.com/en-us/h2s/tech-specs",
+        "accessed": "2026-12-10"
       }
     }
   },
@@ -262,6 +292,21 @@
           "ASA"
         ],
         "sourceUrl": "https://us.store.bambulab.com/products/p1p",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "open",
+        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
         "accessed": "2026-12-10"
       }
     }
@@ -318,6 +363,16 @@
           "PC"
         ],
         "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://wiki.bambulab.com/en/p1/manual/unboxing-p1s_combo",
         "accessed": "2026-12-10"
       }
     }
@@ -381,6 +436,16 @@
           "PAHT-CF",
           "PPA-CF",
           "PET-CF"
+        ],
+        "sourceUrl": "https://bambulab.com/en/p2s/specs",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
         ],
         "sourceUrl": "https://bambulab.com/en/p2s/specs",
         "accessed": "2026-12-10"
