@@ -1,0 +1,16 @@
+{
+  "source": "Open Filament Database",
+  "url": "https://github.com/SimplyPrint/open-filament-database",
+  "license": "MIT",
+  "licenseFileSha256": "7b0d099dfb243e5240a74e5d036468b4283d1ff6922d064636eda692e42c7104",
+  "commit": "275fdb03d571f6c4433f00dc419ef73ef3fcdbdb",
+  "commitDate": "2026-12-10T22:20:40+00:00",
+  "counts": {
+    "brands": 186,
+    "materials": 782,
+    "filaments": 2285,
+    "variants": 16264,
+    "sizes": 25536
+  },
+  "note": "Raw checkout counts before any quality filter. The app ships only a filtered snapshot and states its own counts."
+}
