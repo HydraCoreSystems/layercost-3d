@@ -39,7 +39,8 @@
     "start": "expo start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "census:printers": "vitest run src/library/__tests__/printerCensus.test.ts"
   },
   "version": "1.0.0"
 }
