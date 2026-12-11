@@ -407,3 +407,10 @@ export function subscribeToPurchaseEvents(events: PurchaseEvents): () => void {
     failed.remove();
   };
 }
+
+/**
+ * Where a person types a store offer code, such as a trial code. The store handles the code and
+ * the plan then arrives through the normal ownership check, so this never grants anything itself.
+ * Creating the offer itself is a store console step and is not done by the app.
+ */
+export const STORE_REDEEM_URL = forStore('https://apps.apple.com/redeem', 'https://play.google.com/redeem');

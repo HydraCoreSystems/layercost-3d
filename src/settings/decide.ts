@@ -23,6 +23,29 @@ const UNTOUCHED = [
   'Any slicer profile you already trust',
 ];
 
+export interface LayerWindow { lo: number | null; hi: number; ruleIds: string[]; capped: string }
+
+/** The layer height window for a nozzle from the sourced rules still in date. Null when none apply. */
+export function layerWindow(nozzleMm: number, today: string): LayerWindow | null {
+  const live = (id: string) => {
+    const r = ruleById(id);
+    return r && !(r.kind === 'sourced' && r.expires < today) ? r : null;
+  };
+  const prusa = live('layer-prusa-80');
+  const bambu = live('layer-bambu-20-70');
+  let hi: number | null = null;
+  let capped = '';
+  const ruleIds: string[] = [];
+  if (prusa) { hi = 0.8 * nozzleMm; capped = `Prusa limit of 80 percent of ${nozzleMm} mm`; ruleIds.push(prusa.id); }
+  if (bambu) {
+    const b = 0.7 * nozzleMm;
+    ruleIds.push(bambu.id);
+    if (hi === null || b < hi) { hi = b; capped = `Bambu range top of 70 percent of ${nozzleMm} mm`; }
+  }
+  if (hi === null) return null;
+  return { lo: bambu ? 0.2 * nozzleMm : null, hi, ruleIds, capped };
+}
+
 export function decide(input: BriefInput): DecisionReceipt {
   const used = new Map<string, RuleRecord>();
   const downgraded: string[] = [];

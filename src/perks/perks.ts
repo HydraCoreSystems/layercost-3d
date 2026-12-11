@@ -11,8 +11,8 @@ import type { SliceReceipt } from '../records/types';
  * Copy that shows a trial length must read it from this table, never type its own.
  */
 export const PERK_CONFIG = {
-  /** PHIL: trial length not ruled yet. One value, one place. */
-  studioTrialDays: 14,
+  /** Phil ruled 30 days. A store run trial is used where the store offers one; this local one covers the rest. */
+  studioTrialDays: 30,
   /** Free plan filament slots, from the shipped free line. */
   freeSlots: 1,
   /** Phil ruled: earned slots stop at 5 slots in total. */

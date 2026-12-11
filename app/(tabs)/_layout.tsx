@@ -3,6 +3,7 @@ import { PERK_CONFIG, trialStatus } from '../../src/perks/perks';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  Linking,
   Modal,
   Platform,
   Pressable,
@@ -22,6 +23,7 @@ import {
   FREE_PLAN,
   APPLE_SUBSCRIPTION_DISCLOSURE,
   forStore,
+  STORE_REDEEM_URL,
   PRIVACY_POLICY_TEXT,
   TERMS_OF_USE_TEXT,
 } from '../../src/services/iapService';
@@ -601,6 +603,11 @@ export default function TabsLayout() {
                           <Text style={[styles.tierStatus, { color: '#38BDF8' }]}>Start the Studio trial →</Text>
                         </Pressable>
                       ) : null}
+                      <Pressable onPress={() => Linking.openURL(STORE_REDEEM_URL).catch(() => {})}>
+                        <Text style={[styles.tierStatus, { color: '#38BDF8' }]}>
+                          Have a {forStore('App Store', 'Google Play')} offer code? Redeem it →
+                        </Text>
+                      </Pressable>
                     </View>
                   ) : null}
 
