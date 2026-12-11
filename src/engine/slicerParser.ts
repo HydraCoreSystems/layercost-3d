@@ -40,7 +40,7 @@ function normalizeMaterial(raw?: string): MaterialType {
   if (up.includes('TPU') || up.includes('TPE') || up.includes('FLEX')) return 'TPU';
   if (up.includes('ASA')) return 'ASA';
   if (up.includes('ABS')) return 'ABS';
-  if (up.includes('PA') || up.includes('NYLON')) return 'PA-CF';
+  if (/\bPA(?:6|12|66)?\b|\bNYLON\b/.test(up)) return 'PA-CF';
   return 'PLA';
 }
 
@@ -380,6 +380,13 @@ export function parse3mfArchive(bytes: Uint8Array, fileName = 'project.3mf'): Pa
  * Parses text extracted from a slicer preview screenshot or pasted summary
  * (e.g. Bambu Studio / OrcaSlicer / PrusaSlicer table).
  */
+/** Material only from a labeled line (Material, Filament type, Type). Nothing is guessed. */
+export function pastedMaterial(rawText: string): string | null {
+  const m = rawText.match(/(?:material|filament\s*type|type)\s*[:=-]\s*([^\n,;]+)/i);
+  const t = m?.[1]?.trim();
+  return t ? t.slice(0, 30) : null;
+}
+
 export function parseSlicerPreviewText(rawText: string): ParsedSlicerResult {
   let modelGrams = 0;
   let supportGrams = 0;
@@ -388,7 +395,7 @@ export function parseSlicerPreviewText(rawText: string): ParsedSlicerResult {
 
   // Weights may be in grams or kilograms. Comma decimals are read as decimals.
   const grab = (label: string): number => {
-    const m = rawText.match(new RegExp(`(?:${label})\\s*[:=-]?\\s*(\\d+(?:[.,]\\d+)?)\\s*(kg|g)\\b`, 'i'));
+    const m = rawText.match(new RegExp(`\\b(?:${label})\\s*[:=-]?\\s*(\\d+(?:[.,]\\d+)?)\\s*(kg|g)\\b`, 'i'));
     if (!m) return 0;
     const v = parseFloat(m[1].replace(',', '.'));
     if (!Number.isFinite(v) || v < 0) return 0;
@@ -404,8 +411,9 @@ export function parseSlicerPreviewText(rawText: string): ParsedSlicerResult {
   }
   // Unlabeled numbers are never guessed. With no labeled model or total weight the caller refuses.
 
-  // No time in the pasted text means unknown. Never invent one.
-  const duration = parseDurationString(rawText) || { hours: 0, minutes: 0 };
+  // Only a labeled time line counts. Unlabeled numbers are never read as a time.
+  const timeLine = rawText.match(/(?:print(?:ing)?\s*time|total\s*time|estimated\s*time|duration|time)\s*[:=-]\s*([^\n]+)/i);
+  const duration = (timeLine && parseDurationString(timeLine[1])) || { hours: 0, minutes: 0 };
 
   return {
     sourceType: 'slicer-text',

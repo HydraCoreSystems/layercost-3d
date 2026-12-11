@@ -11,6 +11,7 @@ import {
 import { useRouter } from 'expo-router';
 import { analyzePrintQuote } from '../../src/engine/pricingEngine';
 import { calculateThreeTierPricing } from '../../src/engine/marketplaceFees';
+import { checkItem, auctionFloorFor } from '../../src/engine/itemGuard';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
 import { canUse, limitQuoteForTier, tierForQuote } from '../../src/services/tierGates';
 import { freePlanSlotLimit, isFreeJob } from '../../src/perks/perks';
@@ -91,19 +92,34 @@ export default function CatalogScreen() {
             🎙️ LIVE AUCTION & CRAFT BOOTH CHEAT SHEET
           </Text>
           <Text style={styles.liveBannerSub}>
-            High-contrast view for Whatnot / PalmStreet streams. Never let a bid drop below the amber Auction Floor!
+            High-contrast view for live streams. The Auction Floor below uses Whatnot starting fees for every item, whatever channel the item is saved with. Starting rates, check your own account.
           </Text>
         </View>
       ) : null}
 
       {filtered.map((item) => {
-        const printer =
-          printers.find((p) => p.id === item.printerId) || printers[0];
+        const chk = checkItem(item, printers, spools);
+        if (!chk.ready || !chk.printer) {
+          return (
+            <View key={item.id} style={styles.card}>
+              <Text style={styles.productTitle}>{item.productName}</Text>
+              <Text style={styles.metaLine}>Not priced yet. {chk.reasons.join('. ')}.</Text>
+              <Pressable
+                onPress={() => { if (item.id) { loadCatalogItemIntoCalculator(item.id); router.push('/'); } }}
+                style={styles.editBtn}
+              >
+                <Text style={styles.editBtnText}>Fix in Calculator →</Text>
+              </Pressable>
+            </View>
+          );
+        }
+        const printer = chk.printer;
         // Free plans see the single filament, one unit, cash sale view of each saved item.
         const shown = limitQuoteForTier(tierForQuote(effectiveTier, isFreeJob(perks, item.sliceReceiptId)), item, { slotLimit: freePlanSlotLimit(outcomes) });
         const analysis = analyzePrintQuote(shown, printer, spools);
         const pricing = calculateThreeTierPricing(analysis.activeUnit, shown);
         const u = analysis.activeUnit;
+        const room = auctionFloorFor(u, shown, 'whatnot');
 
         return (
           <View key={item.id} style={styles.card}>
@@ -151,10 +167,10 @@ export default function CatalogScreen() {
               <View style={[styles.metricCell, styles.floorCell]}>
                 <Text style={styles.floorLabel}>AUCTION FLOOR</Text>
                 <Text style={styles.floorValue}>
-                  ${pricing.auctionFloorWholeDollar}.00
+                  ${room.floor}.00
                 </Text>
                 <Text style={styles.metricSub}>
-                  Min break-even: ${pricing.breakEvenPrice.toFixed(2)}
+                  {room.roomName} fees, break-even ${room.breakEven.toFixed(2)}
                 </Text>
               </View>
 

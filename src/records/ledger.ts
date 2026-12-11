@@ -114,3 +114,12 @@ export function isDuplicateTap(jobs: LedgerJob[], entry: { productName: string; 
   return latest.productName === entry.productName && (latest.kind ?? 'sale') === (entry.kind ?? 'sale') &&
     latest.totalGramsDeducted === entry.totalGramsDeducted && nowMs - Date.parse(latest.dateIso) < DUPLICATE_WINDOW_MS;
 }
+
+/** Correct a recorded sale. Cost per unit stays what it was; units, amount and fees change. */
+export function editSale(job: LedgerJob, args: { units: number; gross: number; fees: number }): LedgerJob | { error: string } {
+  if ((job.kind ?? 'sale') !== 'sale') return { error: 'Only sales can be edited. Delete a finished plate to put its filament back.' };
+  const perUnit = job.unitsSold > 0 ? job.productionCost / job.unitsSold : 0;
+  const e = saleEntry({ productName: job.productName, sku: job.sku, marketplaceName: job.marketplaceName, units: args.units, gross: args.gross, fees: args.fees, unitCost: perUnit });
+  if ('error' in e) return e;
+  return { ...job, ...e, id: job.id, dateIso: job.dateIso };
+}

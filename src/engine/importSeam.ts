@@ -84,10 +84,22 @@ export function buildImportedQuote(src: SliceReceipt | ImportInput, ctx: {
   const secs = input.printSeconds;
   const mins = secs === null ? 0 : Math.round(secs / 60);
 
+  const pricingValue =
+    prior.pricingMode === 'multiplier' ? `retail multiplier ${prior.retailMultiplier}`
+    : prior.pricingMode === 'targetProfit' ? `target profit ${prior.targetNetProfitPerUnit} dollars per unit`
+    : prior.pricingMode === 'targetMargin' ? `target margin ${prior.targetMarginPercent} percent`
+    : 'a test price';
+  // A typed test price belongs to the old job, so it is not carried over.
+  const mode = prior.pricingMode === 'customPrice' ? 'multiplier' : prior.pricingMode;
   const assumptions = [
     `Electricity rate ${prior.electricityRatePerKwh} per kWh, from your last quote`,
     `Labor rate ${prior.laborRatePerHour} per hour, from your last quote`,
-    `Pricing mode ${prior.pricingMode} and marketplace ${prior.marketplaceId}, from your last quote`,
+    prior.pricingMode === 'customPrice'
+      ? `Pricing mode switched to retail multiplier ${prior.retailMultiplier}, because the old test price belongs to the old job`
+      : `Pricing mode ${prior.pricingMode} with ${pricingValue}, from your last quote`,
+    `Wholesale multiplier ${prior.wholesaleMultiplier}, from your last quote`,
+    `Sales channel ${prior.marketplaceId} with its preset fees, from your last quote`,
+    printer ? `Printer ${printer.name}, matched from the file` : 'The file did not name a printer you have, so none is chosen. Choose one.',
     'No hardware, packaging, hands on minutes, bed warmup, color swap time, scrap allowance or shipping. Add any that apply.',
   ];
 
@@ -98,7 +110,7 @@ export function buildImportedQuote(src: SliceReceipt | ImportInput, ctx: {
     sku: '',
     category: '',
     notes: undefined,
-    printerId: printer ? printer.id : prior.printerId,
+    printerId: printer ? printer.id : '',
     electricityRatePerKwh: prior.electricityRatePerKwh,
     printHoursPerUnit: Math.floor(mins / 60),
     printMinutesPerUnit: mins % 60,
@@ -112,13 +124,14 @@ export function buildImportedQuote(src: SliceReceipt | ImportInput, ctx: {
     postProcessMinutesPerUnit: 0,
     laborRatePerHour: prior.laborRatePerHour,
     scrapRatePercent: 0,
-    pricingMode: prior.pricingMode,
+    pricingMode: mode,
     wholesaleMultiplier: prior.wholesaleMultiplier,
     retailMultiplier: prior.retailMultiplier,
     targetNetProfitPerUnit: prior.targetNetProfitPerUnit,
     targetMarginPercent: prior.targetMarginPercent,
-    customRetailPrice: prior.customRetailPrice,
+    customRetailPrice: 0,
     marketplaceId: prior.marketplaceId,
+    feeOverride: null,
     etsyOffsiteAdsEnabled: false,
     shippingChargedToBuyer: 0,
     shippingActualCost: 0,
@@ -132,11 +145,11 @@ export function buildImportedQuote(src: SliceReceipt | ImportInput, ctx: {
 export function pendingFor(q: PrintQuoteInput, printers: PrinterProfile[], spools: FilamentSpool[]): PendingCode[] {
   const out: PendingCode[] = [];
   if (q.assumptionsPending) out.push('assumptions');
-  const printerOk = printers.some((p) => p.id === q.printerId);
+  const printerOk = !!q.printerId && printers.some((p) => p.id === q.printerId);
   if (!printerOk) out.push('printer');
-  // An imported plate must carry its own time and grams. A typed quote may be typed as zero.
+  // Every job needs a print time. An imported plate must also carry its grams.
+  if ((q.printHoursPerUnit || 0) * 60 + (q.printMinutesPerUnit || 0) <= 0) out.push('time');
   if (q.sliceReceiptId || q.importAssumptions) {
-    if ((q.printHoursPerUnit || 0) * 60 + (q.printMinutesPerUnit || 0) <= 0) out.push('time');
     const grams = q.filamentSlots.reduce((a, s) => a + (s.modelGramsPerUnit || 0) + (s.supportGramsPerUnit || 0) + (s.purgeGramsPerPlate || 0), 0);
     if (grams <= 0) out.push('grams');
   }
@@ -154,3 +167,7 @@ export const PENDING_TEXT: Record<string, string> = {
   grams: 'Enter the filament weight',
 };
 export const pendingText = (c: PendingCode) => (c.startsWith('spool:') ? `Choose the spool for slot ${c.slice(6)}` : PENDING_TEXT[c]);
+
+/** A plate that came from a file (sliced or pasted) is one whole plate. Its quantity is not a free typed value. */
+export const quantityLocked = (q: { sliceReceiptId?: string | null; importAssumptions?: string[] | null }): boolean =>
+  !!q.sliceReceiptId || !!(q.importAssumptions && q.importAssumptions.length);

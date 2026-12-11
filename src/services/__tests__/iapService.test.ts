@@ -36,9 +36,9 @@ describe('product catalog', () => {
   });
 
   it('keeps the legal text', () => {
-    expect(PRIVACY_POLICY_TEXT).toContain('LayerCost 3D Privacy Policy (Effective November 2026)');
+    expect(PRIVACY_POLICY_TEXT).toContain('LayerCost 3D Privacy Policy (Effective December 2026)');
     expect(PRIVACY_POLICY_TEXT).toContain('processed securely by Apple via StoreKit / App Store');
-    expect(TERMS_OF_USE_TEXT).toContain('LayerCost 3D Terms of Use & EULA (Effective November 2026)');
+    expect(TERMS_OF_USE_TEXT).toContain('LayerCost 3D Terms of Use & EULA (Effective December 2026)');
     expect(TERMS_OF_USE_TEXT).toContain('LayerCost Pro is a one-time non-consumable lifetime unlock');
     expect(APPLE_SUBSCRIPTION_DISCLOSURE).toContain('Subscriptions automatically renew unless canceled at least 24 hours');
   });

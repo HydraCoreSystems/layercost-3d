@@ -30,7 +30,7 @@ export function buildBackup(state: Record<string, unknown>, now: Date = new Date
 
 export type BackupReadResult =
   | { ok: true; data: Record<string, unknown>; fromVersion: number; exportedAt: string }
-  | { ok: false; reason: 'too_large' | 'not_json' | 'not_layercost' | 'newer_than_app' | 'empty' | 'damaged'; problems?: string[] };
+  | { ok: false; reason: 'too_large' | 'not_json' | 'not_layercost' | 'newer_than_app' | 'empty' | 'damaged' | 'refused'; problems?: string[] };
 
 /**
  * Reads a backup file body. Also accepts the older web export, which had no envelope.

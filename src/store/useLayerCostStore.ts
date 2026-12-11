@@ -1,3 +1,4 @@
+import { checkBackupBody } from '../records/validate';
 import { cleanList, validPrinter, validSpool, validHardware, validQuote, validJob, validSettings } from '../records/validate';
 import { withoutSeededSamples, restoreDeductions, isDuplicateTap } from '../records/ledger';
 import { claimFreeJob, effectiveTier as computeEffectiveTier, startTrial as startTrialRule, type OutcomeEntry, type PerkState } from '../perks/perks';
@@ -440,6 +441,7 @@ interface LayerCostContextValue extends PersistedState {
   addOrUpdateHardware: (item: HardwareItem) => void;
   deleteHardware: (id: string) => void;
   removeCompletedJob: (id: string) => void;
+  replaceCompletedJob: (job: CompletedPrintJob) => void;
   logCompletedBatch: (entry: Omit<CompletedPrintJob, 'id' | 'dateIso'>, slotDeductions: Array<{ spoolId: string; grams: number }>) => void;
   resetDemoData: () => void;
   /** Replaces shop data with a backup the person has already confirmed. Never changes the plan tier. */
@@ -723,6 +725,12 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const replaceCompletedJob = (job: CompletedPrintJob) => {
+    setState((prev) => prev.completedJobs.some((j) => j.id === job.id)
+      ? { ...prev, completedJobs: prev.completedJobs.map((j) => (j.id === job.id ? job : j)) }
+      : prev);
+  };
+
   const removeCompletedJob = (id: string) => {
     setState((prev) => {
       const job = prev.completedJobs.find((j) => j.id === id);
@@ -738,6 +746,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
   const restoreFromBackupData = (data: Record<string, unknown>) => {
     const migrated = migrateSave(data);
     if (!migrated.ok) return;
+    if (!checkBackupBody(migrated.save as Record<string, unknown>).ok) return;
     saveBlockedRef.current = false;
     setState((prev) => ({ ...stateFromSave(migrated.save), perks: prev.perks, membershipTier: prev.membershipTier, onboardingCompleted: true }));
   };
@@ -872,6 +881,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
         deleteHardware,
         logCompletedBatch,
         removeCompletedJob,
+        replaceCompletedJob,
         resetDemoData,
         restoreFromBackupData,
         addSliceReceipt,

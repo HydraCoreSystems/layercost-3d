@@ -19,7 +19,8 @@ import {
 } from '../../src/engine/marketplaceFees';
 import { generateMarketplaceListingCopy } from '../../src/services/listingGenerator';
 import { useEntitlement } from '../../src/services/EntitlementProvider';
-import { ledgerTotals as computeTotals, productionEntry, saleEntry } from '../../src/records/ledger';
+import { checkItem } from '../../src/engine/itemGuard';
+import { ledgerTotals as computeTotals, productionEntry, saleEntry, editSale } from '../../src/records/ledger';
 import { canUse } from '../../src/services/tierGates';
 
 export default function StudioScreen() {
@@ -32,6 +33,7 @@ export default function StudioScreen() {
     completedJobs,
     logCompletedBatch,
     removeCompletedJob,
+    replaceCompletedJob,
     resetDemoData,
   } = useLayerCost();
 
@@ -42,6 +44,7 @@ export default function StudioScreen() {
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [batchLoggedBanner, setBatchLoggedBanner] = useState<string | null>(null);
 
+  // Display math only. Finish and sale are blocked by the guard when the printer does not match.
   const selectedPrinter = useMemo(
     () => printers.find((p) => p.id === currentQuote.printerId) || printers[0],
     [printers, currentQuote.printerId]
@@ -51,6 +54,8 @@ export default function StudioScreen() {
     () => analyzePrintQuote(currentQuote, selectedPrinter, spools),
     [currentQuote, selectedPrinter, spools]
   );
+
+  const guard = useMemo(() => checkItem(currentQuote, printers, spools), [currentQuote, printers, spools]);
 
   const threeTier = useMemo(
     () => calculateThreeTierPricing(analysis.activeUnit, currentQuote),
@@ -83,8 +88,8 @@ export default function StudioScreen() {
 
   const handleCompleteCurrentBatch = () => {
     if (!requireFeature('spoolDepletion')) return;
-    if (currentQuote.assumptionsPending || currentQuote.filamentSlots.some((sl) => !sl.spoolId)) {
-      Alert.alert('Not ready', 'Open the calculator and finish the items listed there first, so the filament taken off your spools is right.');
+    if (!guard.ready) {
+      Alert.alert('Not ready', `${guard.reasons.join('. ')}. Finish these in the calculator first, so the filament taken off your spools is right.`);
       return;
     }
     if (finishLock.current) return;
@@ -118,7 +123,34 @@ export default function StudioScreen() {
     );
   };
 
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const startEdit = (job: { id: string; unitsSold: number; grossRevenue: number; platformFees: number }) => {
+    setEditingId(job.id); setSaleUnits(String(job.unitsSold)); setSaleGross(String(job.grossRevenue)); setSaleFees(String(job.platformFees));
+  };
+  const cancelEdit = () => { setEditingId(null); setSaleGross(''); setSaleFees(''); setSaleUnits('1'); };
+  const handleSaveEdit = () => {
+    const job = completedJobs.find((j) => j.id === editingId);
+    if (!job) { cancelEdit(); return; }
+    const e = editSale(job as any, { units: Number(saleUnits), gross: Number(saleGross.replace(',', '.')), fees: Number((saleFees || '0').replace(',', '.')) });
+    if ('error' in e) { Alert.alert('Check the sale', e.error); return; }
+    Alert.alert('Save these changes?', `${e.unitsSold} x ${e.productName}. Received $${e.grossRevenue.toFixed(2)}, fees $${e.platformFees.toFixed(2)}, cost $${e.productionCost.toFixed(2)}.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Save changes', onPress: () => {
+        if (finishLock.current) return;
+        finishLock.current = true;
+        setTimeout(() => { finishLock.current = false; }, 2500);
+        replaceCompletedJob(e as any);
+        cancelEdit();
+      } },
+    ]);
+  };
+
   const handleRecordSale = () => {
+    if (editingId) { handleSaveEdit(); return; }
+    if (!guard.ready) {
+      Alert.alert('Not ready', `${guard.reasons.join('. ')}. A sale needs a real cost, so finish these in the calculator first.`);
+      return;
+    }
     const unitCost = threeTier.retailEvaluation.trueUnitCost;
     const e = saleEntry({
       productName: currentQuote.productName, sku: currentQuote.sku,
@@ -303,6 +335,11 @@ export default function StudioScreen() {
                   <Text style={styles.jobFeeSub}>Fees ${job.platformFees.toFixed(2)} | Cost ${job.productionCost.toFixed(2)}</Text>
                 </>
               )}
+              {job.kind !== 'production' ? (
+                <TouchableOpacity onPress={() => startEdit(job)}>
+                  <Text style={{ color: '#93C5FD', fontSize: 12, marginTop: 4 }}>Edit</Text>
+                </TouchableOpacity>
+              ) : null}
               <TouchableOpacity onPress={() => confirmDelete(job.id, job.kind === 'production')}>
                 <Text style={{ color: '#F87171', fontSize: 12, marginTop: 4 }}>Delete</Text>
               </TouchableOpacity>

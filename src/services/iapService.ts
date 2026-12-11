@@ -168,7 +168,7 @@ export const APPLE_SUBSCRIPTION_DISCLOSURE = forStore(
   GOOGLE_PLAY_WORDING.disclosure
 );
 
-export const PRIVACY_POLICY_TEXT = `LayerCost 3D Privacy Policy (Effective November 2026)
+export const PRIVACY_POLICY_TEXT = `LayerCost 3D Privacy Policy (Effective December 2026)
 
 1. Local-First Data Storage:
 LayerCost 3D stores your printer profiles, filament spool inventory, product catalog, and profit ledger locally on your device. We do not sell, rent, or share your business or pricing data with third parties.
@@ -177,7 +177,7 @@ LayerCost 3D stores your printer profiles, filament spool inventory, product cat
 These files are read on your device only. Your models and sliced files are never uploaded. LayerCost keeps the numbers it reads, not the file.
 
 3. Printer connection (Moonraker):
-If you enter a printer address, LayerCost reads job information from that printer on your local network. It is read only and nothing goes to us or to any server on the internet. A printer API key you enter is kept on this device.
+If you enter a printer address, LayerCost reads job information from that printer on your local network. It is read only and nothing goes to us or to any server on the internet. The connection uses plain HTTP, which is not encrypted, so anyone on the same network could read it. If you enter a printer API key, it is kept on this device and is sent to the printer over that plain HTTP connection. Use this only on a network you trust.
 
 4. Backups:
 A backup is a file you create and save yourself. LayerCost does not send it anywhere. It does not contain your purchase or trial status.
@@ -191,7 +191,7 @@ LayerCost does not use your camera or ask for access to your photos or storage. 
 7. In-App Purchases:
 ${forStore('All payment transactions and subscription management are processed securely by Apple via StoreKit / App Store. LayerCost 3D never receives or stores your credit card or Apple ID billing details.', GOOGLE_PLAY_WORDING.privacyPurchases)}`;
 
-export const TERMS_OF_USE_TEXT = `LayerCost 3D Terms of Use & EULA (Effective November 2026)
+export const TERMS_OF_USE_TEXT = `LayerCost 3D Terms of Use & EULA (Effective December 2026)
 
 1. License:
 ${forStore('LayerCost 3D grants you a personal, non-transferable license to use the application on any Apple-branded or compatible device that you own or control, subject to the Apple Standard End User License Agreement (EULA).', GOOGLE_PLAY_WORDING.license)}

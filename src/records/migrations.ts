@@ -1,3 +1,4 @@
+import { validMachine, validSpoolRecord, validBrief, validReceipt, validLedgerEntry, validOutcome } from './validate';
 import type { ExtensionRecords } from './types';
 import { emptyPerks, readPerks, type OutcomeEntry, type PerkState } from '../perks/perks';
 
@@ -58,18 +59,18 @@ export function migrateSave(parsed: unknown): MigrationResult {
   return { ok: true, save, fromVersion };
 }
 
-const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+const arr = <T,>(v: unknown, ok: (x: unknown) => boolean = () => true): T[] => (Array.isArray(v) ? (v.filter(ok) as T[]) : []);
 
 /** Pulls the schema 1 extras out of a migrated save, repairing wrong shapes to empty. */
 export function readExtras(save: RawSave): SaveExtras {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    machines: arr(save.machines),
-    spoolRecords: arr(save.spoolRecords),
-    briefs: arr(save.briefs),
-    sliceReceipts: arr(save.sliceReceipts),
-    jobLedger: arr(save.jobLedger),
-    outcomes: arr(save.outcomes),
+    machines: arr(save.machines, validMachine),
+    spoolRecords: arr(save.spoolRecords, validSpoolRecord),
+    briefs: arr(save.briefs, validBrief),
+    sliceReceipts: arr(save.sliceReceipts, validReceipt),
+    jobLedger: arr(save.jobLedger, validLedgerEntry),
+    outcomes: arr(save.outcomes, validOutcome),
     perks: readPerks(save.perks),
     shopTimeZone: typeof save.shopTimeZone === 'string' && save.shopTimeZone ? save.shopTimeZone : null,
   };

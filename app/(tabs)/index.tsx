@@ -3,7 +3,9 @@ import { sizeRefusal, nextFrame } from '../../src/engine/fileGuard';
 import { hm } from '../../src/engine/format';
 import { FEE_PRESET_NOTE } from '../../src/engine/marketplaceFees';
 import { productionEntry } from '../../src/records/ledger';
-import { buildImportedQuote, pendingFor, pendingText } from '../../src/engine/importSeam';
+import { spoolPerKg } from '../../src/engine/format';
+import { pastedMaterial } from '../../src/engine/slicerParser';
+import { quantityLocked, buildImportedQuote, pendingFor, pendingText } from '../../src/engine/importSeam';
 import { useRouter } from 'expo-router';
 import {
   Alert,
@@ -83,6 +85,7 @@ function NumField({
 }) {
   const [text, setText] = useState(String(value));
   const [focused, setFocused] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const displayed = focused ? text : String(Number(value.toFixed(2)));
 
@@ -90,8 +93,11 @@ function NumField({
     setText(raw);
     const parsed = parseFloat(raw.replace(',', '.'));
     if (Number.isFinite(parsed)) {
+      if (parsed < min) setNotice(`The lowest this field takes is ${min}, so ${min} is used.`);
+      else setNotice(null);
       onChange(Math.max(min, parsed));
     } else if (raw === '') {
+      setNotice(`Empty, so ${min} is used.`);
       onChange(min);
     }
   };
@@ -129,6 +135,7 @@ function NumField({
           <Text style={styles.stepBtnText}>+</Text>
         </Pressable>
       </View>
+      {notice ? <Text style={{ color: '#FBBF24', fontSize: 11, marginTop: 2 }}>{notice}</Text> : null}
     </View>
   );
 }
@@ -328,14 +335,14 @@ export default function CalculatorScreen() {
     const { quote: imported } = buildImportedQuote(
       {
         fileName: 'Pasted slicer text', printerName: null, printSeconds: secs > 0 ? secs : null,
-        slots: [{ material: parsed.filaments[0]?.material ?? null, grams: parsed.totalModelGrams }],
+        slots: [{ material: pastedMaterial(scanText), grams: parsed.totalModelGrams }],
         separatePurgeGrams: parsed.totalPurgeGrams || null, separateSupportGrams: parsed.totalSupportGrams || null, includedTowerGrams: null,
       },
       { printers, spools, prior: currentQuote, newId: `import-${Date.now()}` }
     );
     setCurrentQuoteFull(imported);
     setScanModalVisible(false);
-    showToast(`Read from pasted text. ${parsed.summaryNote} Check the box at the top before this counts as a cost.`);
+    showToast(`Read from pasted text. ${parsed.summaryNote} Check the box at the top before this counts as a cost. A pasted plate is one plate, not one unit.`);
   };
 
   const updateSlot = (index: number, patch: Partial<FilamentSlotUsage>) => {
@@ -800,7 +807,7 @@ export default function CalculatorScreen() {
                   <Pressable
                     key={qty}
                     onPress={() => {
-                      if (qty > 1 && currentQuote.sliceReceiptId) {
+                      if (qty > 1 && quantityLocked(currentQuote)) {
                         Alert.alert('Sliced plate', 'This job came from a sliced plate, so it is one plate, not one unit. To compare a different plate size, slice that plate and import it.');
                         return;
                       }
@@ -822,6 +829,9 @@ export default function CalculatorScreen() {
               })}
             </View>
 
+            {pending.length > 0 ? (
+              <Text style={{ color: '#FBBF24', fontSize: 13 }}>No cost is shown until the items in the box at the top are done.</Text>
+            ) : (
             <View style={styles.batchCompareRow}>
               <View style={styles.batchCompareBox}>
                 <Text style={styles.batchCompareLabel}>SOLO PRINT (1 UNIT)</Text>
@@ -852,8 +862,14 @@ export default function CalculatorScreen() {
                       )}g/ea`
                     : 'Increase plate quantity above to see batch savings'}
                 </Text>
+                {quote.plateQuantity > 1 ? (
+                  <Text style={styles.batchCompareDetailActive}>
+                    Print time per copy is assumed the same as one copy, with no shared plate time. A slice of the real plate is more accurate.
+                  </Text>
+                ) : null}
               </View>
             </View>
+            )}
           </View>
 
           {/* 2. FILAMENT SLOTS */}
@@ -868,8 +884,7 @@ export default function CalculatorScreen() {
             </View>
 
             {quote.filamentSlots.map((slot, index) => {
-              const currentSpool =
-                spools.find((s) => s.id === slot.spoolId) || spools[0];
+              const currentSpool = spools.find((s) => s.id === slot.spoolId);
               return (
                 <View key={index} style={styles.slotBox}>
                   <View style={styles.slotHeaderRow}>
@@ -881,8 +896,9 @@ export default function CalculatorScreen() {
                         ]}
                       />
                       <Text style={styles.slotTitle}>
-                        Filament slot {index + 1}: {currentSpool?.brand}{' '}
-                        {currentSpool?.colorName} ({currentSpool?.material})
+                        {currentSpool
+                          ? `Filament slot ${index + 1}: ${currentSpool.brand} ${currentSpool.colorName} (${currentSpool.material})`
+                          : `Filament slot ${index + 1}: choose a spool`}
                       </Text>
                     </View>
                     {quote.filamentSlots.length > 1 ? (
@@ -923,7 +939,7 @@ export default function CalculatorScreen() {
                               selected && styles.spoolChipTextSelected,
                             ]}
                           >
-                            {sp.colorName} (${sp.spoolWeightGrams > 0 ? ((sp.spoolPrice / sp.spoolWeightGrams) * 1000).toFixed(2) : '?'}/kg, {sp.remainingGrams} g left)
+                            {sp.colorName} (${spoolPerKg(sp.spoolPrice, sp.spoolWeightGrams)?.toFixed(2) ?? '?'}/kg, {sp.remainingGrams} g left)
                           </Text>
                         </Pressable>
                       );
@@ -1092,7 +1108,7 @@ export default function CalculatorScreen() {
                     key={mp.id}
                     onPress={() => {
                       if (!canUseMarketplacePreset(quoteTier, mp.id) && !requireFeature('allMarketplacePresets')) return;
-                      updateCurrentQuote({ marketplaceId: mp.id });
+                      updateCurrentQuote({ marketplaceId: mp.id, feeOverride: null });
                     }}
                     style={[styles.mpChip, active && styles.mpChipActive]}
                   >
@@ -1188,7 +1204,7 @@ export default function CalculatorScreen() {
                   onChange={(n) => updateCurrentQuote({ retailMultiplier: n })}
                   suffix="x"
                   step={0.25}
-                  min={1.1}
+                  min={0.1}
                 />
               ) : null}
               {currentQuote.pricingMode === 'targetProfit' ? (
@@ -1211,7 +1227,7 @@ export default function CalculatorScreen() {
                   }
                   suffix="%"
                   step={5}
-                  min={5}
+                  min={0}
                 />
               ) : null}
               {currentQuote.pricingMode === 'customPrice' ? (
@@ -1230,7 +1246,7 @@ export default function CalculatorScreen() {
                 onChange={(n) => updateCurrentQuote({ wholesaleMultiplier: n })}
                 suffix="x"
                 step={0.25}
-                min={1.1}
+                min={0.1}
               />
               <NumField
                 label="Shipping Charged ($)"
@@ -1251,6 +1267,9 @@ export default function CalculatorScreen() {
             </View>
 
             {/* Fee Breakdown Receipt */}
+            {pending.length > 0 ? (
+              <Text style={{ color: '#FBBF24', fontSize: 13 }}>Prices are not shown until the items in the box at the top are done.</Text>
+            ) : (
             <View style={styles.receiptBox}>
               <Text style={styles.receiptTitle}>
                 {pricing.marketplace.name}{forStore(' —', ':')} Per-Order Ledger Breakdown
@@ -1292,6 +1311,7 @@ export default function CalculatorScreen() {
                 </Text>
               </View>
             </View>
+            )}
           </View>
 
           {/* 5. HARDWARE BOM, PACKAGING & HANDS-ON LABOR */}
@@ -1399,7 +1419,8 @@ export default function CalculatorScreen() {
             </View>
           </View>
 
-          {/* 6. ANATOMY OF TRUE UNIT COST */}
+          {/* 6. ANATOMY OF UNIT COST */}
+          {pending.length > 0 ? null : (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>
               🔬 Anatomy of 1 Unit (Plate of {u.batchSize})
@@ -1466,6 +1487,7 @@ export default function CalculatorScreen() {
               );
             })}
           </View>
+          )}
         </View>
       </View>
 

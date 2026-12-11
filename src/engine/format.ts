@@ -14,3 +14,7 @@ export function signedMoney(n: number): string {
 export function esc(v: unknown): string {
   return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+
+/** Price per kilogram for a spool of any size, or null when the weight is missing. */
+export const spoolPerKg = (price: number, weightGrams: number): number | null =>
+  weightGrams > 0 && Number.isFinite(price) ? (price / weightGrams) * 1000 : null;

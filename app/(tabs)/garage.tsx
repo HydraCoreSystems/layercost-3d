@@ -73,8 +73,8 @@ export default function GarageScreen() {
   // New Hardware Form state
   const [hwName, setHwName] = useState('');
   const [hwCategory, setHwCategory] = useState<HardwareItem['category']>('magnet');
-  const [hwPackPrice, setHwPackPrice] = useState('9.99');
-  const [hwPackQty, setHwPackQty] = useState('100');
+  const [hwPackPrice, setHwPackPrice] = useState('');
+  const [hwPackQty, setHwPackQty] = useState('');
 
   const handleAddSpool = () => {
     if (!spoolName.trim()) return;
@@ -142,16 +142,25 @@ export default function GarageScreen() {
   };
 
   const handleAddHardware = () => {
-    if (!hwName.trim()) return;
+    const price = parseFloat(hwPackPrice.replace(',', '.'));
+    const qty = parseInt(hwPackQty, 10);
+    const missing: string[] = [];
+    if (!hwName.trim()) missing.push('a name');
+    if (!(price >= 0) || hwPackPrice.trim() === '') missing.push('the pack price');
+    if (!(qty >= 1)) missing.push('how many come in the pack');
+    if (missing.length) {
+      Alert.alert('Hardware not saved', `Enter ${missing.join(', ')}. Nothing is filled in for you.`);
+      return;
+    }
     const newHw: HardwareItem = {
       id: `hw-${Date.now()}`,
       name: hwName.trim(),
       category: hwCategory,
-      packPrice: Math.max(0.1, parseFloat(hwPackPrice) || 9.99),
-      packQuantity: Math.max(1, parseInt(hwPackQty, 10) || 100),
+      packPrice: price,
+      packQuantity: qty,
     };
     addOrUpdateHardware(newHw);
-    setHwName('');
+    setHwName(''); setHwPackPrice(''); setHwPackQty('');
   };
 
   const lowStockCount = hasLowStockWarnings

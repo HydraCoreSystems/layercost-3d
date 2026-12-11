@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import { backupSizeRefusal, nextFrame } from '../engine/fileGuard';
 import { buildBackup, readBackup, type BackupReadResult } from '../records/backup';
 
 export const BACKUP_REASON_TEXT: Record<Exclude<BackupReadResult, { ok: true }>['reason'], string> = {
@@ -11,6 +12,7 @@ export const BACKUP_REASON_TEXT: Record<Exclude<BackupReadResult, { ok: true }>[
   newer_than_app: 'That backup was made by a newer version of LayerCost. Update the app, then try again.',
   empty: 'That backup has no shop data in it.',
   damaged: 'That backup is damaged, so nothing was restored.',
+  refused: 'That file was not opened.',
 };
 
 function stamp(): string {
@@ -46,6 +48,14 @@ export async function pickBackup(): Promise<BackupReadResult | null> {
   const res = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/plain', '*/*'], copyToCacheDirectory: true });
   if (res.canceled || !res.assets?.length) return null;
   const asset = res.assets[0];
+  let size: number | undefined = asset.size;
+  if (size === undefined && Platform.OS !== 'web') {
+    try { size = new File(asset.uri).size ?? undefined; } catch { size = undefined; }
+  }
+  if (size === undefined && Platform.OS === 'web' && (asset as any).file) size = (asset as any).file.size;
+  const refusal = backupSizeRefusal(size);
+  if (refusal) return { ok: false, reason: 'refused', problems: [refusal] };
+  await nextFrame();
   let text: string;
   if (Platform.OS === 'web' && (asset as any).file) text = await (asset as any).file.text();
   else text = await (await fetch(asset.uri)).text();

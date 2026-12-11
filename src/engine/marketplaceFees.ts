@@ -339,7 +339,9 @@ export function calculateThreeTierPricing(
 
   // Tier 2: Wholesale Price (B2B direct multiplier)
   const priceNotes: string[] = [];
-  const wholesaleMult = Number.isFinite(input.wholesaleMultiplier) && input.wholesaleMultiplier > 0 ? input.wholesaleMultiplier : 2.0;
+  const wholesaleOk = Number.isFinite(input.wholesaleMultiplier) && input.wholesaleMultiplier > 0;
+  const wholesaleMult = wholesaleOk ? input.wholesaleMultiplier : 2.0;
+  if (!wholesaleOk) priceNotes.push('The wholesale multiplier was not a usable number, so 2.0 was used.');
   if (wholesaleMult < 1) priceNotes.push('The wholesale multiplier is below 1, so wholesale is under your cost.');
   priceNotes.push('Wholesale is your cost times the multiplier. It includes no marketplace fees and no shipping.');
   const wholesalePrice = unit.trueUnitCost * wholesaleMult;
@@ -377,9 +379,11 @@ export function calculateThreeTierPricing(
     }
     case 'multiplier':
     default: {
-      const retailMult = Number.isFinite(input.retailMultiplier) && input.retailMultiplier > 0 ? input.retailMultiplier : 3.2;
+      const retailOk = Number.isFinite(input.retailMultiplier) && input.retailMultiplier > 0;
+      const retailMult = retailOk ? input.retailMultiplier : 3.2;
+      if (!retailOk) priceNotes.push('The retail multiplier was not a usable number, so 3.2 was used.');
       if (retailMult < 1) priceNotes.push('The retail multiplier is below 1, so the price is under your cost.');
-      priceNotes.push('Multiplier mode asks for cost times the multiplier as profit after fees, so the listing price is higher than cost times the multiplier.');
+      priceNotes.push('Multiplier mode sets net profit after fees to your cost times (multiplier minus 1). The listing price adds the fees on top, so it lands above cost times the multiplier.');
       const desiredPreFeeProfit = unit.trueUnitCost * (retailMult - 1);
       targetRetailPrice = solvePriceForTargetNetProfit(
         desiredPreFeeProfit,
@@ -401,7 +405,7 @@ export function calculateThreeTierPricing(
   // Round up to the next .99 at or above the target, never below it.
   let suggestedRoundedRetailPrice = targetRetailPrice > 1 ? Math.floor(targetRetailPrice) + 0.99 : Math.ceil(targetRetailPrice * 100) / 100;
   if (suggestedRoundedRetailPrice < targetRetailPrice) suggestedRoundedRetailPrice += 1;
-  if (targetRetailPrice > 1 && suggestedRoundedRetailPrice - targetRetailPrice > 0.99) suggestedRoundedRetailPrice -= 1;
+  // Never lower it again. A price at or above the target is the only safe rounding.
 
   const batchQty = Math.max(1, unit.batchSize);
   const plateTotalRevenue = retailEvaluation.listingPrice * batchQty;

@@ -2,6 +2,8 @@ import { strFromU8, unzipSync } from 'fflate';
 import type { FileKind, ReceiptField, ReceiptSlot, SliceReceipt } from '../records/types';
 
 /** Size limits. A file over a limit is refused with a plain reason, never half read. */
+const MAX_GRAMS = 200_000;
+const MAX_SECONDS = 60 * 86_400;
 export const LIMITS = {
   gcodeBytes: 80 * 1024 * 1024,
   archiveBytes: 200 * 1024 * 1024,
@@ -150,7 +152,7 @@ export function receiptFromGcode(text: string, fileName: string, bytes: number, 
   }
 
   const cfg = new Map<string, string>();
-  let grams: number[] = [];
+  let grams: (number | null)[] = [];
   let totalG: number | null = null;
   let purgeG: number | null = null;
   let seconds: number | null = null;
@@ -164,7 +166,8 @@ export function receiptFromGcode(text: string, fileName: string, bytes: number, 
     if (line.length > LIMITS.lineChars || line.charCodeAt(0) !== 59) continue; // ';'
     let m: RegExpMatchArray | null;
     if ((m = line.match(/^;\s*(?:total\s+)?filament used \[g\]\s*[=:]\s*(.+)$/i))) {
-      const list = m[1].split(',').map((v) => num(v)).filter((n): n is number => n !== null);
+      // Position matters: a bad value keeps its slot as unknown, so later grams never shift forward.
+      const list = m[1].split(',').map((v) => { const n = num(v); return n !== null && n >= 0 && n <= MAX_GRAMS ? n : null; });
       if (/^;\s*total/i.test(line)) totalG = list[0] ?? totalG;
       else grams = list;
     } else if ((m = line.match(/^;\s*total filament (?:weight|used) \[g\]\s*[=:]\s*([\d.]+)/i))) {
@@ -194,17 +197,19 @@ export function receiptFromGcode(text: string, fileName: string, bytes: number, 
   if (seconds === null && modelSeconds !== null) seconds = modelSeconds;
   if (seconds === null && curaSeconds !== null) seconds = curaSeconds;
 
+  if (seconds !== null && seconds > MAX_SECONDS) { seconds = null; r.notes.push('The print time in the file is beyond 60 days, so it was not used.'); }
   if (seconds !== null && seconds > 0) r.printSeconds = read(seconds, 'slicer time estimate');
   else r.unavailable.push('print time');
 
-  if (totalG === null && grams.length) totalG = Number(grams.reduce((a, b) => a + b, 0).toFixed(2));
+  if (totalG !== null && (totalG < 0 || totalG > MAX_GRAMS)) totalG = null;
+  if (totalG === null && grams.length && grams.every((g) => g !== null)) totalG = Number((grams as number[]).reduce((a, b) => a + b, 0).toFixed(2));
   if (totalG !== null && totalG > 0) r.totalGrams = read(Number(totalG.toFixed(2)), 'slicer filament total');
   if (grams.length) {
     r.slots = grams.map((g, i): ReceiptSlot => ({
       slot: i + 1,
       material: types[i] ? read(types[i].slice(0, 20), 'file config') : na(),
       colorHex: normHex(colours[i]) ? read(normHex(colours[i]) as string, 'file config') : na(),
-      grams: read(Number(g.toFixed(2)), 'slicer filament list'),
+      grams: g === null ? na() : read(Number(g.toFixed(2)), 'slicer filament list'),
     }));
   } else if (r.totalGrams.value !== null) {
     r.slots = [{
@@ -269,8 +274,6 @@ function attrs(tag: string): Map<string, string> {
 }
 
 /** Sanity limits. A value outside them is treated as not read, never used. */
-const MAX_GRAMS = 200_000;
-const MAX_SECONDS = 60 * 86_400;
 
 export function receiptFrom3mf(bytes: Uint8Array, fileName: string, now: Date = new Date()): ReceiptResult {
   if (bytes.length > LIMITS.archiveBytes) return { ok: false, reason: 'too_large' };
