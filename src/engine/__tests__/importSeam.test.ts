@@ -126,3 +126,29 @@ describe('3mf attribute order and bad entries', () => {
     if (r.ok) { expect(r.receipt.printSeconds.value).toBeNull(); expect(r.receipt.slots).toHaveLength(1); expect(r.receipt.slots[0].slot).toBe(2); }
   });
 });
+
+import { calculateThreeTierPricing } from '../marketplaceFees';
+import { DEFAULT_PRINTERS, DEFAULT_SPOOLS } from '../../store/useLayerCostStore';
+describe('fee override and margin honesty', () => {
+  const run = (patch: object) => {
+    const q = { ...DEFAULT_CURRENT_QUOTE, ...patch } as any;
+    return calculateThreeTierPricing(analyzePrintQuote(q, DEFAULT_PRINTERS[0], DEFAULT_SPOOLS).activeUnit, q);
+  };
+  it('own fee rates change the break even', () => {
+    const a = run({ marketplaceId: 'etsy' });
+    const b = run({ marketplaceId: 'etsy', feeOverride: { commissionRate: 0.2, processingRate: 0.03, fixedFee: 0.25, listingFee: 0.2 } });
+    expect(b.breakEvenPrice).toBeGreaterThan(a.breakEvenPrice);
+  });
+  it('honors a 0 percent margin and says when a margin is unreachable', () => {
+    const zero = run({ pricingMode: 'targetMargin', targetMarginPercent: 0 });
+    expect(zero.retailEvaluation.listingPrice).toBeCloseTo(zero.breakEvenPrice, 5);
+    const crazy = run({ pricingMode: 'targetMargin', targetMarginPercent: 95, marketplaceId: 'etsy' });
+    expect(crazy.priceNotes.join(' ')).toMatch(/cannot be reached/);
+  });
+  it('rounded suggestion is never below the target', () => {
+    for (const mode of ['multiplier', 'targetProfit'] as const) {
+      const r = run({ pricingMode: mode });
+      expect(r.suggestedRoundedRetailPrice).toBeGreaterThanOrEqual(r.retailEvaluation.listingPrice - 1e-9);
+    }
+  });
+});

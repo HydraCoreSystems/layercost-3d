@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { sizeRefusal, nextFrame } from '../../src/engine/fileGuard';
 import { hm } from '../../src/engine/format';
+import { FEE_PRESET_NOTE } from '../../src/engine/marketplaceFees';
 import { productionEntry } from '../../src/records/ledger';
 import { buildImportedQuote, pendingFor, pendingText } from '../../src/engine/importSeam';
 import { useRouter } from 'expo-router';
@@ -1111,6 +1112,22 @@ export default function CalculatorScreen() {
                 );
               })}
             </View>
+
+            <Text style={{ color: '#94A3B8', fontSize: 12, marginTop: 6 }}>{FEE_PRESET_NOTE}</Text>
+            <Pressable
+              onPress={() => updateCurrentQuote({ feeOverride: currentQuote.feeOverride ? null : { commissionRate: pricing.marketplace.commissionRate, processingRate: pricing.marketplace.processingRate, fixedFee: pricing.marketplace.fixedFee, listingFee: pricing.marketplace.listingFee } })}
+              style={[styles.offsiteToggle, currentQuote.feeOverride && styles.offsiteToggleOn]}
+            >
+              <Text style={styles.offsiteToggleText}>{currentQuote.feeOverride ? 'Using my own fee rates for this job (tap to go back to the preset)' : 'Edit the fee rates for this job'}</Text>
+            </Pressable>
+            {currentQuote.feeOverride ? (
+              <View>
+                <NumField label="Commission (%)" value={Math.round(currentQuote.feeOverride.commissionRate * 10000) / 100} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, commissionRate: Math.max(0, n) / 100 } })} suffix="%" step={0.5} />
+                <NumField label="Payment processing (%)" value={Math.round(currentQuote.feeOverride.processingRate * 10000) / 100} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, processingRate: Math.max(0, n) / 100 } })} suffix="%" step={0.1} />
+                <NumField label="Fixed fee per order ($)" value={currentQuote.feeOverride.fixedFee} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, fixedFee: Math.max(0, n) } })} suffix="$" step={0.05} />
+                <NumField label="Listing fee ($)" value={currentQuote.feeOverride.listingFee} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, listingFee: Math.max(0, n) } })} suffix="$" step={0.05} />
+              </View>
+            ) : null}
 
             {quote.marketplaceId === 'etsy' ? (
               <Pressable

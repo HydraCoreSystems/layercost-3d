@@ -25,11 +25,11 @@ export function Card({ children, tone }: { children: React.ReactNode; tone?: 'wa
 export const H = ({ children }: { children: React.ReactNode }) => <Text style={s.h}>{children}</Text>;
 export const P = ({ children, dim }: { children: React.ReactNode; dim?: boolean }) => <Text style={[s.p, dim && s.dim]}>{children}</Text>;
 
-export function Field({ label, value, onChange, placeholder, numeric }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; numeric?: boolean }) {
+export function Field({ label, value, onChange, placeholder, numeric, secure }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; numeric?: boolean; secure?: boolean }) {
   return (
     <View style={s.field}>
       <Text style={s.label}>{label}</Text>
-      <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor="#475569" keyboardType={numeric ? 'decimal-pad' : 'default'} style={s.input} autoCapitalize="none" />
+      <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor="#475569" keyboardType={numeric ? 'decimal-pad' : 'default'} style={s.input} autoCapitalize="none" secureTextEntry={secure} autoCorrect={false} />
     </View>
   );
 }

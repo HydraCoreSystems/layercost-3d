@@ -43,3 +43,20 @@ describe('moonraker', () => {
     expect(gramsFromMm(1000, null, 1.24)).toBeNull();
   });
 });
+
+describe('moonraker hardening', () => {
+  it('rejects impossible addresses and ports', () => {
+    expect(localBase('192.168.999.1')).toBeNull();
+    expect(localBase('192.168.1.20:99999')).toBeNull();
+    expect(localBase('10.0.0.5:7125')).toBe('http://10.0.0.5:7125');
+  });
+  it('gives up on a printer that never answers', async () => {
+    const never: Fetcher = () => new Promise(() => {});
+    const r = await Promise.race([readHistory('192.168.1.20:7125', never), new Promise<'hung'>((res) => setTimeout(() => res('hung'), 12000))]);
+    expect(r).not.toBe('hung');
+  }, 15000);
+  it('needs a positive density and diameter', () => {
+    expect(gramsFromMm(1000, 1.75, 0)).toBeNull();
+    expect(gramsFromMm(1000, -1, 1.24)).toBeNull();
+  });
+});

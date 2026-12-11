@@ -17,6 +17,20 @@ export interface MarketplacePreset {
   offsiteAdsRate?: number;
 }
 
+/** The presets are starting rates typed in by LayerCost. Marketplaces change fees, so each quote can override them. */
+export const FEE_PRESET_NOTE = 'Starting rates entered by LayerCost in December 2026. They are not read from a marketplace. Check your own fee page and edit the rates for this job if they differ.';
+
+export interface FeeOverride { commissionRate: number; processingRate: number; fixedFee: number; listingFee: number }
+
+/** The preset with the person's own rates laid over it, when they typed any. */
+export function presetForQuote(input: { marketplaceId: string; feeOverride?: FeeOverride | null }): MarketplacePreset {
+  const base = getMarketplacePreset(input.marketplaceId);
+  const o = input.feeOverride;
+  if (!o) return base;
+  const ok = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  return { ...base, commissionRate: ok(o.commissionRate) ? o.commissionRate : base.commissionRate, processingRate: ok(o.processingRate) ? o.processingRate : base.processingRate, fixedFee: ok(o.fixedFee) ? o.fixedFee : base.fixedFee, listingFee: ok(o.listingFee) ? o.listingFee : base.listingFee };
+}
+
 export const MARKETPLACE_PRESETS: MarketplacePreset[] = [
   {
     id: 'etsy',
@@ -306,7 +320,7 @@ export function calculateThreeTierPricing(
   unit: UnitCostBreakdown,
   input: PrintQuoteInput
 ): ThreeTierPricingResult {
-  const marketplace = getMarketplacePreset(input.marketplaceId);
+  const marketplace = presetForQuote(input as any);
 
   // Tier 1: Break-Even Floor (0 net profit above trueUnitCost)
   const breakEvenPrice = solvePriceForTargetNetProfit(

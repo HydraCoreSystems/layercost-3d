@@ -119,6 +119,8 @@ export interface PrintQuoteInput {
 
   /** Set by a file import. The person must confirm the shop assumptions before the result is called a cost. */
   assumptionsPending?: boolean;
+  /** The person's own marketplace fee rates for this job, as fractions (0.065 is 6.5 percent). */
+  feeOverride?: { commissionRate: number; processingRate: number; fixedFee: number; listingFee: number } | null;
   /** Plain lines naming each assumption an import carried in. */
   importAssumptions?: string[];
 }
