@@ -198,6 +198,18 @@
         "value": "open",
         "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
         "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.25,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://help.prusa3d.com/wp-content/uploads/generated/printer-maintenance_247_guide_765342_en_2026-05-13.pdf",
+        "accessed": "2026-12-10"
       }
     }
   },

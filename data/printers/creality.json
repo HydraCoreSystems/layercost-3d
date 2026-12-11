@@ -503,6 +503,20 @@
         ],
         "sourceUrl": "https://www.creality.com/compare/compare-k1-flagship-series",
         "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.4,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://store.creality.com/blogs/all/k1c-vs-k1-vs-k1-se",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://store.creality.com/blogs/all/k1c-vs-k1-vs-k1-se",
+        "accessed": "2026-12-10"
       }
     }
   },
@@ -604,6 +618,16 @@
           "PPA-CF"
         ],
         "sourceUrl": "https://www.creality.com/products/k2-series-3d-printer",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://store.creality.com/as/products/unicorn-k2-plus-quick-swap-nozzle-kit",
         "accessed": "2026-12-10"
       }
     }

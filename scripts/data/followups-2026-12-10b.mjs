@@ -13,6 +13,9 @@ const patches = [
   { id: 'bambu-h2d', set: { nozzleDiametersMm: f(SIZES, 'https://bambulab.com/en-us/h2d/tech-specs') } },
   { id: 'bambu-h2s', set: { nozzleDiametersMm: f(SIZES, 'https://bambulab.com/en-us/h2s/tech-specs') } },
   { id: 'bambu-p2s', set: { nozzleDiametersMm: f(SIZES, 'https://bambulab.com/en/p2s/specs') } },
+  { id: 'creality-k1c', set: { nozzleDiametersMm: f([0.4, 0.6, 0.8], 'https://store.creality.com/blogs/all/k1c-vs-k1-vs-k1-se'), enclosure: f('enclosed', 'https://store.creality.com/blogs/all/k1c-vs-k1-vs-k1-se') } },
+  { id: 'creality-k2-plus', set: { nozzleDiametersMm: f([0.2, 0.4, 0.6, 0.8], 'https://store.creality.com/as/products/unicorn-k2-plus-quick-swap-nozzle-kit') } },
+  { id: 'prusa-mk4s', set: { nozzleDiametersMm: f([0.25, 0.3, 0.4, 0.5, 0.6, 0.8], 'https://help.prusa3d.com/wp-content/uploads/generated/printer-maintenance_247_guide_765342_en_2026-05-13.pdf') } },
 ];
 const files = readdirSync(dir).filter((x) => x.endsWith('.json'));
 const byId = new Map();
