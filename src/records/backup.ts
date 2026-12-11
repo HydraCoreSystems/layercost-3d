@@ -1,3 +1,4 @@
+import { checkBackupBody } from './validate';
 import { CURRENT_SCHEMA_VERSION, migrateSave, readSchemaVersion } from './migrations';
 
 export const BACKUP_APP_ID = 'layercost3d';
@@ -29,7 +30,7 @@ export function buildBackup(state: Record<string, unknown>, now: Date = new Date
 
 export type BackupReadResult =
   | { ok: true; data: Record<string, unknown>; fromVersion: number; exportedAt: string }
-  | { ok: false; reason: 'too_large' | 'not_json' | 'not_layercost' | 'newer_than_app' | 'empty' };
+  | { ok: false; reason: 'too_large' | 'not_json' | 'not_layercost' | 'newer_than_app' | 'empty' | 'damaged'; problems?: string[] };
 
 /**
  * Reads a backup file body. Also accepts the older web export, which had no envelope.
@@ -59,6 +60,8 @@ export function readBackup(text: string): BackupReadResult {
   }
   const result = migrateSave(body);
   if (!result.ok) return { ok: false, reason: 'newer_than_app' };
+  const check = checkBackupBody(result.save as Record<string, unknown>);
+  if (!check.ok) return { ok: false, reason: 'damaged', problems: check.problems };
   const { membershipTier: _tier, ...safe } = result.save as Record<string, unknown>;
   return { ok: true, data: safe, fromVersion: readSchemaVersion(body), exportedAt };
 }

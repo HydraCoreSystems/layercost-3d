@@ -10,6 +10,7 @@ export const BACKUP_REASON_TEXT: Record<Exclude<BackupReadResult, { ok: true }>[
   not_layercost: 'That file is not a LayerCost backup.',
   newer_than_app: 'That backup was made by a newer version of LayerCost. Update the app, then try again.',
   empty: 'That backup has no shop data in it.',
+  damaged: 'That backup is damaged, so nothing was restored.',
 };
 
 function stamp(): string {

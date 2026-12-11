@@ -1,3 +1,4 @@
+import { cleanList, validPrinter, validSpool, validHardware, validQuote, validJob, validSettings } from '../records/validate';
 import { withoutSeededSamples, restoreDeductions, isDuplicateTap } from '../records/ledger';
 import { claimFreeJob, effectiveTier as computeEffectiveTier, startTrial as startTrialRule, type OutcomeEntry, type PerkState } from '../perks/perks';
 import { CURRENT_SCHEMA_VERSION, emptyExtras, migrateSave, readExtras, type SaveExtras } from '../records/migrations';
@@ -498,13 +499,13 @@ function stateFromSave(save: Record<string, any>): PersistedState {
     ...readExtras(save),
     membershipTier: 'free',
     onboardingCompleted: Boolean(save.onboardingCompleted),
-    settings: { ...DEFAULT_SETTINGS, ...(save.settings || {}) },
-    printers: list(save.printers, DEFAULT_PRINTERS),
-    spools: list(save.spools, DEFAULT_SPOOLS),
-    hardware: list(save.hardware, DEFAULT_HARDWARE),
-    currentQuote: save.currentQuote || DEFAULT_CURRENT_QUOTE,
-    catalog: list(save.catalog, DEFAULT_CATALOG),
-    completedJobs: withoutSeededSamples(list(save.completedJobs, DEFAULT_COMPLETED_JOBS)),
+    settings: validSettings(save.settings) ? { ...DEFAULT_SETTINGS, ...(save.settings as object) } : DEFAULT_SETTINGS,
+    printers: cleanList<PrinterProfile>(save.printers, validPrinter, DEFAULT_PRINTERS),
+    spools: cleanList<FilamentSpool>(save.spools, validSpool, DEFAULT_SPOOLS),
+    hardware: cleanList<HardwareItem>(save.hardware, validHardware, DEFAULT_HARDWARE),
+    currentQuote: validQuote(save.currentQuote) ? (save.currentQuote as PrintQuoteInput) : DEFAULT_CURRENT_QUOTE,
+    catalog: Array.isArray(save.catalog) ? (save.catalog as unknown[]).filter(validQuote) as PrintQuoteInput[] : DEFAULT_CATALOG,
+    completedJobs: withoutSeededSamples(Array.isArray(save.completedJobs) ? (save.completedJobs as unknown[]).filter(validJob) as CompletedPrintJob[] : DEFAULT_COMPLETED_JOBS),
   };
 }
 

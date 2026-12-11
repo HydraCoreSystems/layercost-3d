@@ -65,7 +65,7 @@ export default function SettingsScreen() {
       const result = await pickBackup();
       if (!result) return;
       if (!result.ok) {
-        notice('Restore', BACKUP_REASON_TEXT[result.reason]);
+        notice('Restore', BACKUP_REASON_TEXT[result.reason] + (result.problems?.length ? ` ${result.problems.slice(0, 3).join(' ')} Your current data was not changed.` : ''));
         return;
       }
       const when = result.exportedAt ? ` made ${result.exportedAt.slice(0, 10)}` : '';

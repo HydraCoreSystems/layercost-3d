@@ -5,7 +5,7 @@ import {
   DEFAULT_CATALOG,
   DEFAULT_PRINTERS,
   DEFAULT_SETTINGS,
-  DEFAULT_SPOOLS,
+  DEFAULT_SPOOLS, DEFAULT_CURRENT_QUOTE,
   isNewerSave,
   parsePersistedState,
 } from '../../store/useLayerCostStore';
@@ -19,7 +19,7 @@ const OLD_SAVE = {
   printers: [DEFAULT_PRINTERS[0]],
   spools: [DEFAULT_SPOOLS[0], DEFAULT_SPOOLS[1]],
   hardware: [],
-  currentQuote: { productName: 'Old quote' },
+  currentQuote: { ...DEFAULT_CURRENT_QUOTE, productName: 'Old quote' },
   catalog: [DEFAULT_CATALOG[0]],
   completedJobs: [],
 };
@@ -52,10 +52,10 @@ describe('migration ladder', () => {
     expect(state.membershipTier).toBe('free');
   });
 
-  it('keeps empty lists a person emptied on purpose instead of refilling demo data', () => {
+  it('never leaves the app with no printer or spool, and keeps an emptied catalog empty', () => {
     const state = parsePersistedState(JSON.stringify({ ...OLD_SAVE, spools: [], printers: [], catalog: [] }))!;
-    expect(state.spools).toEqual([]);
-    expect(state.printers).toEqual([]);
+    expect(state.spools.length).toBeGreaterThan(0);
+    expect(state.printers.length).toBeGreaterThan(0);
     expect(state.catalog).toEqual([]);
   });
 
@@ -127,7 +127,7 @@ describe('backup and restore', () => {
   });
 
   it('reads the older web export that had no envelope', () => {
-    const web = JSON.stringify({ exportedAt: '2026-11-01T00:00:00Z', settings: DEFAULT_SETTINGS, printers: [DEFAULT_PRINTERS[0]], spools: [], hardware: [], catalog: [], completedJobs: [] });
+    const web = JSON.stringify({ exportedAt: '2026-11-01T00:00:00Z', settings: DEFAULT_SETTINGS, printers: [DEFAULT_PRINTERS[0]], spools: [DEFAULT_SPOOLS[0]], hardware: [], catalog: [], completedJobs: [] });
     const back = readBackup(web);
     expect(back.ok).toBe(true);
     if (back.ok) expect(parsePersistedState(JSON.stringify(back.data))!.printers).toHaveLength(1);
