@@ -244,7 +244,7 @@ export default function StudioScreen() {
       {/* 1-Tap Log Completed Print Batch & Deduct Spools */}
       <View style={styles.card}>
         <View style={styles.sectionHeaderRow}>
-          <View>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.sectionTitle}>Finish a Plate</Text>
             <Text style={styles.sectionSub}>
               Takes this plate's filament off your spools and records the plate as made. A sale is recorded separately, with the amount you actually received.
@@ -252,8 +252,8 @@ export default function StudioScreen() {
           </View>
         </View>
 
-        <View style={styles.activeBatchBox}>
-          <View style={{ flex: 1 }}>
+        <View style={[styles.activeBatchBox, { flexDirection: 'column', alignItems: 'stretch', gap: 10 }]}>
+          <View style={{ alignSelf: 'stretch' }}>
             <Text style={styles.batchProductTitle}>
               {currentQuote.plateQuantity}x {currentQuote.productName}
             </Text>
@@ -281,7 +281,7 @@ export default function StudioScreen() {
       {/* Print Job & Tax Profit Ledger */}
       <View style={styles.card}>
         <View style={styles.sectionHeaderRow}>
-          <View>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.sectionTitle}>Plates and Sales</Text>
             <Text style={styles.sectionSub}>
               Plates you finished and sales you confirmed. Nothing here is a sample.
@@ -626,6 +626,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
+    justifyContent: "center",
   },
   logBatchBtnText: {
     color: '#090D16',

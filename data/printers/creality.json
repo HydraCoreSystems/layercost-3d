@@ -681,5 +681,71 @@
         "accessed": "2026-12-10"
       }
     }
+  },
+  {
+    "id": "creality-ender-3",
+    "brand": "Creality",
+    "model": "Ender-3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
+  },
+  {
+    "id": "creality-ender-3-v2",
+    "brand": "Creality",
+    "model": "Ender-3 V2",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
+  },
+  {
+    "id": "creality-ender-3-neo",
+    "brand": "Creality",
+    "model": "Ender-3 Neo",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
+  },
+  {
+    "id": "creality-ender-3-s1",
+    "brand": "Creality",
+    "model": "Ender-3 S1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
+  },
+  {
+    "id": "creality-ender-3-s1-pro",
+    "brand": "Creality",
+    "model": "Ender-3 S1 Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
+  },
+  {
+    "id": "creality-ender-3-s1-plus",
+    "brand": "Creality",
+    "model": "Ender-3 S1 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
   }
 ]

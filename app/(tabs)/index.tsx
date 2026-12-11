@@ -1028,7 +1028,7 @@ export default function CalculatorScreen() {
                       {p.name}
                     </Text>
                     <Text style={styles.printerChipSub}>
-                      {p.powerWatts}W • ${(depPerHr + p.maintenancePerHour).toFixed(2)}/hr wear
+                      {p.unset?.length ? 'numbers not entered, see Garage' : `${p.powerWatts}W • $${(depPerHr + p.maintenancePerHour).toFixed(2)}/hr wear`}
                     </Text>
                   </Pressable>
                 );

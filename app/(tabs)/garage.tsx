@@ -1,3 +1,5 @@
+import { PrinterPicker } from '../../src/ui/PrinterPicker';
+import { profileFromLibrary, withEnteredNumbers, PRINTER_NUMBER_FIELDS, PRINTER_FIELD_LABEL } from '../../src/library/picker';
 import React, { useState } from 'react';
 import {
   Alert,
@@ -63,6 +65,7 @@ export default function GarageScreen() {
   const [spoolWeight, setSpoolWeight] = useState('');
 
   // New Printer Form state
+  const [numEdits, setNumEdits] = useState<Record<string, Partial<Record<'powerWatts' | 'purchasePrice' | 'lifespanHours' | 'maintenancePerHour', string>>>>({});
   const [printerName, setPrinterName] = useState('');
   const [printerBrand, setPrinterBrand] = useState('Bambu Lab');
   const [printerWatts, setPrinterWatts] = useState('');
@@ -199,7 +202,7 @@ export default function GarageScreen() {
           onPress={() => setSubTab('hardware')}
         >
           <Text style={[styles.tabBtnText, subTab === 'hardware' && styles.tabBtnTextActive]}>
-            🔩 BOM Parts ({hardware.length})
+            🔩 BOM ({hardware.length})
           </Text>
         </TouchableOpacity>
       </View>
@@ -400,11 +403,12 @@ export default function GarageScreen() {
               return (
                 <View key={printer.id} style={styles.itemCard}>
                   <View style={styles.itemHeader}>
-                    <View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.itemTitle}>{printer.name}</Text>
                       <Text style={styles.itemMeta}>
-                        {printer.brand} • {printer.powerWatts}W avg draw • ${printer.purchasePrice}{' '}
-                        over {printer.lifespanHours} hrs
+                        {printer.brand} • {printer.unset?.includes('powerWatts') ? 'watts not entered' : `${printer.powerWatts}W avg draw`} •{' '}
+                        {printer.unset?.includes('purchasePrice') ? 'price not entered' : `$${printer.purchasePrice}`} •{' '}
+                        {printer.unset?.includes('lifespanHours') ? 'life not entered' : `over ${printer.lifespanHours} hrs`}
                       </Text>
                     </View>
                     {printers.length > 1 && (
@@ -417,27 +421,66 @@ export default function GarageScreen() {
                     )}
                   </View>
 
+                  {printer.unset?.length ? (
+                    <View style={{ marginBottom: 8 }}>
+                      <Text style={{ color: '#FBBF24', fontSize: 12, marginBottom: 6 }}>
+                        Nothing is priced on this printer until you enter your own numbers. Leave a field empty if you do not know it yet.
+                      </Text>
+                      {PRINTER_NUMBER_FIELDS.filter((k) => printer.unset?.includes(k)).map((k) => (
+                        <View key={k} style={{ marginBottom: 6 }}>
+                          <Text style={{ color: '#94A3B8', fontSize: 11 }}>{PRINTER_FIELD_LABEL[k]}</Text>
+                          <TextInput
+                            value={numEdits[printer.id]?.[k] ?? ''}
+                            onChangeText={(t) => setNumEdits((p) => ({ ...p, [printer.id]: { ...p[printer.id], [k]: t } }))}
+                            keyboardType="decimal-pad"
+                            placeholder="Enter your number"
+                            placeholderTextColor="#64748B"
+                            style={styles.input}
+                          />
+                        </View>
+                      ))}
+                      <TouchableOpacity
+                        style={styles.primaryAddBtn}
+                        onPress={() => { addOrUpdatePrinter(withEnteredNumbers(printer, numEdits[printer.id] ?? {})); setNumEdits((p) => ({ ...p, [printer.id]: {} })); }}
+                      >
+                        <Text style={styles.primaryAddBtnText}>Save these numbers</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : null}
                   <View style={styles.printerMetricsRow}>
                     <View style={styles.metricBadge}>
                       <Text style={styles.metricLabel}>Depreciation/hr</Text>
-                      <Text style={styles.metricVal}>${depPerHr.toFixed(2)}/hr</Text>
+                      <Text style={styles.metricVal}>{printer.unset?.includes('purchasePrice') || printer.unset?.includes('lifespanHours') ? 'not entered' : `$${depPerHr.toFixed(2)}/hr`}</Text>
                     </View>
                     <View style={styles.metricBadge}>
                       <Text style={styles.metricLabel}>Maintenance/hr</Text>
                       <Text style={styles.metricVal}>
-                        ${printer.maintenancePerHour.toFixed(2)}/hr
+                        {printer.unset?.includes('maintenancePerHour') ? 'not entered' : `$${printer.maintenancePerHour.toFixed(2)}/hr`}
                       </Text>
                     </View>
                     <View style={styles.metricBadge}>
                       <Text style={styles.metricLabel}>Total Machine/hr</Text>
                       <Text style={[styles.metricVal, { color: '#38BDF8' }]}>
-                        ${totalHourlyWear.toFixed(2)}/hr
+                        {printer.unset?.length ? 'not entered' : `$${totalHourlyWear.toFixed(2)}/hr`}
                       </Text>
                     </View>
                   </View>
                 </View>
               );
             })}
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Find your printer</Text>
+            <Text style={styles.sectionSub}>Tap a printer to add it by name. Its watts, price and life are yours to enter.</Text>
+            <PrinterPicker
+              isSelected={(r) => printers.some((p) => p.libraryId === r.id)}
+              onToggle={(r) => {
+                if (printers.some((p) => p.libraryId === r.id)) return;
+                if (!canAddPrinterProfile(effectiveTier, printers.filter((p) => !DEFAULT_PRINTERS.some((d) => d.id === p.id)).length) && !requireFeature('amsBatchOptimizer')) return;
+                addOrUpdatePrinter(profileFromLibrary(r));
+              }}
+            />
           </View>
 
           <View style={styles.card}>
@@ -511,7 +554,7 @@ export default function GarageScreen() {
               return (
                 <View key={item.id} style={styles.itemCard}>
                   <View style={styles.itemHeader}>
-                    <View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.itemTitle}>{item.name}</Text>
                       <Text style={styles.itemMeta}>
                         Category: {item.category.toUpperCase()} • Pack: $

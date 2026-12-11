@@ -1,4 +1,5 @@
 import React from 'react';
+import '../src/ui/textDefaults';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';

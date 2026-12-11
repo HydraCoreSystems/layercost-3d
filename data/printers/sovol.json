@@ -157,5 +157,38 @@
         "accessed": "2026-12-10"
       }
     }
+  },
+  {
+    "id": "sovol-sv06",
+    "brand": "Sovol",
+    "model": "SV06",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
+  },
+  {
+    "id": "sovol-sv06-plus",
+    "brand": "Sovol",
+    "model": "SV06 Plus",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
+  },
+  {
+    "id": "sovol-sv07",
+    "brand": "Sovol",
+    "model": "SV07",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
   }
 ]

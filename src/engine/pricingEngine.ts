@@ -21,6 +21,10 @@ export interface PrinterProfile {
   lifespanHours: number;
   maintenancePerHour: number;
   maxPlateCapacityHint?: number;
+  /** The bundled library record this profile came from. Names and facts only. */
+  libraryId?: string;
+  /** Numbers the person has not entered yet. Shown as missing. Nothing is priced on this printer until it is empty. */
+  unset?: Array<'powerWatts' | 'purchasePrice' | 'lifespanHours' | 'maintenancePerHour'>;
 }
 
 export interface FilamentSpool {

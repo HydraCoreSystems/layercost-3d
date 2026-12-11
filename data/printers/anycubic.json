@@ -229,5 +229,27 @@
         "accessed": "2026-12-10"
       }
     }
+  },
+  {
+    "id": "anycubic-kobra-s1",
+    "brand": "Anycubic",
+    "model": "Kobra S1",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
+  },
+  {
+    "id": "anycubic-kobra-3",
+    "brand": "Anycubic",
+    "model": "Kobra 3",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
   }
 ]

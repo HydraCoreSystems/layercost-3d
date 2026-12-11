@@ -19,7 +19,9 @@ const GRAMS = 1_000_000;
 
 export const validPrinter = (p: unknown): boolean =>
   isObj(p) && str(p.id) && !!p.id && str(p.name) && optStr(p.brand) && bounded(p.powerWatts, 0, 100_000) && bounded(p.purchasePrice, 0, MONEY) &&
-  bounded(p.lifespanHours, 0.001, 10_000_000) && bounded(p.maintenancePerHour, 0, MONEY) && optNum(p.maxPlateCapacityHint, 0, 10_000);
+  (bounded(p.lifespanHours, 0.001, 10_000_000) || (Array.isArray(p.unset) && p.unset.includes('lifespanHours') && p.lifespanHours === 0)) &&
+  bounded(p.maintenancePerHour, 0, MONEY) && optNum(p.maxPlateCapacityHint, 0, 10_000) && optStr(p.libraryId) &&
+  (p.unset === undefined || (Array.isArray(p.unset) && p.unset.every((k) => ['powerWatts', 'purchasePrice', 'lifespanHours', 'maintenancePerHour'].includes(k as string))));
 export const validSpool = (s: unknown): boolean =>
   isObj(s) && str(s.id) && !!s.id && optStr(s.name) && optStr(s.brand) && MATERIALS.includes(s.material as string) && optStr(s.colorName) && optStr(s.colorHex) &&
   bounded(s.spoolPrice, 0, MONEY) && bounded(s.spoolWeightGrams, 0.001, GRAMS) && bounded(s.remainingGrams, 0, GRAMS) && optNum(s.lowStockThresholdGrams, 0, GRAMS);

@@ -266,5 +266,16 @@
         "accessed": "2026-12-10"
       }
     }
+  },
+  {
+    "id": "flashforge-adventurer-4",
+    "brand": "Flashforge",
+    "model": "Adventurer 4",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
   }
 ]

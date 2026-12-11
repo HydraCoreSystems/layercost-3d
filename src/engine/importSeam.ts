@@ -5,7 +5,7 @@
 import type { FilamentSlotUsage, FilamentSpool, PrintQuoteInput, PrinterProfile } from './pricingEngine';
 import type { SliceReceipt } from '../records/types';
 
-export type PendingCode = 'assumptions' | 'printer' | 'time' | 'grams' | `spool:${number}` | `slotgrams:${number}`;
+export type PendingCode = 'assumptions' | 'printer' | 'time' | 'grams' | 'printerfacts' | `spool:${number}` | `slotgrams:${number}`;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -148,6 +148,8 @@ export function buildImportedQuote(src: SliceReceipt | ImportInput, ctx: {
 /** What still blocks calling a quote a cost. Derived live, so a deleted spool or printer shows up too. */
 export function pendingFor(q: PrintQuoteInput, printers: PrinterProfile[], spools: FilamentSpool[]): PendingCode[] {
   const out: PendingCode[] = [];
+  const chosen = printers.find((p) => p.id === q.printerId);
+  if (chosen && chosen.unset && chosen.unset.length) out.push('printerfacts');
   if (q.assumptionsPending) out.push('assumptions');
   const printerOk = !!q.printerId && printers.some((p) => p.id === q.printerId);
   if (!printerOk) out.push('printer');
@@ -167,6 +169,7 @@ export function pendingFor(q: PrintQuoteInput, printers: PrinterProfile[], spool
 export const PENDING_TEXT: Record<string, string> = {
   assumptions: 'Check the shop assumptions below',
   printer: 'Choose the printer for this job',
+  printerfacts: 'Enter this printer\'s watts, price paid, hours of life and maintenance per hour in the Garage. Nothing is filled in for you',
   time: 'Enter the print time',
   grams: 'Enter the filament weight',
 };

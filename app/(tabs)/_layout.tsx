@@ -27,42 +27,12 @@ import {
   PRIVACY_POLICY_TEXT,
   TERMS_OF_USE_TEXT,
 } from '../../src/services/iapService';
+import { PrinterPicker } from '../../src/ui/PrinterPicker';
+import { profileFromLibrary, customProfile, mergePrinters } from '../../src/library/picker';
+import { printerById } from '../../src/library';
+import type { PrinterProfile } from '../../src/engine/pricingEngine';
 import { useEntitlement } from '../../src/services/EntitlementProvider';
 import { canUse } from '../../src/services/tierGates';
-
-const WIZARD_PRINTER_CATALOG = [
-  ...DEFAULT_PRINTERS,
-  {
-    id: 'bambu-h2d',
-    name: 'Bambu Lab H2D Dual-Nozzle + AMS',
-    brand: 'Bambu Lab',
-    powerWatts: 185,
-    purchasePrice: 1999,
-    lifespanHours: 5000,
-    maintenancePerHour: 0.18,
-    maxPlateCapacityHint: 14,
-  },
-  {
-    id: 'creality-k1-max',
-    name: 'Creality K1 Max / K2 Plus CFS',
-    brand: 'Creality',
-    powerWatts: 160,
-    purchasePrice: 799,
-    lifespanHours: 3500,
-    maintenancePerHour: 0.14,
-    maxPlateCapacityHint: 12,
-  },
-  {
-    id: 'elegoo-neptune4',
-    name: 'Elegoo Neptune 4 Plus / Max',
-    brand: 'Elegoo',
-    powerWatts: 145,
-    purchasePrice: 369,
-    lifespanHours: 3000,
-    maintenancePerHour: 0.11,
-    maxPlateCapacityHint: 12,
-  },
-];
 
 function TabIcon({ symbol, focused }: { symbol: string; focused: boolean }) {
   return (
@@ -114,6 +84,7 @@ export default function TabsLayout() {
   const [wizKwh, setWizKwh] = useState(String(settings.defaultElectricityRate));
   const [wizLabor, setWizLabor] = useState(String(settings.defaultLaborRate));
   const [wizSelectedPrinterIds, setWizSelectedPrinterIds] = useState<string[]>([]);
+  const [wizCustomPrinters, setWizCustomPrinters] = useState<PrinterProfile[]>([]);
 
   useEffect(() => {
     if (!splashVisible) return;
@@ -145,13 +116,11 @@ export default function TabsLayout() {
       defaultElectricityRate: Number.isFinite(parseFloat(wizKwh)) ? parseFloat(wizKwh) : settings.defaultElectricityRate,
       defaultLaborRate: Number.isFinite(parseFloat(wizLabor)) ? parseFloat(wizLabor) : settings.defaultLaborRate,
     });
-    const chosen = WIZARD_PRINTER_CATALOG.filter((p) =>
-      wizSelectedPrinterIds.includes(p.id)
-    );
-    // Printers you added yourself are kept. Starter printers you ticked are added, none are removed.
+    // Library printers carry names only. Their cost numbers stay unset until typed in the Garage.
+    const chosen = [...wizSelectedPrinterIds.map((id) => printerById(id)).filter((r): r is NonNullable<typeof r> => !!r).map(profileFromLibrary), ...wizCustomPrinters];
     if (chosen.length > 0) {
-      const have = new Set(printers.map((p) => p.id));
-      setPrintersList([...printers, ...chosen.filter((p) => !have.has(p.id))]);
+      const next = mergePrinters(printers, chosen, DEFAULT_PRINTERS);
+      setPrintersList(next);
     }
     closeSetupWizard();
   };
@@ -199,8 +168,9 @@ export default function TabsLayout() {
           },
           tabBarActiveTintColor: '#10B981',
           tabBarInactiveTintColor: '#64748B',
+          tabBarAllowFontScaling: false,
           tabBarLabelStyle: {
-            fontSize: 11,
+            fontSize: 10,
             fontWeight: '700',
           },
           headerRight: () => (
@@ -236,23 +206,23 @@ export default function TabsLayout() {
           name="index"
           options={{
             title: 'Calculator',
-            headerTitle: forStore(`${settings.shopName} — Pricing`, 'Pricing'),
+            headerTitle: 'Pricing',
             tabBarIcon: ({ focused }) => <TabIcon symbol="🧮" focused={focused} />,
           }}
         />
         <Tabs.Screen
           name="catalog"
           options={{
-            title: 'Catalog & Live',
-            headerTitle: forStore('Product Catalog & Auction Floor', 'Catalog & Live'),
+            title: 'Catalog',
+            headerTitle: 'Catalog and Live',
             tabBarIcon: ({ focused }) => <TabIcon symbol="🏷️" focused={focused} />,
           }}
         />
         <Tabs.Screen
           name="garage"
           options={{
-            title: 'Spools & Fleet',
-            headerTitle: forStore('Printers, Spools & Hardware BOM', 'Spools & Fleet'),
+            title: 'Garage',
+            headerTitle: 'Printers and Spools',
             tabBarBadge: lowStockCount > 0 ? lowStockCount : undefined,
             tabBarBadgeStyle: {
               backgroundColor: '#F59E0B',
@@ -265,8 +235,8 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="studio"
           options={{
-            title: 'Studio Pass',
-            headerTitle: forStore('Studio Pass — Ledger & AI Tools', 'Studio Pass'),
+            title: 'Studio',
+            headerTitle: 'Studio',
             tabBarIcon: ({ focused }) => <TabIcon symbol="🚀" focused={focused} />,
           }}
         />
@@ -274,7 +244,7 @@ export default function TabsLayout() {
           name="settings"
           options={{
             title: 'Settings',
-            headerTitle: forStore('Shop Setup, Theme & Backup', 'Settings'),
+            headerTitle: 'Settings',
             tabBarIcon: ({ focused }) => <TabIcon symbol="⚙️" focused={focused} />,
           }}
         />
@@ -331,41 +301,30 @@ export default function TabsLayout() {
         onRequestClose={closeSetupWizard}
       >
         <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <View>
-                <Text style={{ color: '#38BDF8', fontSize: 11, fontWeight: '800' }}>
+          <View style={[styles.modalCard, { maxHeight: '94%', flexShrink: 1 }]}>
+            <View style={[styles.modalHeader, { alignItems: 'flex-start', gap: 8 }]}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ color: '#38BDF8', fontSize: 11, fontWeight: '800', flexShrink: 1 }}>
                   INITIAL STUDIO SETUP ({wizStep}/3)
                 </Text>
-                <Text style={styles.modalTitle}>Configure Your 3D Print Shop</Text>
+                <Text style={[styles.modalTitle, { flexShrink: 1 }]}>Set up your print shop</Text>
               </View>
-              <Pressable onPress={closeSetupWizard} style={styles.closeBtn}>
+              <Pressable onPress={closeSetupWizard} style={[styles.closeBtn, { flexShrink: 0 }]}>
                 <Text style={styles.closeBtnText}>Skip</Text>
               </Pressable>
             </View>
 
+            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
             {wizStep === 1 && (
-              <ScrollView style={{ maxHeight: 420 }}>
+              <View>
                 <Text style={styles.modalSubtitle}>
-                  Step 1: Enter your studio name and local electricity rate so machine costs and PDF quotes match your location.
+                  Step 1: Enter your studio name and local electricity rate, so machine costs and PDF quotes use your own numbers.
                 </Text>
                 <Text style={styles.wizLabel}>Shop / Studio Name</Text>
-                <TextInput
-                  style={styles.wizInput}
-                  value={wizShopName}
-                  onChangeText={setWizShopName}
-                  placeholder="Your shop name"
-                  placeholderTextColor="#64748B"
-                />
+                <TextInput style={styles.wizInput} value={wizShopName} onChangeText={setWizShopName} placeholder="Your shop name" placeholderTextColor="#64748B" />
                 <Text style={styles.wizLabel}>Owner / Maker Name</Text>
-                <TextInput
-                  style={styles.wizInput}
-                  value={wizOwnerName}
-                  onChangeText={setWizOwnerName}
-                  placeholder="e.g. Studio Maker"
-                  placeholderTextColor="#64748B"
-                />
-                <Text style={styles.wizLabel}>Region Preset (Sets Electricity $/kWh)</Text>
+                <TextInput style={styles.wizInput} value={wizOwnerName} onChangeText={setWizOwnerName} placeholder="e.g. Studio Maker" placeholderTextColor="#64748B" />
+                <Text style={styles.wizLabel}>Region preset (sets electricity $/kWh)</Text>
                 <View style={styles.wizRegionRow}>
                   {[
                     { name: 'US Avg ($0.14)', rate: '0.14', loc: 'US National Avg' },
@@ -373,158 +332,73 @@ export default function TabsLayout() {
                     { name: 'Northeast ($0.22)', rate: '0.22', loc: 'US Northeast' },
                     { name: 'CA / High ($0.29)', rate: '0.29', loc: 'California' },
                   ].map((r) => (
-                    <Pressable
-                      key={r.name}
-                      style={[
-                        styles.wizPill,
-                        wizKwh === r.rate && styles.wizPillActive,
-                      ]}
-                      onPress={() => {
-                        setWizKwh(r.rate);
-                        setWizLocation(r.loc);
-                      }}
-                    >
-                      <Text
-                        style={[
-                          styles.wizPillText,
-                          wizKwh === r.rate && { color: '#090D16' },
-                        ]}
-                      >
-                        {r.name}
-                      </Text>
+                    <Pressable key={r.name} style={[styles.wizPill, wizKwh === r.rate && styles.wizPillActive]} onPress={() => { setWizKwh(r.rate); setWizLocation(r.loc); }}>
+                      <Text style={[styles.wizPillText, wizKwh === r.rate && { color: '#090D16' }]}>{r.name}</Text>
                     </Pressable>
                   ))}
                 </View>
                 <Text style={styles.wizLabel}>Electricity rate ($/kWh)</Text>
-                <TextInput
-                  style={styles.wizInput}
-                  value={wizKwh}
-                  onChangeText={setWizKwh}
-                  keyboardType="decimal-pad"
-                />
-                <Pressable
-                  style={styles.wizPrimaryBtn}
-                  onPress={() => setWizStep(2)}
-                >
-                  <Text style={styles.wizPrimaryBtnText}>
-                    Next: Select Your 3D Printers →
-                  </Text>
-                </Pressable>
-              </ScrollView>
+                <TextInput style={styles.wizInput} value={wizKwh} onChangeText={setWizKwh} keyboardType="decimal-pad" />
+              </View>
             )}
 
             {wizStep === 2 && (
-              <ScrollView style={{ maxHeight: 420 }}>
+              <View>
                 <Text style={styles.modalSubtitle}>
-                  Step 2: Optional. Tick a printer you own to start from typical wattage, price and life figures. These are starting guesses, not maker specifications. Edit them in the Garage with your own numbers.
+                  Step 2: Pick every printer you own. Search the full list or filter by brand. Only the name is filled in. You enter watts, price and life yourself in the Garage, and nothing is priced on a printer until you do.
                 </Text>
-                {WIZARD_PRINTER_CATALOG.map((p) => {
-                  const checked = wizSelectedPrinterIds.includes(p.id);
-                  return (
-                    <Pressable
-                      key={p.id}
-                      style={[
-                        styles.tierCard,
-                        checked && styles.tierCardActive,
-                        { padding: 10 },
-                      ]}
-                      onPress={() => toggleWizardPrinter(p.id)}
-                    >
-                      <Text style={styles.tierCardTitle}>
-                        {checked ? '☑️ ' : '⬜ '} {p.name}
-                      </Text>
-                      <Text style={styles.tierStatus}>
-                        Starting guess: {p.powerWatts} W, ${p.purchasePrice}, {p.lifespanHours} hrs of life
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-                <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-                  <Pressable
-                    style={[styles.wizSecondaryBtn, { flex: 1 }]}
-                    onPress={() => setWizStep(1)}
-                  >
-                    <Text style={styles.wizSecondaryBtnText}>← Back</Text>
-                  </Pressable>
-                  <Pressable
-                    style={[styles.wizPrimaryBtn, { flex: 2, marginTop: 0 }]}
-                    onPress={() => setWizStep(3)}
-                  >
-                    <Text style={styles.wizPrimaryBtnText}>Next: Maker Wage →</Text>
-                  </Pressable>
-                </View>
-              </ScrollView>
+                {wizSelectedPrinterIds.length + wizCustomPrinters.length > 0 ? (
+                  <Text style={{ color: '#10B981', fontSize: 12, fontWeight: '700', marginBottom: 8 }}>
+                    {wizSelectedPrinterIds.length + wizCustomPrinters.length} selected
+                  </Text>
+                ) : null}
+                <PrinterPicker
+                  isSelected={(r) => wizSelectedPrinterIds.includes(r.id)}
+                  onToggle={(r) => toggleWizardPrinter(r.id)}
+                  onCustom={(name, brand) => { const p = customProfile(name, brand, Date.now() + wizCustomPrinters.length); if (p) setWizCustomPrinters((prev) => [...prev, p]); }}
+                />
+                {wizCustomPrinters.map((p) => (
+                  <Text key={p.id} style={{ color: '#E2E8F0', fontSize: 13, marginTop: 6, flexShrink: 1 }}>✓ {p.name} (custom)</Text>
+                ))}
+              </View>
             )}
 
             {wizStep === 3 && (
               <View>
                 <Text style={styles.modalSubtitle}>
-                  Step 3: Set your hands-on maker wage ($/hr for plate prep, support removal & packing) and color theme.
+                  Step 3: Set your hands-on maker wage ($/hr for plate prep, support removal and packing) and a color theme.
                 </Text>
-                <Text style={styles.wizLabel}>Maker Hands-On Wage ($/hr)</Text>
-                <TextInput
-                  style={styles.wizInput}
-                  value={wizLabor}
-                  onChangeText={setWizLabor}
-                  keyboardType="decimal-pad"
-                />
-                <Text style={styles.wizLabel}>Color Theme</Text>
-                <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
-                  <Pressable
-                    style={[
-                      styles.wizPill,
-                      settings.themeMode === 'dark' && styles.wizPillActive,
-                    ]}
-                    onPress={() => updateSettings({ themeMode: 'dark' })}
-                  >
-                    <Text
-                      style={[
-                        styles.wizPillText,
-                        settings.themeMode === 'dark' && { color: '#090D16' },
-                      ]}
-                    >
-                      🌙 Midnight Studio (Dark)
-                    </Text>
+                <Text style={styles.wizLabel}>Maker hands-on wage ($/hr)</Text>
+                <TextInput style={styles.wizInput} value={wizLabor} onChangeText={setWizLabor} keyboardType="decimal-pad" />
+                <Text style={styles.wizLabel}>Color theme</Text>
+                <View style={{ gap: 8, marginBottom: 14 }}>
+                  <Pressable style={[styles.wizPill, { alignSelf: 'stretch', borderRadius: 12 }, settings.themeMode === 'dark' && styles.wizPillActive]} onPress={() => updateSettings({ themeMode: 'dark' })}>
+                    <Text style={[styles.wizPillText, settings.themeMode === 'dark' && { color: '#090D16' }]}>🌙 Midnight Studio (Dark)</Text>
                   </Pressable>
-                  <Pressable
-                    style={[
-                      styles.wizPill,
-                      settings.themeMode === 'light' && styles.wizPillActive,
-                    ]}
-                    onPress={() => updateSettings({ themeMode: 'light' })}
-                  >
-                    <Text
-                      style={[
-                        styles.wizPillText,
-                        settings.themeMode === 'light' && { color: '#090D16' },
-                      ]}
-                    >
-                      ☀️ Daylight Workshop (Light)
-                    </Text>
-                  </Pressable>
-                </View>
-
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <Pressable
-                    style={[styles.wizSecondaryBtn, { flex: 1 }]}
-                    onPress={() => setWizStep(2)}
-                  >
-                    <Text style={styles.wizSecondaryBtnText}>← Back</Text>
-                  </Pressable>
-                  <Pressable
-                    style={[
-                      styles.wizPrimaryBtn,
-                      { flex: 2, marginTop: 0, backgroundColor: '#10B981' },
-                    ]}
-                    onPress={handleFinishWizard}
-                  >
-                    <Text style={styles.wizPrimaryBtnText}>
-                      ✓ Save Setup & Start Pricing
-                    </Text>
+                  <Pressable style={[styles.wizPill, { alignSelf: 'stretch', borderRadius: 12 }, settings.themeMode === 'light' && styles.wizPillActive]} onPress={() => updateSettings({ themeMode: 'light' })}>
+                    <Text style={[styles.wizPillText, settings.themeMode === 'light' && { color: '#090D16' }]}>☀️ Daylight Workshop (Light)</Text>
                   </Pressable>
                 </View>
               </View>
             )}
+            </ScrollView>
+
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+              {wizStep > 1 ? (
+                <Pressable style={[styles.wizSecondaryBtn, { flex: 1 }]} onPress={() => setWizStep((wizStep - 1) as 1 | 2 | 3)}>
+                  <Text style={styles.wizSecondaryBtnText}>Back</Text>
+                </Pressable>
+              ) : null}
+              {wizStep < 3 ? (
+                <Pressable style={[styles.wizPrimaryBtn, { flex: 2, marginTop: 0 }]} onPress={() => setWizStep((wizStep + 1) as 1 | 2 | 3)}>
+                  <Text style={styles.wizPrimaryBtnText}>{wizStep === 1 ? 'Next: your printers' : 'Next: maker wage'}</Text>
+                </Pressable>
+              ) : (
+                <Pressable style={[styles.wizPrimaryBtn, { flex: 2, marginTop: 0, backgroundColor: '#10B981' }]} onPress={handleFinishWizard}>
+                  <Text style={styles.wizPrimaryBtnText}>Finish setup</Text>
+                </Pressable>
+              )}
+            </View>
           </View>
         </View>
       </Modal>
@@ -964,6 +838,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   wizPill: {
+    maxWidth: '100%',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,

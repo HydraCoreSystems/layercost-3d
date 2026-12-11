@@ -195,5 +195,16 @@
         "accessed": "2026-12-10"
       }
     }
+  },
+  {
+    "id": "artillery-genius-pro",
+    "brand": "Artillery",
+    "model": "Genius Pro",
+    "revisionOf": null,
+    "revisionNote": null,
+    "technology": "fdm",
+    "reviewer": "Claude, name only, no facts entered",
+    "reviewedOn": "2026-12-11",
+    "facts": {}
   }
 ]
