@@ -386,19 +386,18 @@ export function parseSlicerPreviewText(rawText: string): ParsedSlicerResult {
   let purgeGrams = 0;
   let totalGrams = 0;
 
-  const modelMatch = rawText.match(/(?:model|part|object)\s*[:=-]?\s*([\d.]+)\s*g/i);
-  if (modelMatch) modelGrams = parseFloat(modelMatch[1]) || 0;
-
-  const supportMatch = rawText.match(/(?:support)\s*[:=-]?\s*([\d.]+)\s*g/i);
-  if (supportMatch) supportGrams = parseFloat(supportMatch[1]) || 0;
-
-  const purgeMatch = rawText.match(
-    /(?:flush|flushed|purge|poop|wipe\s*tower|prime\s*tower)\s*[:=-]?\s*([\d.]+)\s*g/i
-  );
-  if (purgeMatch) purgeGrams = parseFloat(purgeMatch[1]) || 0;
-
-  const totalMatch = rawText.match(/(?:total\s*filament|total\s*weight|total)\s*[:=-]?\s*([\d.]+)\s*g/i);
-  if (totalMatch) totalGrams = parseFloat(totalMatch[1]) || 0;
+  // Weights may be in grams or kilograms. Comma decimals are read as decimals.
+  const grab = (label: string): number => {
+    const m = rawText.match(new RegExp(`(?:${label})\\s*[:=-]?\\s*(\\d+(?:[.,]\\d+)?)\\s*(kg|g)\\b`, 'i'));
+    if (!m) return 0;
+    const v = parseFloat(m[1].replace(',', '.'));
+    if (!Number.isFinite(v) || v < 0) return 0;
+    return m[2].toLowerCase() === 'kg' ? v * 1000 : v;
+  };
+  modelGrams = grab('model|part|object');
+  supportGrams = grab('support');
+  purgeGrams = grab('flush|flushed|purge|poop|wipe\\s*tower|prime\\s*tower');
+  totalGrams = grab('total\\s*filament|total\\s*weight|total');
 
   if (modelGrams === 0 && totalGrams > 0) {
     modelGrams = Math.max(0, totalGrams - supportGrams - purgeGrams);

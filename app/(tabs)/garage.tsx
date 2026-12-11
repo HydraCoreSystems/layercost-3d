@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -64,10 +65,10 @@ export default function GarageScreen() {
   // New Printer Form state
   const [printerName, setPrinterName] = useState('');
   const [printerBrand, setPrinterBrand] = useState('Bambu Lab');
-  const [printerWatts, setPrinterWatts] = useState('135');
-  const [printerPrice, setPrinterPrice] = useState('799');
-  const [printerLifespan, setPrinterLifespan] = useState('4000');
-  const [printerMaint, setPrinterMaint] = useState('0.12');
+  const [printerWatts, setPrinterWatts] = useState('');
+  const [printerPrice, setPrinterPrice] = useState('');
+  const [printerLifespan, setPrinterLifespan] = useState('');
+  const [printerMaint, setPrinterMaint] = useState('');
 
   // New Hardware Form state
   const [hwName, setHwName] = useState('');
@@ -109,15 +110,27 @@ export default function GarageScreen() {
     if (!printerName.trim()) return;
     // Free plans keep one printer profile. Existing profiles are never removed.
     if (!canAddPrinterProfile(effectiveTier, printers.length) && !requireFeature('amsBatchOptimizer')) return;
+    const watts = parseFloat(printerWatts.replace(',', '.'));
+    const price = parseFloat(printerPrice.replace(',', '.'));
+    const life = parseFloat(printerLifespan.replace(',', '.'));
+    const maint = parseFloat(printerMaint.replace(',', '.'));
+    const missing: string[] = [];
+    if (!(watts > 0)) missing.push('average watts');
+    if (!(price >= 0)) missing.push('purchase price (0 is allowed)');
+    if (!(life > 0)) missing.push('expected hours of life');
+    if (!(maint >= 0)) missing.push('maintenance per hour (0 is allowed)');
+    if (missing.length) {
+      Alert.alert('Printer not saved', `Enter: ${missing.join(', ')}. Nothing is filled in for you.`);
+      return;
+    }
     const newPrinter: PrinterProfile = {
       id: `printer-${Date.now()}`,
       name: printerName.trim(),
       brand: printerBrand.trim() || 'Custom',
-      powerWatts: Math.max(10, parseFloat(printerWatts) || 120),
-      purchasePrice: Math.max(50, parseFloat(printerPrice) || 500),
-      lifespanHours: Math.max(500, parseFloat(printerLifespan) || 4000),
-      maintenancePerHour: Math.max(0, parseFloat(printerMaint) || 0.1),
-      maxPlateCapacityHint: 10,
+      powerWatts: watts,
+      purchasePrice: price,
+      lifespanHours: life,
+      maintenancePerHour: maint,
     };
     addOrUpdatePrinter(newPrinter);
     setPrinterName('');

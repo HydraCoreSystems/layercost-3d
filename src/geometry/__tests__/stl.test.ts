@@ -44,3 +44,26 @@ describe('stl geometry', () => {
   });
   it('refuses junk', () => { expect(parseStl(enc('hello'))).toBeNull(); });
 });
+
+import { analyze as analyze2, checkFit, parseStl as parse2 } from '../stl';
+describe('geometry order and fit', () => {
+  // A wedge: a sloped underside and a flat bottom, listed in two different triangle orders.
+  const flatBottom = [0,0,0, 10,0,0, 10,10,0];
+  const slopeUnder = [0,0,5, 10,0,5, 10,10,8];
+  it('overhang share does not depend on triangle order', () => {
+    const a = analyze2({ tris: Float64Array.from([...slopeUnder, ...flatBottom]) });
+    const b = analyze2({ tris: Float64Array.from([...flatBottom, ...slopeUnder]) });
+    expect(a.overhangShare).toBeCloseTo(b.overhangShare, 10);
+  });
+  it('reads a non finite STL as unreadable', () => {
+    expect(parse2(new TextEncoder().encode('solid x\nvertex 1 2 NaN\nvertex 1 2 3\nvertex 4 5 6\nendsolid'))).toBeNull();
+  });
+  it('checks fit against a build volume and says unknown without one', () => {
+    expect(checkFit({ x: 100, y: 100, z: 100 }, { x: 256, y: 256, z: 256 })).toBe('fits');
+    expect(checkFit({ x: 300, y: 100, z: 100 }, { x: 256, y: 256, z: 256 })).toBe('too_big');
+    expect(checkFit({ x: 10, y: 10, z: 10 }, null)).toBe('unknown');
+  });
+  it('warns when the mesh is open', () => {
+    expect(analyze2({ tris: Float64Array.from(flatBottom) }).meshWarning).toMatch(/open/);
+  });
+});

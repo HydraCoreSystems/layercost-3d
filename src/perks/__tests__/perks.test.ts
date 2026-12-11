@@ -107,3 +107,12 @@ describe('outcomes memory', () => {
     expect(readPerks({ trialStartedIso: 'nope', freeJobReceiptId: 5 })).toEqual(emptyPerks());
   });
 });
+
+import { newOutcome as newOutcomeB } from '../perks';
+describe('outcome identity', () => {
+  it('the same job gets the same entry id, so a changed result replaces it', () => {
+    const a = newOutcomeB(null, 'worked' as any, null, new Date(1), 'quote-1');
+    const b = newOutcomeB(null, 'failed' as any, null, new Date(2), 'quote-1');
+    expect(a.id).toBe(b.id);
+  });
+});

@@ -92,3 +92,19 @@ describe('import to quote seam', () => {
     expect(pendingFor({ ...quote, assumptionsPending: false }, printers, ctx.spools)).toEqual([]);
   });
 });
+
+import { parseSlicerPreviewText } from '../slicerParser';
+describe('pasted text', () => {
+  it('never guesses unlabeled numbers', () => {
+    expect(parseSlicerPreviewText('64.5 g 28.4 g 2h 45m').totalModelGrams).toBe(0);
+  });
+  it('reads kilograms and comma decimals', () => {
+    expect(parseSlicerPreviewText('Model: 0,25 kg\nTime: 1h 10m').totalModelGrams).toBe(250);
+    expect(parseSlicerPreviewText('Total filament: 87,5 g').totalModelGrams).toBe(87.5);
+  });
+  it('labeled lines still read', () => {
+    const p = parseSlicerPreviewText('Model: 64.5 g\nFlush: 28.4 g\nSupport: 3.2 g\nTotal time: 2h 45m');
+    expect(p.totalModelGrams).toBe(64.5);
+    expect(p.totalPurgeGrams).toBe(28.4);
+  });
+});

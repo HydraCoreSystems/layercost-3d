@@ -135,6 +135,8 @@ export interface ThreeTierPricingResult {
   wholesalePrice: number;
   wholesaleNetProfit: number;
   wholesaleMarginPercent: number;
+  /** Plain notes about how the prices were reached, shown next to them. Nothing is changed silently. */
+  priceNotes: string[];
 
   /** Tier 3: Recommended Retail / Marketplace Listing Price */
   retailEvaluation: FeeEvaluation;
@@ -288,9 +290,11 @@ export function solvePriceForTargetMargin(
     ? marketplace.commissionRate + offsiteRate + marketplace.processingRate
     : marketplace.processingRate;
 
-  const clampedMargin = Math.min(0.75, Math.max(0, targetMarginPercent / 100));
+  const margin = Math.max(0, targetMarginPercent / 100);
   const fixedFees = marketplace.fixedFee + marketplace.listingFee;
-  const denominator = Math.max(0.05, 1 - rateOnItem - clampedMargin);
+  const denominator = 1 - rateOnItem - margin;
+  // A margin that fees alone make impossible has no price. The caller says so.
+  if (denominator <= 0.01) return Number.POSITIVE_INFINITY;
 
   const numerator =
     baseCostToCover + fixedFees + shippingActualCost - shippingCharged * (1 - rateOnShipping);
@@ -320,7 +324,10 @@ export function calculateThreeTierPricing(
   const auctionFloorWholeDollar = Math.max(1, Math.ceil(breakEvenPrice));
 
   // Tier 2: Wholesale Price (B2B direct multiplier)
-  const wholesaleMult = Math.max(1.1, input.wholesaleMultiplier || 2.0);
+  const priceNotes: string[] = [];
+  const wholesaleMult = Number.isFinite(input.wholesaleMultiplier) && input.wholesaleMultiplier > 0 ? input.wholesaleMultiplier : 2.0;
+  if (wholesaleMult < 1) priceNotes.push('The wholesale multiplier is below 1, so wholesale is under your cost.');
+  priceNotes.push('Wholesale is your cost times the multiplier. It includes no marketplace fees and no shipping.');
   const wholesalePrice = unit.trueUnitCost * wholesaleMult;
   const wholesaleNetProfit = wholesalePrice - unit.trueUnitCost;
   const wholesaleMarginPercent =
@@ -339,12 +346,15 @@ export function calculateThreeTierPricing(
       break;
     }
     case 'targetMargin': {
-      targetRetailPrice = solvePriceForTargetMargin(
-        Math.max(0, input.targetMarginPercent || 50),
-        unit.trueUnitCost,
-        input,
-        marketplace
-      );
+      const m = Number.isFinite(input.targetMarginPercent) ? input.targetMarginPercent : 50;
+      if (!Number.isFinite(input.targetMarginPercent)) priceNotes.push('No target margin was set, so 50 percent was used.');
+      const solved = solvePriceForTargetMargin(Math.max(0, m), unit.trueUnitCost, input, marketplace);
+      if (!Number.isFinite(solved)) {
+        priceNotes.push(`A ${m} percent margin cannot be reached after ${marketplace.shortName} fees. The price shown is break even. Lower the margin.`);
+        targetRetailPrice = breakEvenPrice;
+      } else {
+        targetRetailPrice = solved;
+      }
       break;
     }
     case 'customPrice': {
@@ -353,7 +363,9 @@ export function calculateThreeTierPricing(
     }
     case 'multiplier':
     default: {
-      const retailMult = Math.max(1.1, input.retailMultiplier || 3.2);
+      const retailMult = Number.isFinite(input.retailMultiplier) && input.retailMultiplier > 0 ? input.retailMultiplier : 3.2;
+      if (retailMult < 1) priceNotes.push('The retail multiplier is below 1, so the price is under your cost.');
+      priceNotes.push('Multiplier mode asks for cost times the multiplier as profit after fees, so the listing price is higher than cost times the multiplier.');
       const desiredPreFeeProfit = unit.trueUnitCost * (retailMult - 1);
       targetRetailPrice = solvePriceForTargetNetProfit(
         desiredPreFeeProfit,
@@ -372,8 +384,10 @@ export function calculateThreeTierPricing(
     marketplace
   );
 
-  const suggestedRoundedRetailPrice =
-    targetRetailPrice > 1 ? Math.ceil(targetRetailPrice) - 0.01 : Math.ceil(targetRetailPrice);
+  // Round up to the next .99 at or above the target, never below it.
+  let suggestedRoundedRetailPrice = targetRetailPrice > 1 ? Math.floor(targetRetailPrice) + 0.99 : Math.ceil(targetRetailPrice * 100) / 100;
+  if (suggestedRoundedRetailPrice < targetRetailPrice) suggestedRoundedRetailPrice += 1;
+  if (targetRetailPrice > 1 && suggestedRoundedRetailPrice - targetRetailPrice > 0.99) suggestedRoundedRetailPrice -= 1;
 
   const batchQty = Math.max(1, unit.batchSize);
   const plateTotalRevenue = retailEvaluation.listingPrice * batchQty;
@@ -389,6 +403,7 @@ export function calculateThreeTierPricing(
     wholesalePrice,
     wholesaleNetProfit,
     wholesaleMarginPercent,
+    priceNotes,
     retailEvaluation,
     suggestedRoundedRetailPrice,
     plateTotalRevenue,

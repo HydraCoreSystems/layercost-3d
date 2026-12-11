@@ -183,10 +183,11 @@ export function canCompareFree(p: PerkState): boolean {
 
 // ---- Outcomes memory ---------------------------------------------------------------------------
 
-export function newOutcome(receipt: SliceReceipt | null, result: OutcomeResult, nextChange: string | null, now: Date): OutcomeEntry {
+export function newOutcome(receipt: SliceReceipt | null, result: OutcomeResult, nextChange: string | null, now: Date, jobKey?: string): OutcomeEntry {
   const slotMaterial = receipt?.slots.find((s) => s.material.value)?.material.value ?? null;
   return {
-    id: `out-${now.getTime().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`,
+    // One entry per job. Choosing a different result for the same job replaces the old one.
+    id: receipt?.id ? `out-${receipt.id}` : jobKey ? `out-${jobKey}` : `out-${now.getTime().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`,
     receiptId: receipt?.id ?? null,
     atIso: now.toISOString(),
     result,

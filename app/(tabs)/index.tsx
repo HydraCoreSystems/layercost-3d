@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { sizeRefusal, nextFrame } from '../../src/engine/fileGuard';
 import { productionEntry } from '../../src/records/ledger';
 import { buildImportedQuote, pendingFor, pendingText } from '../../src/engine/importSeam';
 import { useRouter } from 'expo-router';
@@ -55,6 +56,11 @@ import {
   newOutcome,
   type OutcomeResult,
 } from '../../src/perks/perks';
+
+/** +$1.23 or -$1.23. A loss never shows a plus sign. */
+function signed(n: number): string {
+  return `${n < 0 ? '-' : '+'}$${Math.abs(n).toFixed(2)}`;
+}
 
 function NumField({
   label,
@@ -199,10 +205,10 @@ export default function CalculatorScreen() {
 
   const handleOutcome = (result: OutcomeResult) => {
     if (!quoteReceipt) return;
-    const entry = newOutcome(quoteReceipt, result, null, new Date());
+    const entry = newOutcome(quoteReceipt, result, null, new Date(), currentQuote.id);
     const before = freePlanSlotLimit(outcomes);
     addOutcome(entry);
-    const after = freePlanSlotLimit([entry, ...outcomes]);
+    const after = freePlanSlotLimit([entry, ...outcomes.filter((o) => o.id !== entry.id)]);
     showToast(
       after > before ? `Saved to Shop Memory. You earned filament slot ${after} of 5.` : 'Saved to Shop Memory.'
     );
@@ -213,6 +219,7 @@ export default function CalculatorScreen() {
     [printers, currentQuote.printerId]
   );
 
+  const [importing, setImporting] = useState(false);
   const pending = useMemo(() => pendingFor(currentQuote, printers, spools), [currentQuote, printers, spools]);
   const analysis = useMemo(
     () => analyzePrintQuote(quote, selectedPrinter, spools),
@@ -251,6 +258,10 @@ export default function CalculatorScreen() {
 
       const asset = res.assets[0];
       const fileName = asset.name || 'print.3mf';
+      const tooBig = sizeRefusal(fileName, asset.size, 'slice');
+      if (tooBig) { Alert.alert('Slicer Import Notice', tooBig); return; }
+      setImporting(true);
+      await nextFrame();
 
       let bytes: Uint8Array | null = null;
       if (Platform.OS === 'web' && (asset as any).file) {
@@ -275,6 +286,8 @@ export default function CalculatorScreen() {
         'Slicer Import Notice',
         'LayerCost could not read that file. Try a sliced .3mf or a .gcode file.'
       );
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -484,7 +497,7 @@ export default function CalculatorScreen() {
 
         <View style={styles.importBtnsRow}>
           <Pressable onPress={handleImportSlicerFile} style={styles.importBtn}>
-            <Text style={styles.importBtnText}>📂 Import .3mf / .gcode</Text>
+            <Text style={styles.importBtnText}>{importing ? 'Reading file...' : 'Import sliced .3mf or .gcode'}</Text>
           </Pressable>
           <Pressable
             onPress={() => setScanModalVisible(true)}
@@ -621,6 +634,7 @@ export default function CalculatorScreen() {
           </View>
         ) : null}
 
+        {pricing.priceNotes.map((n) => (<Text key={n} style={{ color: '#94A3B8', fontSize: 12, marginBottom: 6 }}>{n}</Text>))}
         <View style={[styles.tiersRow, isWide && styles.tiersRowWide]}>
           {hasThreeTier ? (
             <>
@@ -631,10 +645,10 @@ export default function CalculatorScreen() {
               ${pricing.auctionFloorWholeDollar}.00
             </Text>
             <Text style={styles.tierBoxSub}>
-              Exact break-even: ${pricing.breakEvenPrice.toFixed(2)}
+              Break even on {pricing.marketplace.shortName} fees: ${pricing.breakEvenPrice.toFixed(2)}
             </Text>
             <Text style={styles.tierBoxNote}>
-              Never start a Whatnot / PalmStreet bid below ${pricing.auctionFloorWholeDollar}
+              This floor uses the {pricing.marketplace.shortName} fee preset chosen for this job. A room with other fees needs its own preset.
             </Text>
           </View>
 
@@ -647,8 +661,8 @@ export default function CalculatorScreen() {
               ${pricing.wholesalePrice.toFixed(2)}
             </Text>
             <Text style={styles.tierBoxSub}>
-              Net Profit: +${pricing.wholesaleNetProfit.toFixed(2)}/ea (
-              {pricing.wholesaleMarginPercent.toFixed(0)}%)
+              Over your cost: ${pricing.wholesaleNetProfit.toFixed(2)}/ea (
+              {pricing.wholesaleMarginPercent.toFixed(0)}%), before fees and shipping
             </Text>
             <Text style={styles.tierBoxNote}>
               Direct B2B price for plant shops & retail boutiques
@@ -679,11 +693,11 @@ export default function CalculatorScreen() {
               ${rev.listingPrice.toFixed(2)}
             </Text>
             <Text style={styles.tierBoxSubHighlight}>
-              Net Profit in Pocket: +${rev.netProfit.toFixed(2)}/ea (
+              Net Profit in Pocket: {signed(rev.netProfit)}/ea (
               {rev.netMarginPercent.toFixed(0)}% margin)
             </Text>
             <Text style={styles.tierBoxNoteHighlight}>
-              Full Plate ({u.batchSize} units): +${pricing.plateTotalNetProfit.toFixed(2)} net
+              Full Plate ({u.batchSize} units): {signed(pricing.plateTotalNetProfit)} net
               profit • ${rev.effectiveHourlyProfitPerPrintHour.toFixed(2)}/print hr
             </Text>
           </View>
@@ -1217,7 +1231,7 @@ export default function CalculatorScreen() {
                   Net Profit in Your Pocket (After All Costs & Fees)
                 </Text>
                 <Text style={styles.receiptTotalVal}>
-                  +${rev.netProfit.toFixed(2)} ({rev.netMarginPercent.toFixed(1)}%)
+                  {signed(rev.netProfit)} ({rev.netMarginPercent.toFixed(1)}%)
                 </Text>
               </View>
             </View>
