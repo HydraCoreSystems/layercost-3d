@@ -402,18 +402,8 @@ export function parseSlicerPreviewText(rawText: string): ParsedSlicerResult {
 
   if (modelGrams === 0 && totalGrams > 0) {
     modelGrams = Math.max(0, totalGrams - supportGrams - purgeGrams);
-  } else if (modelGrams === 0) {
-    // Fallback: sum all Xg mentions if labeled fields aren't present
-    const allGrams = [...rawText.matchAll(/(\d+(?:\.\d+)?)\s*g\b/gi)].map((m) =>
-      parseFloat(m[1])
-    );
-    if (allGrams.length === 1) {
-      modelGrams = allGrams[0];
-    } else if (allGrams.length >= 2) {
-      modelGrams = allGrams[0];
-      purgeGrams = allGrams[1];
-    }
   }
+  // Unlabeled numbers are never guessed. With no labeled model or total weight the caller refuses.
 
   // No time in the pasted text means unknown. Never invent one.
   const duration = parseDurationString(rawText) || { hours: 0, minutes: 0 };

@@ -192,7 +192,7 @@ export default function GarageScreen() {
                 Math.max(0, Math.round((spool.remainingGrams / spool.spoolWeightGrams) * 100))
               );
               const isLow = hasLowStockWarnings && spool.remainingGrams <= spool.lowStockThresholdGrams;
-              const costPerGram = getSpoolCostPerGram(spool);
+              const costPerGram = getSpoolCostPerGram(spool) ?? 0;
 
               return (
                 <View

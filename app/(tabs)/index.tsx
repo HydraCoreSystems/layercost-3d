@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { productionEntry } from '../../src/records/ledger';
+import { buildImportedQuote, pendingFor, pendingText } from '../../src/engine/importSeam';
 import { useRouter } from 'expo-router';
 import {
   Alert,
@@ -137,6 +139,7 @@ export default function CalculatorScreen() {
     markFreeCompareUsed,
     addOutcome,
     sliceReceipts,
+    setCurrentQuoteFull,
     printers,
     spools,
     hardware,
@@ -165,9 +168,7 @@ export default function CalculatorScreen() {
   const hasLowFilamentWarnings = canUse(effectiveTier, 'lowFilamentWarnings');
 
   const [scanModalVisible, setScanModalVisible] = useState(false);
-  const [scanText, setScanText] = useState(
-    'Model filament: 64.5g\nFlush / Purge filament: 28.4g\nSupport: 3.2g\nTotal time: 2h 45m'
-  );
+  const [scanText, setScanText] = useState('');
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
 
@@ -212,6 +213,7 @@ export default function CalculatorScreen() {
     [printers, currentQuote.printerId]
   );
 
+  const pending = useMemo(() => pendingFor(currentQuote, printers, spools), [currentQuote, printers, spools]);
   const analysis = useMemo(
     () => analyzePrintQuote(quote, selectedPrinter, spools),
     [quote, selectedPrinter, spools]
@@ -287,82 +289,37 @@ export default function CalculatorScreen() {
       Alert.alert('Slicer Import Notice', REFUSAL_TEXT.no_usable_numbers);
       return;
     }
-    const matchSpool = (material: string | null) => {
-      if (!material) return null;
-      const fits = spools.filter((sp) => sp.material.toUpperCase().includes(material.toUpperCase()));
-      return fits.length === 1 ? fits[0].id : null;
-    };
-    const slots: FilamentSlotUsage[] = (receipt.slots.length
-      ? receipt.slots
-      : [{ slot: 1, material: { value: null, provenance: 'unavailable' as const }, colorHex: { value: null, provenance: 'unavailable' as const }, grams: { value: q.modelGrams, provenance: 'read' as const } }]
-    ).map((sl, idx) => {
-      const matched = matchSpool(sl.material.value);
-      return {
-        slotIndex: idx + 1,
-        spoolId: matched || currentQuote.filamentSlots[idx]?.spoolId || spools[0]?.id || '',
-        modelGramsPerUnit: sl.grams.value ?? 0,
-        supportGramsPerUnit: 0,
-        purgeGramsPerPlate: idx === 0 ? q.purgeGrams ?? 0 : 0,
-      };
+    const { quote: imported, notes } = buildImportedQuote(receipt, {
+      printers, spools, prior: currentQuote, newId: `import-${Date.now()}`,
     });
-    const secs = q.printSeconds;
-    const mins = secs === null ? null : Math.round(secs / 60);
-    updateCurrentQuote({
-      productName: receipt.file.name.replace(/\.(gcode|gco|g|3mf)$/i, '').replace(/[_-]+/g, ' ').trim() || currentQuote.productName,
-      plateQuantity: 1,
-      sliceReceiptId: receipt.id,
-      ...(mins === null ? {} : { printHoursPerUnit: Math.floor(mins / 60), printMinutesPerUnit: mins % 60 }),
-      filamentSlots: slots,
-    });
+    setCurrentQuoteFull(imported);
     addSliceReceipt(receipt);
     const gotFreeJob = claimFreeJobFor(receipt.id) && effectiveTier === 'free';
     const where = receipt.slicer.name.value ? ` from ${receipt.slicer.name.value}` : '';
-    const missing = [
-      q.printSeconds === null ? 'print time' : null,
-      q.purgeGrams === null && receipt.slots.length > 1 ? 'purge grams' : null,
-    ].filter(Boolean);
+    const mins = q.printSeconds === null ? null : Math.round(q.printSeconds / 60);
     showToast(
-      `${gotFreeJob ? 'This is your free first job. ' : ''}✓ Read${where}: ${q.modelGrams === null ? 'no weight' : `${q.modelGrams.toFixed(1)}g`}${mins === null ? '' : `, ${Math.floor(mins / 60)}h ${mins % 60}m`} for the whole plate (quote set to 1 plate). ${q.basis}${missing.length ? ` Not in the file: ${missing.join(', ')}.` : ''}`
+      `${gotFreeJob ? 'This is your free first job. ' : ''}Read${where}: ${q.modelGrams === null ? 'no weight' : `${(receipt.totalGrams.value ?? q.modelGrams).toFixed(1)} g`}${mins === null ? '' : `, ${Math.floor(mins / 60)} h ${mins % 60} min`} for the whole plate. ${notes.join(' ')} Check the box at the top before this counts as a cost.`
     );
-  };
-
-  const applyParsedSlicerResult = (
-    parsed: ParsedSlicerResult
-  ) => {
-    const newSlots: FilamentSlotUsage[] =
-      parsed.filaments.length > 0
-        ? parsed.filaments.map((f, idx) => ({
-            slotIndex: idx + 1,
-            spoolId: spools[idx % spools.length]?.id || spools[0].id,
-            modelGramsPerUnit: f.usedGrams,
-            supportGramsPerUnit: idx === 0 ? parsed.totalSupportGrams : 0,
-            purgeGramsPerPlate:
-              idx === 0 ? parsed.totalPurgeGrams : 0,
-          }))
-        : [
-            {
-              slotIndex: 1,
-              spoolId: spools[0].id,
-              modelGramsPerUnit: parsed.totalModelGrams || 25,
-              supportGramsPerUnit: parsed.totalSupportGrams || 0,
-              purgeGramsPerPlate: parsed.totalPurgeGrams || 0,
-            },
-          ];
-
-    updateCurrentQuote({
-      productName: parsed.productNameSuggestion || currentQuote.productName,
-      plateQuantity: 1,
-      printHoursPerUnit: parsed.printHours,
-      printMinutesPerUnit: parsed.printMinutes,
-      filamentSlots: newSlots,
-    });
-    showToast(`✓ ${parsed.summaryNote}`);
   };
 
   const handleRunTextScan = () => {
     const parsed = parseSlicerPreviewText(scanText);
-    applyParsedSlicerResult(parsed);
+    if (!(parsed.totalModelGrams > 0)) {
+      Alert.alert('Slicer Import Notice', 'No labeled weight was found. Put a label before each number, for example "Model: 64.5 g", "Flush: 28 g", "Time: 2h 45m". Unlabeled numbers are never guessed.');
+      return;
+    }
+    const secs = (parsed.printHours * 60 + parsed.printMinutes) * 60;
+    const { quote: imported } = buildImportedQuote(
+      {
+        fileName: 'Pasted slicer text', printerName: null, printSeconds: secs > 0 ? secs : null,
+        slots: [{ material: parsed.filaments[0]?.material ?? null, grams: parsed.totalModelGrams }],
+        separatePurgeGrams: parsed.totalPurgeGrams || null, separateSupportGrams: parsed.totalSupportGrams || null, includedTowerGrams: null,
+      },
+      { printers, spools, prior: currentQuote, newId: `import-${Date.now()}` }
+    );
+    setCurrentQuoteFull(imported);
     setScanModalVisible(false);
+    showToast(`Read from pasted text. ${parsed.summaryNote} Check the box at the top before this counts as a cost.`);
   };
 
   const updateSlot = (index: number, patch: Partial<FilamentSlotUsage>) => {
@@ -439,35 +396,39 @@ export default function CalculatorScreen() {
     });
   };
 
+  const finishLock = useRef(false);
   const handleLogCompletedBatch = () => {
     if (!requireFeature('spoolDepletion')) return;
+    if (pending.length > 0) {
+      Alert.alert('Not ready', 'Finish the items in the box at the top first, so the filament taken off your spools is right.');
+      return;
+    }
+    if (finishLock.current) return;
     const batchQty = Math.max(1, quote.plateQuantity);
     const deductions = currentQuote.filamentSlots.map((slot) => ({
       spoolId: slot.spoolId,
-      grams:
-        (slot.modelGramsPerUnit + slot.supportGramsPerUnit) * batchQty +
-        slot.purgeGramsPerPlate,
+      grams: (slot.modelGramsPerUnit + slot.supportGramsPerUnit) * batchQty + slot.purgeGramsPerPlate,
     }));
-
-    logCompletedBatch(
-      {
-        productName: currentQuote.productName,
-        sku: currentQuote.sku,
-        marketplaceName: pricing.marketplace.shortName,
-        unitsSold: batchQty,
-        totalGramsDeducted: Math.round(analysis.activeUnit.totalGramsForPlate),
-        grossRevenue: Number(pricing.plateTotalRevenue.toFixed(2)),
-        platformFees: Number(pricing.plateTotalFees.toFixed(2)),
-        productionCost: Number(pricing.plateTotalCost.toFixed(2)),
-        netProfit: Number(pricing.plateTotalNetProfit.toFixed(2)),
-      },
-      deductions
-    );
-
-    showToast(
-      `✓ Logged batch of ${batchQty} (${Math.round(
-        analysis.activeUnit.totalGramsForPlate
-      )}g deducted from spools, +$${pricing.plateTotalNetProfit.toFixed(2)} estimated profit logged)`
+    const entry = productionEntry({
+      productName: currentQuote.productName, sku: currentQuote.sku, marketplaceName: pricing.marketplace.shortName,
+      units: batchQty, deductions, plateCost: pricing.plateTotalCost,
+    });
+    Alert.alert(
+      'Finish this plate?',
+      `This takes ${entry.totalGramsDeducted} g off your spools. It records the plate as made. It does not record a sale. You can delete it from Studio to put the filament back.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Finish plate',
+          onPress: () => {
+            if (finishLock.current) return;
+            finishLock.current = true;
+            setTimeout(() => { finishLock.current = false; }, 4000);
+            logCompletedBatch(entry, deductions);
+            showToast(`Plate finished: ${entry.totalGramsDeducted} g taken off your spools. No sale recorded.`);
+          },
+        },
+      ]
     );
   };
 
@@ -554,7 +515,31 @@ export default function CalculatorScreen() {
         </View>
       ) : null}
 
-      {/* HERO 3-TIER PRICE OUTPUT CARD */}
+      {pending.length > 0 ? (
+        <View style={[styles.heroPanel, { padding: 16, gap: 8 }]}>
+          <Text style={styles.heroProductName}>Not priced yet</Text>
+          <Text style={{ color: '#CBD5E1', fontSize: 14 }}>Finish these before this counts as a cost:</Text>
+          {pending.map((c) => (<Text key={c} style={{ color: '#FBBF24', fontSize: 14 }}>{pendingText(c)}</Text>))}
+          {pending.includes('printer') && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {printers.map((p) => (
+                <Pressable key={p.id} onPress={() => updateCurrentQuote({ printerId: p.id })} style={styles.batchChip}>
+                  <Text style={styles.batchChipText}>{p.name}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          {currentQuote.assumptionsPending && (
+            <>
+              {(currentQuote.importAssumptions ?? []).map((t) => (<Text key={t} style={{ color: '#94A3B8', fontSize: 13 }}>{t}</Text>))}
+              <Pressable onPress={() => updateCurrentQuote({ assumptionsPending: false })} style={[styles.heroActionBtn, styles.heroActionBtnPrimary]}>
+                <Text style={styles.heroActionBtnPrimaryText}>These assumptions are right</Text>
+              </Pressable>
+            </>
+          )}
+          <Text style={{ color: '#94A3B8', fontSize: 12 }}>Spools, print time and weight are set in the sections below.</Text>
+        </View>
+      ) : (
       <View style={styles.heroPanel}>
         <View style={styles.heroHeaderRow}>
           <View style={{ flex: 1 }}>
@@ -565,7 +550,7 @@ export default function CalculatorScreen() {
             <Text style={styles.heroProductName}>{currentQuote.productName}</Text>
           </View>
           <View style={styles.trueCostBadge}>
-            <Text style={styles.trueCostLabel}>TRUE LANDED COST</Text>
+            <Text style={styles.trueCostLabel}>COST PER UNIT</Text>
             <Text style={styles.trueCostValue}>${u.trueUnitCost.toFixed(2)}/ea</Text>
             <Text style={styles.trueCostSub}>
               Hard cash cost: ${u.hardOutOfPocketCost.toFixed(2)}
@@ -730,11 +715,12 @@ export default function CalculatorScreen() {
             style={[styles.heroActionBtn, styles.heroActionBtnPrimary]}
           >
             <Text style={styles.heroActionBtnPrimaryText}>
-              ✅ Finish Plate ({u.batchSize}x) & Deduct Spools
+              Finish plate ({u.batchSize}x) and deduct spools
             </Text>
           </Pressable>
         </View>
       </View>
+      )}
 
       {/* Main Responsive Two-Column Grid */}
       <View style={[styles.columnsContainer, isWide && styles.columnsContainerWide]}>
@@ -759,6 +745,10 @@ export default function CalculatorScreen() {
                   <Pressable
                     key={qty}
                     onPress={() => {
+                      if (qty > 1 && currentQuote.sliceReceiptId) {
+                        Alert.alert('Sliced plate', 'This job came from a sliced plate, so it is one plate, not one unit. To compare a different plate size, slice that plate and import it.');
+                        return;
+                      }
                       if (qty > 1 && !hasBatchOptimizer && !requireFeature('amsBatchOptimizer')) return;
                       updateCurrentQuote({ plateQuantity: qty });
                     }}
@@ -878,7 +868,7 @@ export default function CalculatorScreen() {
                               selected && styles.spoolChipTextSelected,
                             ]}
                           >
-                            {sp.colorName} (${sp.spoolPrice}/kg • {sp.remainingGrams}g left)
+                            {sp.colorName} (${sp.spoolWeightGrams > 0 ? ((sp.spoolPrice / sp.spoolWeightGrams) * 1000).toFixed(2) : '?'}/kg, {sp.remainingGrams} g left)
                           </Text>
                         </Pressable>
                       );

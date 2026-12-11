@@ -116,6 +116,11 @@ export interface PrintQuoteInput {
   etsyOffsiteAdsEnabled: boolean;
   shippingChargedToBuyer: number;
   shippingActualCost: number;
+
+  /** Set by a file import. The person must confirm the shop assumptions before the result is called a cost. */
+  assumptionsPending?: boolean;
+  /** Plain lines naming each assumption an import carried in. */
+  importAssumptions?: string[];
 }
 
 export interface UnitCostBreakdown {
@@ -150,6 +155,8 @@ export interface UnitCostBreakdown {
   scrapBufferCost: number;
   /** True landed production cost per unit including labor, machine, filament, BOM, and scrap */
   trueUnitCost: number;
+  /** Slot numbers that have grams but no known spool price. Their cost is left out, never guessed. */
+  unpricedSlots: number[];
   /** Hard out-of-pocket material + machine + packaging cost (excluding owner labor) */
   hardOutOfPocketCost: number;
 }
@@ -171,13 +178,12 @@ export interface FullPricingAnalysis {
   }>;
 }
 
-export function getSpoolCostPerGram(spool?: FilamentSpool, overridePerKg?: number): number {
+/** Dollars per gram, or null when the spool is unknown. No default price is ever invented. */
+export function getSpoolCostPerGram(spool?: FilamentSpool, overridePerKg?: number): number | null {
   if (typeof overridePerKg === 'number' && overridePerKg > 0) {
     return overridePerKg / 1000;
   }
-  if (!spool || spool.spoolWeightGrams <= 0) {
-    return 0.022; // Default $22/kg
-  }
+  if (!spool || !(spool.spoolWeightGrams > 0) || !(spool.spoolPrice >= 0)) return null;
   return spool.spoolPrice / spool.spoolWeightGrams;
 }
 
@@ -197,10 +203,15 @@ export function calculateUnitBreakdown(
   let modelFilamentCost = 0;
   let supportFilamentCost = 0;
   let purgeFilamentCost = 0;
+  const unpricedSlots: number[] = [];
 
   for (const slot of input.filamentSlots) {
     const spool = spoolMap.get(slot.spoolId);
-    const costPerGram = getSpoolCostPerGram(spool, slot.costPerKgOverride);
+    const known = getSpoolCostPerGram(spool, slot.costPerKgOverride);
+    const costPerGram = known ?? 0;
+    if (known === null && ((slot.modelGramsPerUnit || 0) > 0 || (slot.supportGramsPerUnit || 0) > 0 || (slot.purgeGramsPerPlate || 0) > 0)) {
+      unpricedSlots.push(slot.slotIndex);
+    }
 
     const mGrams = Math.max(0, slot.modelGramsPerUnit || 0);
     const sGrams = Math.max(0, slot.supportGramsPerUnit || 0);
@@ -294,6 +305,7 @@ export function calculateUnitBreakdown(
     subtotalBeforeScrap,
     scrapBufferCost,
     trueUnitCost,
+    unpricedSlots,
     hardOutOfPocketCost,
   };
 }

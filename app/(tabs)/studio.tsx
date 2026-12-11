@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   Platform,
+  TextInput,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,6 +19,7 @@ import {
 } from '../../src/engine/marketplaceFees';
 import { generateMarketplaceListingCopy } from '../../src/services/listingGenerator';
 import { useEntitlement } from '../../src/services/EntitlementProvider';
+import { ledgerTotals as computeTotals, productionEntry, saleEntry } from '../../src/records/ledger';
 import { canUse } from '../../src/services/tierGates';
 
 export default function StudioScreen() {
@@ -28,6 +31,7 @@ export default function StudioScreen() {
     spools,
     completedJobs,
     logCompletedBatch,
+    removeCompletedJob,
     resetDemoData,
   } = useLayerCost();
 
@@ -58,27 +62,7 @@ export default function StudioScreen() {
     [currentQuote, threeTier, spools]
   );
 
-  const ledgerTotals = useMemo(() => {
-    return completedJobs.reduce(
-      (acc, job) => {
-        acc.grossRevenue += job.grossRevenue;
-        acc.platformFees += job.platformFees;
-        acc.productionCost += job.productionCost;
-        acc.netProfit += job.netProfit;
-        acc.totalGrams += job.totalGramsDeducted;
-        acc.totalUnits += job.unitsSold;
-        return acc;
-      },
-      {
-        grossRevenue: 0,
-        platformFees: 0,
-        productionCost: 0,
-        netProfit: 0,
-        totalGrams: 0,
-        totalUnits: 0,
-      }
-    );
-  }, [completedJobs]);
+  const ledgerTotals = useMemo(() => computeTotals(completedJobs), [completedJobs]);
 
   const handleCopy = async (label: string, text: string) => {
     try {
@@ -92,42 +76,81 @@ export default function StudioScreen() {
     setTimeout(() => setCopiedField(null), 2200);
   };
 
+  const finishLock = useRef(false);
+  const [saleUnits, setSaleUnits] = useState('1');
+  const [saleGross, setSaleGross] = useState('');
+  const [saleFees, setSaleFees] = useState('');
+
   const handleCompleteCurrentBatch = () => {
     if (!requireFeature('spoolDepletion')) return;
+    if (currentQuote.assumptionsPending || currentQuote.filamentSlots.some((sl) => !sl.spoolId)) {
+      Alert.alert('Not ready', 'Open the calculator and finish the items listed there first, so the filament taken off your spools is right.');
+      return;
+    }
+    if (finishLock.current) return;
     const qty = Math.max(1, currentQuote.plateQuantity);
     const preset = getMarketplacePreset(currentQuote.marketplaceId);
-    const unitEval = threeTier.retailEvaluation;
-
     const deductions = currentQuote.filamentSlots.map((slot) => ({
       spoolId: slot.spoolId,
-      grams: Math.round(
-        (slot.modelGramsPerUnit + slot.supportGramsPerUnit) * qty + slot.purgeGramsPerPlate
-      ),
+      grams: (slot.modelGramsPerUnit + slot.supportGramsPerUnit) * qty + slot.purgeGramsPerPlate,
     }));
-
-    const totalGramsDeducted = deductions.reduce((sum, d) => sum + d.grams, 0);
-
-    logCompletedBatch(
-      {
-        productName: currentQuote.productName,
-        sku: currentQuote.sku,
-        marketplaceName: preset.shortName,
-        unitsSold: qty,
-        totalGramsDeducted,
-        grossRevenue: Number((unitEval.listingPrice * qty).toFixed(2)),
-        platformFees: Number((unitEval.totalPlatformFees * qty).toFixed(2)),
-        productionCost: Number((unitEval.trueUnitCost * qty).toFixed(2)),
-        netProfit: Number((unitEval.netProfit * qty).toFixed(2)),
-      },
-      deductions
+    const entry = productionEntry({
+      productName: currentQuote.productName, sku: currentQuote.sku, marketplaceName: preset.shortName,
+      units: qty, deductions, plateCost: threeTier.plateTotalCost,
+    });
+    Alert.alert(
+      'Finish this plate?',
+      `This takes ${entry.totalGramsDeducted} g off your spools and records the plate as made. It does not record a sale.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Finish plate',
+          onPress: () => {
+            if (finishLock.current) return;
+            finishLock.current = true;
+            setTimeout(() => { finishLock.current = false; }, 4000);
+            logCompletedBatch(entry, deductions);
+            setBatchLoggedBanner(`Plate finished: ${entry.totalGramsDeducted} g taken off your spools. No sale recorded.`);
+            setTimeout(() => setBatchLoggedBanner(null), 4000);
+          },
+        },
+      ]
     );
+  };
 
-    setBatchLoggedBanner(
-      `Logged ${qty}x "${currentQuote.productName}" (+$${(unitEval.netProfit * qty).toFixed(
-        2
-      )} Net Profit) & deducted ${totalGramsDeducted}g from spools!`
+  const handleRecordSale = () => {
+    const unitCost = threeTier.retailEvaluation.trueUnitCost;
+    const e = saleEntry({
+      productName: currentQuote.productName, sku: currentQuote.sku,
+      marketplaceName: getMarketplacePreset(currentQuote.marketplaceId).shortName,
+      units: Number(saleUnits), gross: Number(saleGross.replace(',', '.')), fees: Number((saleFees || '0').replace(',', '.')), unitCost,
+    });
+    if ('error' in e) { Alert.alert('Check the sale', e.error); return; }
+    Alert.alert(
+      'Record this sale?',
+      `${e.unitsSold} x ${e.productName}. You received $${e.grossRevenue.toFixed(2)}, fees $${e.platformFees.toFixed(2)}, estimated cost $${e.productionCost.toFixed(2)}. You can delete it later.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Record sale',
+          onPress: () => {
+            if (finishLock.current) return;
+            finishLock.current = true;
+            setTimeout(() => { finishLock.current = false; }, 2500);
+            logCompletedBatch(e, []);
+            setSaleGross(''); setSaleFees(''); setSaleUnits('1');
+          },
+        },
+      ]
     );
-    setTimeout(() => setBatchLoggedBanner(null), 4000);
+  };
+
+  const confirmDelete = (id: string, isProduction: boolean) => {
+    Alert.alert(
+      'Delete this entry?',
+      isProduction ? 'The filament it took off your spools goes back on them.' : 'This removes the sale from your totals.',
+      [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => removeCompletedJob(id) }]
+    );
   };
 
   return (
@@ -139,7 +162,7 @@ export default function StudioScreen() {
             <Text style={styles.heroBadgeText}>✨ LAYERCOST STUDIO PASS</Text>
           </View>
           <Text style={styles.heroPriceTag}>
-            {membershipTier === 'studio'
+            {effectiveTier === 'studio'
               ? 'Studio Pass active'
               : 'Not active: Studio Pass unlocks this screen'}
           </Text>
@@ -150,7 +173,7 @@ export default function StudioScreen() {
         <Text style={styles.heroDesc}>
           Designed for active Etsy, Whatnot & Craft Show 3D print shops that want 1-tap inventory deduction and instant SEO listing copy.
         </Text>
-        {membershipTier !== 'studio' && (
+        {effectiveTier !== 'studio' && (
           <TouchableOpacity
             style={styles.unlockBtn}
             onPress={openPaywall}
@@ -166,9 +189,9 @@ export default function StudioScreen() {
       <View style={styles.card}>
         <View style={styles.sectionHeaderRow}>
           <View>
-            <Text style={styles.sectionTitle}>1-Tap Print Batch Completion</Text>
+            <Text style={styles.sectionTitle}>Finish a Plate</Text>
             <Text style={styles.sectionSub}>
-              Deducts model + support + AMS purge grams from your active spools and adds an estimated profit entry to your profit log.
+              Takes this plate's filament off your spools and records the plate as made. A sale is recorded separately, with the amount you actually received.
             </Text>
           </View>
         </View>
@@ -188,7 +211,7 @@ export default function StudioScreen() {
             style={styles.logBatchBtn}
             onPress={handleCompleteCurrentBatch}
           >
-            <Text style={styles.logBatchBtnText}>✓ Log Batch & Deduct Spools</Text>
+            <Text style={styles.logBatchBtnText}>Finish plate and deduct spools</Text>
           </TouchableOpacity>
         </View>
 
@@ -203,13 +226,13 @@ export default function StudioScreen() {
       <View style={styles.card}>
         <View style={styles.sectionHeaderRow}>
           <View>
-            <Text style={styles.sectionTitle}>Print Shop Profit Log</Text>
+            <Text style={styles.sectionTitle}>Plates and Sales</Text>
             <Text style={styles.sectionSub}>
-              Track year-to-date gross sales, platform fee deductions, COGS, and filament consumed.
+              Plates you finished and sales you confirmed. Nothing here is a sample.
             </Text>
           </View>
           <TouchableOpacity style={styles.resetBtn} onPress={() => confirmReset(resetDemoData)}>
-            <Text style={styles.resetBtnText}>↻ Reset Demo</Text>
+            <Text style={styles.resetBtnText}>Reset all data</Text>
           </TouchableOpacity>
         </View>
 
@@ -219,56 +242,77 @@ export default function StudioScreen() {
           <View style={styles.kpiBox}>
             <Text style={styles.kpiLabel}>Gross Revenue</Text>
             <Text style={styles.kpiValue}>${ledgerTotals.grossRevenue.toFixed(2)}</Text>
-            <Text style={styles.kpiSub}>{ledgerTotals.totalUnits} units sold</Text>
+            <Text style={styles.kpiSub}>{ledgerTotals.unitsSold} units sold</Text>
           </View>
           <View style={styles.kpiBox}>
             <Text style={styles.kpiLabel}>Marketplace Fees</Text>
             <Text style={[styles.kpiValue, { color: '#F59E0B' }]}>
               -${ledgerTotals.platformFees.toFixed(2)}
             </Text>
-            <Text style={styles.kpiSub}>Estimated from quotes</Text>
+            <Text style={styles.kpiSub}>Entered by you</Text>
           </View>
           <View style={styles.kpiBox}>
-            <Text style={styles.kpiLabel}>Production COGS</Text>
+            <Text style={styles.kpiLabel}>Plates finished</Text>
             <Text style={[styles.kpiValue, { color: '#38BDF8' }]}>
               -${ledgerTotals.productionCost.toFixed(2)}
             </Text>
             <Text style={styles.kpiSub}>
-              {(ledgerTotals.totalGrams / 1000).toFixed(2)} kg filament used
+              {ledgerTotals.platesFinished} plates, {(ledgerTotals.gramsUsed / 1000).toFixed(2)} kg
             </Text>
           </View>
           <View style={[styles.kpiBox, styles.kpiBoxHighlight]}>
-            <Text style={styles.kpiLabel}>Net Take-Home Profit</Text>
+            <Text style={styles.kpiLabel}>Net on sold units</Text>
             <Text style={[styles.kpiValue, { color: '#10B981' }]}>
-              ${ledgerTotals.netProfit.toFixed(2)}
+              {ledgerTotals.netOnSales < 0 ? '-' : ''}${Math.abs(ledgerTotals.netOnSales).toFixed(2)}
             </Text>
             <Text style={styles.kpiSub}>Estimate, not tax advice</Text>
           </View>
         </View>
 
+        <View style={{ marginTop: 12, gap: 8 }}>
+          <Text style={styles.sectionTitle}>Record a sale</Text>
+          <Text style={styles.sectionSub}>For {currentQuote.productName}. Enter what you really received.</Text>
+          <TextInput value={saleUnits} onChangeText={setSaleUnits} keyboardType="number-pad" placeholder="Units sold" placeholderTextColor="#64748B" style={styles.saleInput} />
+          <TextInput value={saleGross} onChangeText={setSaleGross} keyboardType="decimal-pad" placeholder="Amount received, $" placeholderTextColor="#64748B" style={styles.saleInput} />
+          <TextInput value={saleFees} onChangeText={setSaleFees} keyboardType="decimal-pad" placeholder="Fees paid, $ (optional)" placeholderTextColor="#64748B" style={styles.saleInput} />
+          <TouchableOpacity style={styles.logBatchBtn} onPress={handleRecordSale}>
+            <Text style={styles.logBatchBtnText}>Review and record sale</Text>
+          </TouchableOpacity>
+        </View>
+
+        {completedJobs.length === 0 ? (
+          <Text style={[styles.sectionSub, { marginTop: 12 }]}>Nothing recorded yet.</Text>
+        ) : null}
         {completedJobs.map((job) => (
           <View key={job.id} style={styles.jobRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.jobTitle}>
-                {job.unitsSold}x {job.productName}
+                {job.kind === 'production' ? 'Plate finished: ' : `Sale: ${job.unitsSold} x `}{job.productName}
               </Text>
               <Text style={styles.jobSub}>
-                {new Date(job.dateIso).toLocaleDateString()} • {job.marketplaceName} •{' '}
-                {job.totalGramsDeducted}g deducted • Gross ${job.grossRevenue.toFixed(2)}
+                {new Date(job.dateIso).toLocaleDateString()} | {job.marketplaceName}
+                {job.kind === 'production' ? ` | ${job.totalGramsDeducted} g deducted` : ` | Received $${job.grossRevenue.toFixed(2)}`}
               </Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={styles.jobProfit}>+${job.netProfit.toFixed(2)} net</Text>
-              <Text style={styles.jobFeeSub}>
-                Fees: ${job.platformFees.toFixed(2)} | COGS: ${job.productionCost.toFixed(2)}
-              </Text>
+              {job.kind === 'production' ? (
+                <Text style={styles.jobFeeSub}>Cost ${job.productionCost.toFixed(2)}</Text>
+              ) : (
+                <>
+                  <Text style={styles.jobProfit}>{job.netProfit < 0 ? '-' : ''}${Math.abs(job.netProfit).toFixed(2)} net</Text>
+                  <Text style={styles.jobFeeSub}>Fees ${job.platformFees.toFixed(2)} | Cost ${job.productionCost.toFixed(2)}</Text>
+                </>
+              )}
+              <TouchableOpacity onPress={() => confirmDelete(job.id, job.kind === 'production')}>
+                <Text style={{ color: '#F87171', fontSize: 12, marginTop: 4 }}>Delete</Text>
+              </TouchableOpacity>
             </View>
           </View>
         ))}
           </>
         ) : (
           <Text style={styles.sectionSub}>
-            The Profit Log is part of Studio Pass. Your logged jobs stay saved on this device and show again when Studio Pass is active.
+            Plates and Sales are part of Studio Pass. Your logged jobs stay saved on this device and show again when Studio Pass is active.
           </Text>
         )}
       </View>
@@ -365,6 +409,7 @@ export default function StudioScreen() {
 }
 
 const styles = StyleSheet.create({
+  saleInput: { backgroundColor: '#0F172A', borderColor: '#334155', borderWidth: 1, borderRadius: 8, color: '#F8FAFC', padding: 10 },
   container: {
     flex: 1,
     backgroundColor: '#090D16',

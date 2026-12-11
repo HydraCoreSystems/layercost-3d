@@ -1,0 +1,156 @@
+// The import to quote seam. Pure, so it can be tested without a screen.
+// An import starts a clean job. It never inherits the previous job's time, grams, printer, spools,
+// hardware, packaging, labor, scrap, shipping, id, SKU or notes. Anything the file did not carry,
+// or that cannot be matched with certainty, is left blank and listed as something to confirm.
+import type { FilamentSlotUsage, FilamentSpool, PrintQuoteInput, PrinterProfile } from './pricingEngine';
+import type { SliceReceipt } from '../records/types';
+
+export type PendingCode = 'assumptions' | 'printer' | 'time' | 'grams' | `spool:${number}`;
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** One printer only when the file's printer name clearly names it. Otherwise null and the person picks. */
+export function matchPrinter(name: string | null, printers: PrinterProfile[]): PrinterProfile | null {
+  if (!name) return null;
+  const n = ` ${norm(name)} `;
+  const hits = printers.filter((p) => {
+    const pn = norm(p.name);
+    return pn.length > 0 && (n.includes(` ${pn} `) || ` ${pn} `.includes(n));
+  });
+  return hits.length === 1 ? hits[0] : null;
+}
+
+/** A spool matches only when its material is exactly the file's material and no other spool is. */
+export function matchSpool(material: string | null, spools: FilamentSpool[]): FilamentSpool | null {
+  if (!material) return null;
+  const m = norm(material);
+  const hits = spools.filter((sp) => norm(String(sp.material)) === m);
+  return hits.length === 1 ? hits[0] : null;
+}
+
+export interface ImportBuild {
+  quote: PrintQuoteInput;
+  notes: string[];
+}
+
+/** What an import carried, from a file receipt or from labeled pasted text. */
+export interface ImportInput {
+  fileName: string;
+  receiptId?: string;
+  printerName: string | null;
+  printSeconds: number | null;
+  /** Per filament grams as the source stated them. */
+  slots: Array<{ material: string | null; grams: number | null }>;
+  /** Grams the source listed on top of the slots (labeled flush or tower in pasted text). Null when the slots already hold them. */
+  separatePurgeGrams: number | null;
+  separateSupportGrams: number | null;
+  /** Wipe tower grams already inside the slot totals, said in a note only. */
+  includedTowerGrams: number | null;
+}
+
+export function inputFromReceipt(r: SliceReceipt): ImportInput {
+  const slots = r.slots.length
+    ? r.slots.map((s) => ({ material: s.material.value ?? null, grams: s.grams.value ?? null }))
+    : r.totalGrams.value !== null ? [{ material: null, grams: r.totalGrams.value }] : [];
+  return { fileName: r.file.name, receiptId: r.id, printerName: r.printer.value ?? null, printSeconds: r.printSeconds.value ?? null, slots, separatePurgeGrams: null, separateSupportGrams: null, includedTowerGrams: r.purgeGrams.value ?? null };
+}
+
+export function buildImportedQuote(src: SliceReceipt | ImportInput, ctx: {
+  printers: PrinterProfile[]; spools: FilamentSpool[]; prior: PrintQuoteInput; newId: string;
+}): ImportBuild {
+  const input: ImportInput = 'file' in src ? inputFromReceipt(src) : src;
+  const { prior } = ctx;
+  const notes: string[] = [];
+  const printer = matchPrinter(input.printerName, ctx.printers);
+  const slotsIn = input.slots;
+  // Slot grams are the slicer's own per filament totals. They already contain each slot's share of
+  // the wipe tower, so the tower is never added a second time.
+  const slots: FilamentSlotUsage[] = slotsIn.map((sl, i) => {
+    const sp = matchSpool(sl.material, ctx.spools);
+    return {
+      slotIndex: i + 1,
+      spoolId: sp ? sp.id : '',
+      label: sl.material ?? undefined,
+      modelGramsPerUnit: sl.grams ?? 0,
+      supportGramsPerUnit: i === 0 ? input.separateSupportGrams ?? 0 : 0,
+      purgeGramsPerPlate: i === 0 ? input.separatePurgeGrams ?? 0 : 0,
+    };
+  });
+  if (slots.length === 0) slots.push({ slotIndex: 1, spoolId: '', modelGramsPerUnit: 0, supportGramsPerUnit: 0, purgeGramsPerPlate: 0 });
+  if (input.includedTowerGrams !== null) {
+    notes.push(`The slot weights already include ${input.includedTowerGrams} g of wipe tower, so it is not added again.`);
+  }
+
+  const secs = input.printSeconds;
+  const mins = secs === null ? 0 : Math.round(secs / 60);
+
+  const assumptions = [
+    `Electricity rate ${prior.electricityRatePerKwh} per kWh, from your last quote`,
+    `Labor rate ${prior.laborRatePerHour} per hour, from your last quote`,
+    `Pricing mode ${prior.pricingMode} and marketplace ${prior.marketplaceId}, from your last quote`,
+    'No hardware, packaging, hands on minutes, bed warmup, color swap time, scrap allowance or shipping. Add any that apply.',
+  ];
+
+  const quote: PrintQuoteInput = {
+    id: ctx.newId,
+    sliceReceiptId: input.receiptId,
+    productName: input.fileName.replace(/\.(gcode|gco|g|3mf)$/i, '').replace(/[_-]+/g, ' ').trim() || 'Imported job',
+    sku: '',
+    category: '',
+    notes: undefined,
+    printerId: printer ? printer.id : prior.printerId,
+    electricityRatePerKwh: prior.electricityRatePerKwh,
+    printHoursPerUnit: Math.floor(mins / 60),
+    printMinutesPerUnit: mins % 60,
+    plateWarmupMinutes: 0,
+    plateColorSwapMinutes: 0,
+    plateQuantity: 1,
+    filamentSlots: slots,
+    bomItems: [],
+    packagingCostPerUnit: 0,
+    prepMinutesPerPlate: 0,
+    postProcessMinutesPerUnit: 0,
+    laborRatePerHour: prior.laborRatePerHour,
+    scrapRatePercent: 0,
+    pricingMode: prior.pricingMode,
+    wholesaleMultiplier: prior.wholesaleMultiplier,
+    retailMultiplier: prior.retailMultiplier,
+    targetNetProfitPerUnit: prior.targetNetProfitPerUnit,
+    targetMarginPercent: prior.targetMarginPercent,
+    customRetailPrice: prior.customRetailPrice,
+    marketplaceId: prior.marketplaceId,
+    etsyOffsiteAdsEnabled: false,
+    shippingChargedToBuyer: 0,
+    shippingActualCost: 0,
+    assumptionsPending: true,
+    importAssumptions: assumptions,
+  };
+  return { quote, notes };
+}
+
+/** What still blocks calling a quote a cost. Derived live, so a deleted spool or printer shows up too. */
+export function pendingFor(q: PrintQuoteInput, printers: PrinterProfile[], spools: FilamentSpool[]): PendingCode[] {
+  const out: PendingCode[] = [];
+  if (q.assumptionsPending) out.push('assumptions');
+  const printerOk = printers.some((p) => p.id === q.printerId);
+  if (!printerOk) out.push('printer');
+  // An imported plate must carry its own time and grams. A typed quote may be typed as zero.
+  if (q.sliceReceiptId || q.importAssumptions) {
+    if ((q.printHoursPerUnit || 0) * 60 + (q.printMinutesPerUnit || 0) <= 0) out.push('time');
+    const grams = q.filamentSlots.reduce((a, s) => a + (s.modelGramsPerUnit || 0) + (s.supportGramsPerUnit || 0) + (s.purgeGramsPerPlate || 0), 0);
+    if (grams <= 0) out.push('grams');
+  }
+  for (const s of q.filamentSlots) {
+    const has = (s.modelGramsPerUnit || 0) + (s.supportGramsPerUnit || 0) + (s.purgeGramsPerPlate || 0) > 0;
+    if (has && !s.costPerKgOverride && !spools.some((sp) => sp.id === s.spoolId)) out.push(`spool:${s.slotIndex}`);
+  }
+  return out;
+}
+
+export const PENDING_TEXT: Record<string, string> = {
+  assumptions: 'Check the shop assumptions below',
+  printer: 'Choose the printer for this job',
+  time: 'Enter the print time',
+  grams: 'Enter the filament weight',
+};
+export const pendingText = (c: PendingCode) => (c.startsWith('spool:') ? `Choose the spool for slot ${c.slice(6)}` : PENDING_TEXT[c]);

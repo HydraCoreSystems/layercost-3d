@@ -1,3 +1,4 @@
+import { withoutSeededSamples, restoreDeductions, isDuplicateTap } from '../records/ledger';
 import { claimFreeJob, effectiveTier as computeEffectiveTier, startTrial as startTrialRule, type OutcomeEntry, type PerkState } from '../perks/perks';
 import { CURRENT_SCHEMA_VERSION, emptyExtras, migrateSave, readExtras, type SaveExtras } from '../records/migrations';
 import type { JobLedgerEntry, MachineRecord, SliceReceipt, SpoolRecord } from '../records/types';
@@ -61,6 +62,8 @@ export interface CompletedPrintJob {
   platformFees: number;
   productionCost: number;
   netProfit: number;
+  kind?: 'production' | 'sale';
+  deductions?: Array<{ spoolId: string; grams: number }>;
 }
 
 export const DEFAULT_PRINTERS: PrinterProfile[] = [
@@ -395,34 +398,8 @@ export const DEFAULT_CATALOG: PrintQuoteInput[] = [
   },
 ];
 
-export const DEFAULT_COMPLETED_JOBS: CompletedPrintJob[] = [
-  {
-    id: 'job-1',
-    dateIso: '2026-11-05T14:20:00.000Z',
-    productName: 'Mid-Century Ribbed Self-Watering Planter (4")',
-    sku: '3D-PLN-004',
-    marketplaceName: 'Etsy',
-    unitsSold: 4,
-    totalGramsDeducted: 666,
-    grossRevenue: 112.0,
-    platformFees: 12.44,
-    productionCost: 26.8,
-    netProfit: 72.76,
-  },
-  {
-    id: 'job-2',
-    dateIso: '2026-11-06T19:45:00.000Z',
-    productName: 'Articulated Flexi Rubber Duck (3-Color AMS)',
-    sku: '3D-FLX-DUCK',
-    marketplaceName: 'Whatnot',
-    unitsSold: 10,
-    totalGramsDeducted: 466,
-    grossRevenue: 130.0,
-    platformFees: 17.17,
-    productionCost: 28.4,
-    netProfit: 84.43,
-  },
-];
+// A new install has no sales. Sample work is never counted as the person's own.
+export const DEFAULT_COMPLETED_JOBS: CompletedPrintJob[] = [];
 
 const STORAGE_KEY = 'layercost_3d_state_v1';
 
@@ -461,6 +438,7 @@ interface LayerCostContextValue extends PersistedState {
   deleteSpool: (id: string) => void;
   addOrUpdateHardware: (item: HardwareItem) => void;
   deleteHardware: (id: string) => void;
+  removeCompletedJob: (id: string) => void;
   logCompletedBatch: (entry: Omit<CompletedPrintJob, 'id' | 'dateIso'>, slotDeductions: Array<{ spoolId: string; grams: number }>) => void;
   resetDemoData: () => void;
   /** Replaces shop data with a backup the person has already confirmed. Never changes the plan tier. */
@@ -526,7 +504,7 @@ function stateFromSave(save: Record<string, any>): PersistedState {
     hardware: list(save.hardware, DEFAULT_HARDWARE),
     currentQuote: save.currentQuote || DEFAULT_CURRENT_QUOTE,
     catalog: list(save.catalog, DEFAULT_CATALOG),
-    completedJobs: list(save.completedJobs, DEFAULT_COMPLETED_JOBS),
+    completedJobs: withoutSeededSamples(list(save.completedJobs, DEFAULT_COMPLETED_JOBS)),
   };
 }
 
@@ -717,10 +695,11 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
   const logCompletedBatch: LayerCostContextValue['logCompletedBatch'] = (entry, slotDeductions) => {
     const newJob: CompletedPrintJob = {
       ...entry,
-      id: `job-${Date.now()}`,
+      id: `job-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       dateIso: new Date().toISOString(),
     };
     setState((prev) => {
+      if (isDuplicateTap(prev.completedJobs, entry, Date.now())) return prev;
       const deductMap = new Map<string, number>();
       for (const d of slotDeductions) {
         if (d.spoolId && d.grams > 0) {
@@ -739,6 +718,18 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         spools: nextSpools,
         completedJobs: [newJob, ...prev.completedJobs],
+      };
+    });
+  };
+
+  const removeCompletedJob = (id: string) => {
+    setState((prev) => {
+      const job = prev.completedJobs.find((j) => j.id === id);
+      if (!job) return prev;
+      return {
+        ...prev,
+        spools: restoreDeductions(prev.spools, job.deductions),
+        completedJobs: prev.completedJobs.filter((j) => j.id !== id),
       };
     });
   };
@@ -879,6 +870,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
         addOrUpdateHardware,
         deleteHardware,
         logCompletedBatch,
+        removeCompletedJob,
         resetDemoData,
         restoreFromBackupData,
         addSliceReceipt,
