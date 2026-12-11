@@ -415,7 +415,8 @@ export function parseSlicerPreviewText(rawText: string): ParsedSlicerResult {
     }
   }
 
-  const duration = parseDurationString(rawText) || { hours: 1, minutes: 30 };
+  // No time in the pasted text means unknown. Never invent one.
+  const duration = parseDurationString(rawText) || { hours: 0, minutes: 0 };
 
   return {
     sourceType: 'slicer-text',
@@ -435,7 +436,7 @@ export function parseSlicerPreviewText(rawText: string): ParsedSlicerResult {
         usedGrams: Number(modelGrams.toFixed(1)),
       },
     ],
-    summaryNote: `Extracted from slicer scan: ${modelGrams.toFixed(1)}g model, ${purgeGrams.toFixed(1)}g flush/tower, ${duration.hours}h ${duration.minutes}m.`,
+    summaryNote: `Read from pasted text: ${modelGrams.toFixed(1)}g model, ${purgeGrams.toFixed(1)}g flush or tower, ${duration.hours + duration.minutes === 0 ? 'print time not found, enter it' : `${duration.hours}h ${duration.minutes}m`}.`,
   };
 }
 

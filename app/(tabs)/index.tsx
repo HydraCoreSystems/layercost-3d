@@ -23,11 +23,14 @@ import {
   calculateThreeTierPricing,
   MARKETPLACE_PRESETS,
 } from '../../src/engine/marketplaceFees';
+import { parseSlicerPreviewText, type ParsedSlicerResult } from '../../src/engine/slicerParser';
 import {
-  parse3mfArchive,
-  parseGcodeContent,
-  parseSlicerPreviewText,
-} from '../../src/engine/slicerParser';
+  REFUSAL_TEXT,
+  profitPerPrinterHour,
+  quoteNumbersFromReceipt,
+  receiptFromFile,
+} from '../../src/engine/sliceReceipt';
+import type { SliceReceipt } from '../../src/records/types';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
 import { exportSingleQuotePdf } from '../../src/services/pdfExport';
 import { useEntitlement } from '../../src/services/EntitlementProvider';
@@ -121,6 +124,7 @@ export default function CalculatorScreen() {
     saveCurrentToCatalog,
     loadCatalogItemIntoCalculator,
     logCompletedBatch,
+    addSliceReceipt,
   } = useLayerCost();
   const { openPaywall, requireFeature } = useEntitlement();
 
@@ -155,11 +159,19 @@ export default function CalculatorScreen() {
     [analysis.activeUnit, quote]
   );
 
+  // Retail tier profit for the whole plate over the plate's real minutes. Null when time is unknown.
+  const plateMinutes =
+    Math.max(1, quote.plateQuantity) *
+      (Math.max(0, quote.printHoursPerUnit || 0) * 60 + Math.max(0, quote.printMinutesPerUnit || 0)) +
+    Math.max(0, quote.plateWarmupMinutes || 0) +
+    Math.max(0, quote.plateColorSwapMinutes || 0);
+  const profitPerHour = profitPerPrinterHour(pricing.plateTotalNetProfit, plateMinutes > 0 ? plateMinutes * 60 : null);
+
   const showToast = (msg: string) => {
     setStatusBanner(msg);
     setTimeout(() => {
       setStatusBanner((prev) => (prev === msg ? null : prev));
-    }, 4500);
+    }, msg.length > 140 ? 12000 : 4500);
   };
 
   const handleImportSlicerFile = async () => {
@@ -186,24 +198,70 @@ export default function CalculatorScreen() {
 
       if (!bytes) return;
 
-      if (fileName.toLowerCase().endsWith('.3mf')) {
-        const parsed = parse3mfArchive(bytes, fileName);
-        applyParsedSlicerResult(parsed);
-      } else {
-        const text = new TextDecoder().decode(bytes);
-        const parsed = parseGcodeContent(text, fileName);
-        applyParsedSlicerResult(parsed);
+      const result = receiptFromFile(bytes, fileName);
+      if (!result.ok) {
+        Alert.alert('Slicer Import Notice', REFUSAL_TEXT[result.reason]);
+        return;
       }
+      applySliceReceipt(result.receipt);
     } catch (err: any) {
       Alert.alert(
         'Slicer Import Notice',
-        err?.message || 'Could not parse that file. Try a .3mf or .gcode file.'
+        'LayerCost could not read that file. Try a sliced .3mf or a .gcode file.'
       );
     }
   };
 
+  /**
+   * Puts a Slice Receipt into the quote. Only numbers the file carried go in. Slicer numbers are
+   * for the whole plate, so the quote becomes one plate unit, and each slot's spool is matched
+   * by material only when exactly one spool fits. Anything else stays for the person to confirm.
+   */
+  const applySliceReceipt = (receipt: SliceReceipt) => {
+    const q = quoteNumbersFromReceipt(receipt);
+    if (q.modelGrams === null && q.printSeconds === null) {
+      Alert.alert('Slicer Import Notice', REFUSAL_TEXT.no_usable_numbers);
+      return;
+    }
+    const matchSpool = (material: string | null) => {
+      if (!material) return null;
+      const fits = spools.filter((sp) => sp.material.toUpperCase().includes(material.toUpperCase()));
+      return fits.length === 1 ? fits[0].id : null;
+    };
+    const slots: FilamentSlotUsage[] = (receipt.slots.length
+      ? receipt.slots
+      : [{ slot: 1, material: { value: null, provenance: 'unavailable' as const }, colorHex: { value: null, provenance: 'unavailable' as const }, grams: { value: q.modelGrams, provenance: 'read' as const } }]
+    ).map((sl, idx) => {
+      const matched = matchSpool(sl.material.value);
+      return {
+        slotIndex: idx + 1,
+        spoolId: matched || currentQuote.filamentSlots[idx]?.spoolId || spools[0]?.id || '',
+        modelGramsPerUnit: sl.grams.value ?? 0,
+        supportGramsPerUnit: 0,
+        purgeGramsPerPlate: idx === 0 ? q.purgeGrams ?? 0 : 0,
+      };
+    });
+    const secs = q.printSeconds;
+    const mins = secs === null ? null : Math.round(secs / 60);
+    updateCurrentQuote({
+      productName: receipt.file.name.replace(/\.(gcode|gco|g|3mf)$/i, '').replace(/[_-]+/g, ' ').trim() || currentQuote.productName,
+      plateQuantity: 1,
+      ...(mins === null ? {} : { printHoursPerUnit: Math.floor(mins / 60), printMinutesPerUnit: mins % 60 }),
+      filamentSlots: slots,
+    });
+    addSliceReceipt(receipt);
+    const where = receipt.slicer.name.value ? ` from ${receipt.slicer.name.value}` : '';
+    const missing = [
+      q.printSeconds === null ? 'print time' : null,
+      q.purgeGrams === null && receipt.slots.length > 1 ? 'purge grams' : null,
+    ].filter(Boolean);
+    showToast(
+      `✓ Read${where}: ${q.modelGrams === null ? 'no weight' : `${q.modelGrams.toFixed(1)}g`}${mins === null ? '' : `, ${Math.floor(mins / 60)}h ${mins % 60}m`} for the whole plate (quote set to 1 plate). ${q.basis}${missing.length ? ` Not in the file: ${missing.join(', ')}.` : ''}`
+    );
+  };
+
   const applyParsedSlicerResult = (
-    parsed: ReturnType<typeof parseGcodeContent>
+    parsed: ParsedSlicerResult
   ) => {
     const newSlots: FilamentSlotUsage[] =
       parsed.filaments.length > 0
@@ -227,6 +285,7 @@ export default function CalculatorScreen() {
 
     updateCurrentQuote({
       productName: parsed.productNameSuggestion || currentQuote.productName,
+      plateQuantity: 1,
       printHoursPerUnit: parsed.printHours,
       printMinutesPerUnit: parsed.printMinutes,
       filamentSlots: newSlots,
@@ -439,6 +498,9 @@ export default function CalculatorScreen() {
             <Text style={styles.trueCostSub}>
               Hard cash cost: ${u.hardOutOfPocketCost.toFixed(2)}
             </Text>
+            {profitPerHour !== null ? (
+              <Text style={styles.trueCostSub}>Profit per printer hour: ${profitPerHour.toFixed(2)}</Text>
+            ) : null}
           </View>
         </View>
 
