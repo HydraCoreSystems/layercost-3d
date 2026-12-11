@@ -20,7 +20,7 @@ export interface PlanJob {
   footprintMm: [number, number] | null;
   dueMin: number | null; // minutes from plan start
   priority: number; // lower runs first
-  changeoverMin?: number; // material swap time, default 10
+  changeoverMin?: number; // material swap time in minutes. Zero when the person did not enter one.
 }
 export interface Placement { jobId: string; printerId: string; startMin: number; endMin: number; late: boolean; swapMin: number }
 export interface Unplaced { jobId: string; reason: string }
@@ -48,10 +48,20 @@ export function planBoard(printers: PlanPrinter[], jobs: PlanJob[]): PlanResult 
       if (job.footprintMm && !p.bedMm) return false;
       return true;
     });
-    if (fits.length === 0) { unplaced.push({ jobId: job.id, reason: 'No printer on the board meets this job needs or its size is unknown.' }); continue; }
+    if (fits.length === 0) {
+      const unknown: string[] = [];
+      if (job.needsEnclosure && printers.some((p) => p.enclosed === null)) unknown.push('whether a printer is enclosed');
+      if (job.needsHardened && printers.some((p) => p.nozzleHardened === null)) unknown.push('the nozzle material');
+      if (job.footprintMm && printers.some((p) => !p.bedMm)) unknown.push('the build plate size');
+      const why = unknown.length
+        ? `LayerCost does not know ${unknown.join(' and ')} for some printers, so it will not guess. Add it in the printer record.`
+        : 'No printer on the board meets this job needs.';
+      unplaced.push({ jobId: job.id, reason: why });
+      continue;
+    }
     let best: { p: PlanPrinter; start: number; swap: number; end: number } | null = null;
     for (const p of fits) {
-      const swap = lastMat[p.id] && job.material && lastMat[p.id] !== job.material ? (job.changeoverMin ?? 10) : 0;
+      const swap = lastMat[p.id] && job.material && lastMat[p.id] !== job.material ? (job.changeoverMin ?? 0) : 0;
       const start = free[p.id] + swap;
       const end = start + job.printMinutes;
       if (!best || end < best.end) best = { p, start, swap, end };

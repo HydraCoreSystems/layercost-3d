@@ -27,10 +27,16 @@ describe('planBoard', () => {
   it('rejects a job with an unknown footprint on a printer with unknown bed', () => {
     expect(planBoard([P('a', { bedMm: null })], [J('1')]).unplaced).toHaveLength(1);
   });
-  it('adds a swap and flags late jobs', () => {
-    const r = planBoard([P('a')], [J('1', { material: 'PLA' }), J('2', { material: 'PETG', dueMin: 100, priority: 2 })]);
-    expect(r.placements[1].swapMin).toBe(10);
+  it('adds only the swap time the person entered and flags late jobs', () => {
+    const r = planBoard([P('a')], [J('1', { material: 'PLA' }), J('2', { material: 'PETG', dueMin: 100, priority: 2, changeoverMin: 12 })]);
+    expect(r.placements[1].swapMin).toBe(12);
     expect(r.placements[1].late).toBe(true);
+    const none = planBoard([P('a')], [J('1', { material: 'PLA' }), J('2', { material: 'PETG', priority: 2 })]);
+    expect(none.placements[1].swapMin).toBe(0);
+  });
+  it('says what is unknown instead of refusing without a reason', () => {
+    const r = planBoard([{ ...P('a'), nozzleHardened: null }], [J('1', { needsHardened: true })]);
+    expect(r.unplaced[0].reason).toMatch(/nozzle material/);
   });
   it('orders by priority then due date', () => {
     const r = planBoard([P('a')], [J('late', { priority: 2 }), J('soon', { priority: 1, dueMin: 200 }), J('sooner', { priority: 1, dueMin: 100 })]);
