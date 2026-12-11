@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Up to volume, mode dependent; Essential open, Advanced enclosed; materials version dependent"
     ],
     "facts": {
@@ -61,7 +61,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "350x350x330 with open enclosure option"
     ],
     "facts": {
@@ -107,7 +107,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "500x500x450 with enclosure kit"
     ],
     "facts": {

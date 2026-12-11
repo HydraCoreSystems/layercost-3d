@@ -6,7 +6,7 @@
     "revisionOf": null,
     "revisionNote": null,
     "technology": "fdm",
-    "reviewer": "desk agents, imported by Claude",
+    "reviewer": "desk agents, imported by Claude, follow up by Claude",
     "reviewedOn": "2026-12-10",
     "facts": {
       "buildVolumeMm": {
@@ -15,27 +15,12 @@
           "y": 220,
           "z": 270
         },
-        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
-        "accessed": "2026-12-10"
-      },
-      "hotendMaxC": {
-        "value": 290,
-        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
-        "accessed": "2026-12-10"
-      },
-      "bedMaxC": {
-        "value": 120,
-        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
-        "accessed": "2026-12-10"
-      },
-      "nozzleDefaultMm": {
-        "value": 0.4,
-        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "sourceUrl": "https://www.prusa3d.com/en/product/prusa-core-one/",
         "accessed": "2026-12-10"
       },
       "enclosure": {
-        "value": "enclosed",
-        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-mk4s-3d-printer-3/",
+        "value": "enclosed_heated",
+        "sourceUrl": "https://www.prusa3d.com/en/product/prusa-core-one/",
         "accessed": "2026-12-10"
       }
     }
@@ -49,7 +34,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Standard hotend maximum shown. Maker lists a higher maximum with an optional hotend."
     ],
     "facts": {
@@ -93,7 +78,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Maker page lists conflicting nozzle maxima so that field is left missing."
     ],
     "facts": {
@@ -125,7 +110,7 @@
     "revisionOf": null,
     "revisionNote": null,
     "technology": "fdm",
-    "reviewer": "desk agents, imported by Claude",
+    "reviewer": "desk agents, imported by Claude, follow up by Claude",
     "reviewedOn": "2026-12-10",
     "facts": {
       "buildVolumeMm": {
@@ -134,22 +119,17 @@
           "y": 180,
           "z": 180
         },
-        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
+        "sourceUrl": "https://www.prusa3d.com/en/product/original-prusa-mini-3",
         "accessed": "2026-12-10"
       },
       "hotendMaxC": {
         "value": 280,
-        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
+        "sourceUrl": "https://www.prusa3d.com/3d-printers/994-original-prusa-mini.html",
         "accessed": "2026-12-10"
       },
       "bedMaxC": {
         "value": 100,
-        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
-        "accessed": "2026-12-10"
-      },
-      "nozzleDefaultMm": {
-        "value": 0.4,
-        "sourceUrl": "https://www.prusa3d.com/product/original-prusa-i3-mk3s-10th-anniversary-edition-3d-printer/",
+        "sourceUrl": "https://www.prusa3d.com/3d-printers/994-original-prusa-mini.html",
         "accessed": "2026-12-10"
       }
     }

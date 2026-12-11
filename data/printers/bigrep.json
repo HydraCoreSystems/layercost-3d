@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Page describes ONE.5X; nozzles 0.6/1.0/2.0."
     ],
     "facts": {
@@ -56,7 +56,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Dual extruder volume; nozzles 0.6/1.0."
     ],
     "facts": {
@@ -112,7 +112,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Nozzles 0.6/1.0, no default stated."
     ],
     "facts": {

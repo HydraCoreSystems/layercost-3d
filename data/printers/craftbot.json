@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "All-metal hotend up to 300C on product page."
     ],
     "facts": {
@@ -37,7 +37,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "MK2 spec sheet; total printing area, single head 386x250x250, dual 351x250x250."
     ],
     "facts": {
@@ -88,7 +88,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "MK2 spec sheet; total printing area, single head 386x250x500, dual 351x250x500."
     ],
     "facts": {

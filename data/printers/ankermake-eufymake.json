@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Maker support FAQ build volume; supported nozzle sizes listed but default not asserted."
     ],
     "facts": {
@@ -32,7 +32,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Maker support FAQ build volume only in extracted text."
     ],
     "facts": {

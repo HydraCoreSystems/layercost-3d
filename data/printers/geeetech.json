@@ -186,7 +186,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Official wiki lists optional nozzle diameters, no default captured"
     ],
     "facts": {

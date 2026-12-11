@@ -31,8 +31,8 @@ export interface PrinterModelRecord {
   /** Who checked the record, and when. */
   reviewer: string;
   reviewedOn: string;
-  /** Plain notes the maker page supports, such as delta round bed or dual nozzle volumes. */
-  notes?: string[];
+  /** Desk working notes. Not shown in the app until a person reviews them. */
+  deskNotes?: string[];
   facts: {
     buildVolumeMm?: SourcedFact<{ x: number; y: number; z: number }>;
     hotendMaxC?: SourcedFact<number>;

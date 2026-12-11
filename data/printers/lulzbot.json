@@ -63,7 +63,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Max print volume."
     ],
     "facts": {
@@ -102,7 +102,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Spec table 285 cube; overview also says 280 x 280 x 285 mm."
     ],
     "facts": {

@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Chamber up to 90C."
     ],
     "facts": {
@@ -62,7 +62,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Chamber up to 300C; bed temp not in retrieved spec."
     ],
     "facts": {

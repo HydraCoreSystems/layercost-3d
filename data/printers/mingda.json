@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "FDM, double-gears direct extruder, PEI platform per maker; other specs not in extracted maker text."
     ],
     "facts": {

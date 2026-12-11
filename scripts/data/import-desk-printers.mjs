@@ -39,7 +39,7 @@ for (const d of desk) {
   const rec = {
     id: d.id, brand: d.brand, model: d.model, revisionOf: null, revisionNote: null, technology: 'fdm',
     reviewer: 'desk agents, imported by Claude', reviewedOn: accessed,
-    ...(d.notes ? { notes: [d.notes] } : {}),
+    ...(d.notes ? { deskNotes: [d.notes] } : {}),
     facts,
   };
   const key = slug(d.brand);

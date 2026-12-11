@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "All-metal hotend per maker."
     ],
     "facts": {
@@ -62,7 +62,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Fully enclosed room, CoreXY/Klipper per maker; hot bed 60-120C."
     ],
     "facts": {

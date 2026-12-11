@@ -357,9 +357,9 @@
     "revisionOf": null,
     "revisionNote": null,
     "technology": "fdm",
-    "reviewer": "desk agents, imported by Claude",
+    "reviewer": "desk agents, imported by Claude, follow up by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Coordinator sample check: PA removed, maker compare page lists PLA PETG TPU ABS."
     ],
     "facts": {
@@ -396,6 +396,11 @@
         ],
         "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
         "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
       }
     }
   },
@@ -406,7 +411,7 @@
     "revisionOf": null,
     "revisionNote": null,
     "technology": "fdm",
-    "reviewer": "desk agents, imported by Claude",
+    "reviewer": "desk agents, imported by Claude, follow up by Claude",
     "reviewedOn": "2026-12-10",
     "facts": {
       "buildVolumeMm": {
@@ -447,6 +452,11 @@
           "PA-CF",
           "PET-CF"
         ],
+        "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed",
         "sourceUrl": "https://store.creality.com/uk/blogs/tutorial/creality-k1-vs-k1-max",
         "accessed": "2026-12-10"
       }

@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Maker page conflicts on nozzle temperature (320C high-temp head vs 275C table), so null."
     ],
     "facts": {
@@ -53,7 +53,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Distinct tall model listed on maker VEHO collection with 1000x1000x2000mm in title; detail specs not extracted."
     ],
     "facts": {
@@ -77,7 +77,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Detailed specs not in extracted maker text; 2E variant not counted separately."
     ],
     "facts": {
@@ -101,7 +101,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Maker page conflicts on nozzle temperature (320C/325C high-temp head vs 275C table), so null. PEI/2E variants not counted separately."
     ],
     "facts": {
@@ -146,7 +146,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Distinct tall model listed on maker VEHO collection with 800x800x2000mm in title; detail specs not extracted."
     ],
     "facts": {
@@ -170,7 +170,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Maker page conflicts on nozzle temperature (max 270C vs <=260C), so max_nozzle_c left null."
     ],
     "facts": {

@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Delta; maker specifies round build area Phi320x430mm, so x/y are the 320mm diameter. Filament promotion not counted as a model."
     ],
     "facts": {
@@ -37,7 +37,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Delta; maker specifies round build area Phi260x330mm, so x/y are the 260mm diameter; acrylic+glass enclosure."
     ],
     "facts": {
@@ -96,7 +96,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Delta; maker specifies Phi300x297mm, so x/y are the 300mm round-bed diameter."
     ],
     "facts": {

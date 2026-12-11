@@ -6,7 +6,7 @@
     "revisionOf": null,
     "revisionNote": null,
     "technology": "fdm",
-    "reviewer": "desk agents, imported by Claude",
+    "reviewer": "desk agents, imported by Claude, follow up by Claude",
     "reviewedOn": "2026-12-10",
     "facts": {
       "buildVolumeMm": {
@@ -15,22 +15,37 @@
           "y": 256,
           "z": 256
         },
-        "sourceUrl": "https://us.store.bambulab.com/products/a1",
+        "sourceUrl": "https://bambulab.com/en/a1/tech-specs",
         "accessed": "2026-12-10"
       },
       "hotendMaxC": {
         "value": 300,
-        "sourceUrl": "https://us.store.bambulab.com/products/a1",
+        "sourceUrl": "https://bambulab.com/en/a1/tech-specs",
         "accessed": "2026-12-10"
       },
       "bedMaxC": {
         "value": 100,
-        "sourceUrl": "https://us.store.bambulab.com/products/a1",
+        "sourceUrl": "https://bambulab.com/en/a1/tech-specs",
         "accessed": "2026-12-10"
       },
       "nozzleDefaultMm": {
         "value": 0.4,
-        "sourceUrl": "https://us.store.bambulab.com/products/a1",
+        "sourceUrl": "https://bambulab.com/en/a1/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://bambulab.com/en/a1/tech-specs",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "open",
+        "sourceUrl": "https://bambulab.com/en/support/buying-guide/a1",
         "accessed": "2026-12-10"
       }
     }
@@ -90,7 +105,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Build volume shown is the maker single nozzle volume. Maker also lists dual nozzle and total volumes."
     ],
     "facts": {
@@ -207,7 +222,7 @@
     "revisionOf": null,
     "revisionNote": null,
     "technology": "fdm",
-    "reviewer": "desk agents, imported by Claude",
+    "reviewer": "desk agents, imported by Claude, follow up by Claude",
     "reviewedOn": "2026-12-10",
     "facts": {
       "buildVolumeMm": {
@@ -216,27 +231,22 @@
           "y": 256,
           "z": 256
         },
-        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "sourceUrl": "https://us.store.bambulab.com/products/p1p",
         "accessed": "2026-12-10"
       },
       "hotendMaxC": {
         "value": 300,
-        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "sourceUrl": "https://us.store.bambulab.com/products/p1p",
         "accessed": "2026-12-10"
       },
       "bedMaxC": {
         "value": 100,
-        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "sourceUrl": "https://us.store.bambulab.com/products/p1p",
         "accessed": "2026-12-10"
       },
       "nozzleDefaultMm": {
         "value": 0.4,
-        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
-        "accessed": "2026-12-10"
-      },
-      "enclosure": {
-        "value": "open",
-        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "sourceUrl": "https://us.store.bambulab.com/products/p1p",
         "accessed": "2026-12-10"
       },
       "makerMaterials": {
@@ -251,7 +261,7 @@
           "ABS",
           "ASA"
         ],
-        "sourceUrl": "https://us.store.bambulab.com/products/p1s",
+        "sourceUrl": "https://us.store.bambulab.com/products/p1p",
         "accessed": "2026-12-10"
       }
     }
@@ -384,9 +394,9 @@
     "revisionOf": null,
     "revisionNote": null,
     "technology": "fdm",
-    "reviewer": "desk agents, imported by Claude",
+    "reviewer": "desk agents, imported by Claude, follow up by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Maker lists bed maximum as 110 C at 220 V and 120 C at 110 V."
     ],
     "facts": {
@@ -418,6 +428,16 @@
         "value": "enclosed",
         "sourceUrl": "https://public-cdn.bambulab.com/store/X1-Carbon%20tech%20specs.pdf",
         "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://public-cdn.bambulab.com/store/X1-Carbon%20tech%20specs.pdf",
+        "accessed": "2026-12-10"
       }
     }
   },
@@ -428,9 +448,9 @@
     "revisionOf": null,
     "revisionNote": null,
     "technology": "fdm",
-    "reviewer": "desk agents, imported by Claude",
+    "reviewer": "desk agents, imported by Claude, follow up by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Maker lists bed maximum as 110 C at 220 V and 120 C at 110 V."
     ],
     "facts": {
@@ -450,6 +470,42 @@
       },
       "bedMaxC": {
         "value": 120,
+        "sourceUrl": "https://cdn1.bambulab.com/x1e/spec/X1E%20Spec(EN).pdf",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://cdn1.bambulab.com/x1e/spec/X1E%20Spec(EN).pdf",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDiametersMm": {
+        "value": [
+          0.2,
+          0.4,
+          0.6,
+          0.8
+        ],
+        "sourceUrl": "https://cdn1.bambulab.com/x1e/spec/X1E%20Spec(EN).pdf",
+        "accessed": "2026-12-10"
+      },
+      "enclosure": {
+        "value": "enclosed_heated",
+        "sourceUrl": "https://cdn1.bambulab.com/x1e/spec/X1E%20Spec(EN).pdf",
+        "accessed": "2026-12-10"
+      },
+      "makerMaterials": {
+        "value": [
+          "PLA",
+          "PETG",
+          "TPU",
+          "PVA",
+          "BVOH",
+          "ABS",
+          "ASA",
+          "PC",
+          "PA",
+          "PET"
+        ],
         "sourceUrl": "https://cdn1.bambulab.com/x1e/spec/X1E%20Spec(EN).pdf",
         "accessed": "2026-12-10"
       }

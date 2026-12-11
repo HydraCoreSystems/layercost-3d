@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Build volume listed 25.5 x 20.5 x 20.5 cm."
     ],
     "facts": {
@@ -56,7 +56,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Maker lists full enclosure; temps/nozzle not on page."
     ],
     "facts": {
@@ -104,7 +104,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Nozzle diameters 0.2/0.4/0.6 and 0.5 TPU listed, no default stated."
     ],
     "facts": {
@@ -148,7 +148,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Single extruder volume; dual 335x335x350. HT extruder max 350C per maker; nozzles 0.4/0.5/0.6, no default."
     ],
     "facts": {

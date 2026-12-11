@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Maker manual specifications; temps not in retrieved text."
     ],
     "facts": {
@@ -57,7 +57,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Gen 2 datasheet."
     ],
     "facts": {
@@ -116,7 +116,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "0.4 mm tip included; active heated chamber to 70 C; bed 120 C from maker comparison sheet."
     ],
     "facts": {
@@ -165,7 +165,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Materials from maker Sigma series page."
     ],
     "facts": {

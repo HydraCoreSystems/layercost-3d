@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "400 size only counted once (300/500 sizes not counted as separate models). Included nozzles 0.4 and hardened 0.6, no default stated."
     ],
     "facts": {

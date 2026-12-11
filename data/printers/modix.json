@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "GEN5 single head volume; nozzle temp ambiguity as BIG-60."
     ],
     "facts": {
@@ -42,7 +42,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "GEN5 single head volume."
     ],
     "facts": {
@@ -76,7 +76,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "GEN5 single head volume. Griffin nozzles 0.4/0.6/0.8; hotend rated 500C tested 340C, so max_nozzle left null."
     ],
     "facts": {
@@ -110,7 +110,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "GEN5; enclosure included."
     ],
     "facts": {

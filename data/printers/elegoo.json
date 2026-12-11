@@ -58,7 +58,7 @@
     "revisionOf": null,
     "revisionNote": null,
     "technology": "fdm",
-    "reviewer": "desk agents, imported by Claude",
+    "reviewer": "desk agents, imported by Claude, follow up by Claude",
     "reviewedOn": "2026-12-10",
     "facts": {
       "buildVolumeMm": {
@@ -72,12 +72,17 @@
       },
       "hotendMaxC": {
         "value": 300,
-        "sourceUrl": "https://us.elegoo.com/collections/3d-printing/products/elegoo-neptune-4-fdm-3d-printer",
+        "sourceUrl": "https://download.elegoo.com/06%20FDM%20Printer/02%20ELEGOO%20Neptune%20Series%20Files/Neptune%204/3.%20User%27s%20Guide/1.User%20Manual/NEPTUNE%204%20%20User%20Manual-English-V1.7.pdf",
         "accessed": "2026-12-10"
       },
       "bedMaxC": {
         "value": 110,
-        "sourceUrl": "https://us.elegoo.com/collections/3d-printing/products/elegoo-neptune-4-fdm-3d-printer",
+        "sourceUrl": "https://download.elegoo.com/06%20FDM%20Printer/02%20ELEGOO%20Neptune%20Series%20Files/Neptune%204/3.%20User%27s%20Guide/1.User%20Manual/NEPTUNE%204%20%20User%20Manual-English-V1.7.pdf",
+        "accessed": "2026-12-10"
+      },
+      "nozzleDefaultMm": {
+        "value": 0.4,
+        "sourceUrl": "https://download.elegoo.com/06%20FDM%20Printer/02%20ELEGOO%20Neptune%20Series%20Files/Neptune%204/3.%20User%27s%20Guide/1.User%20Manual/NEPTUNE%204%20%20User%20Manual-English-V1.7.pdf",
         "accessed": "2026-12-10"
       }
     }

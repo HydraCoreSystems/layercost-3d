@@ -39,3 +39,7 @@ Nothing runs by itself. The monthly work is: rerun the census script against a f
 
 ## Order
 Same as the release message. One argued change: build the Slice 2 data pipeline beside Slice 1, as instructed, and put the six tab picture proof ahead of any new tab so the layout call is made early.
+
+## Printer library status, 2026-12-10
+
+Imported 136 desk records in 32 brands, strict census 0 problems. Follow up pass fixed three wrong source links (Prusa CORE One, Prusa MINI+, Bambu P1P) and filled fields on 9 records from maker pages, all linked. Core field test (build volume, hotend, bed, nozzle size list, enclosure, materials all present) is met by 1 record of 136, so the 95 percent claim is not made. Largest gaps: nozzle size list (3 present), enclosure (50), materials (81). Rebuild order: import script, then follow up script.

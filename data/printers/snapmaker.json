@@ -8,7 +8,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "3-in-1 machine counted once; single-extrusion FDM build volume."
     ],
     "facts": {
@@ -57,7 +57,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "3-in-1 machine counted once; single-extrusion FDM build volume."
     ],
     "facts": {
@@ -106,7 +106,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "3-in-1 counted once; dual-nozzle FDM volume used (left nozzle 375x400x400mm, right 400x400x400mm); max bed is inner zone 110C, outer zone 80C."
     ],
     "facts": {
@@ -161,7 +161,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "IDEX; build volume is Default/Backup mode; Copy 160x200x200mm and Mirror 150x200x200mm per maker."
     ],
     "facts": {
@@ -219,7 +219,7 @@
     "technology": "fdm",
     "reviewer": "desk agents, imported by Claude",
     "reviewedOn": "2026-12-10",
-    "notes": [
+    "deskNotes": [
       "Four toolheads per maker."
     ],
     "facts": {
