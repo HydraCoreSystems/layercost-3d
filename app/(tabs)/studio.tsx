@@ -10,19 +10,23 @@ import {
   View,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { useLayerCost } from '../../src/store/useLayerCostStore';
+import { useLayerCost, type CompletedPrintJob } from '../../src/store/useLayerCostStore';
 import { confirmReset } from '../../src/services/confirmReset';
 import { getMarketplacePreset } from '../../src/engine/marketplaceFees';
 import { generateMarketplaceListingCopy } from '../../src/services/listingGenerator';
 import { useEntitlement } from '../../src/services/EntitlementProvider';
 import { priceItem, auctionFloorFor } from '../../src/engine/itemGuard';
-import { ledgerTotals as computeTotals, productionEntry, saleEntry, editSale } from '../../src/records/ledger';
-import { canUse } from '../../src/services/tierGates';
+import { ledgerTotals as computeTotals, productionEntry, saleEntry, editSale, groupDeductions, reviewProductionEdit } from '../../src/records/ledger';
+import { canUse, tierForQuote } from '../../src/services/tierGates';
+
+import { freePlanSlotLimit, isFreeJob } from '../../src/perks/perks';
 
 export default function StudioScreen() {
   const {
     membershipTier,
     effectiveTier,
+    perks,
+    outcomes,
     currentQuote,
     printers,
     spools,
@@ -42,19 +46,24 @@ export default function StudioScreen() {
   const [batchLoggedBanner, setBatchLoggedBanner] = useState<string | null>(null);
 
   // One door to computed money. A pending job has no analysis and no pricing, only reasons.
-  const priced = useMemo(() => priceItem(currentQuote, printers, spools), [currentQuote, printers, spools]);
+  const quoteTier = tierForQuote(effectiveTier, isFreeJob(perks, currentQuote.sliceReceiptId));
+  const slotLimit = freePlanSlotLimit(outcomes);
+  const priced = useMemo(
+    () => priceItem(currentQuote, printers, spools, { tier: quoteTier, slotLimit }),
+    [currentQuote, printers, spools, quoteTier, slotLimit]
+  );
   const guard = priced.check;
   const threeTier = priced.pricing;
   const analysis = priced.analysis;
 
   const listingCopy = useMemo(() => {
     if (!priced.pricing || !priced.analysis) return null;
-    const room = auctionFloorFor(priced.analysis.activeUnit, currentQuote, 'whatnot');
-    return generateMarketplaceListingCopy(currentQuote, spools, {
+    const room = auctionFloorFor(priced.analysis.activeUnit, priced.quote, 'whatnot');
+    return generateMarketplaceListingCopy(priced.quote, spools, {
       floor: room.floor, floorRoom: room.roomName,
       retail: priced.pricing.suggestedRoundedRetailPrice, retailChannel: priced.pricing.marketplace.shortName,
     });
-  }, [priced, currentQuote, spools]);
+  }, [priced, spools]);
 
   const ledgerTotals = useMemo(() => computeTotals(completedJobs), [completedJobs]);
 
@@ -78,7 +87,7 @@ export default function StudioScreen() {
   const handleCompleteCurrentBatch = () => {
     if (!requireFeature('spoolDepletion')) return;
     if (!guard.ready) {
-      Alert.alert('Not ready', `${guard.reasons.join('. ')}. Finish these in the calculator first, so the filament taken off your spools is right.`);
+      Alert.alert('Not ready', `${priced.reasons.join('. ')}. Finish these in the calculator first, so the filament taken off your spools is right.`);
       return;
     }
     if (finishLock.current) return;
@@ -114,24 +123,26 @@ export default function StudioScreen() {
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDeds, setEditDeds] = useState<Record<string, string>>({});
-  const editingJob = completedJobs.find((j) => j.id === editingId) as any;
+  const editingJob = completedJobs.find((j) => j.id === editingId);
   const editingProduction = !!editingJob && editingJob.kind === 'production';
-  const startEditProduction = (job: any) => {
+  const startEditProduction = (job: CompletedPrintJob) => {
     setEditingId(job.id);
-    setEditDeds(Object.fromEntries((job.deductions ?? []).map((d: any) => [d.spoolId, String(d.grams)])));
+    setEditDeds(Object.fromEntries(groupDeductions(job.deductions).map((d) => [d.spoolId, String(d.grams)])));
   };
   const handleSaveProductionEdit = () => {
     const deds = Object.entries(editDeds).map(([spoolId, g]) => ({ spoolId, grams: Number(String(g).replace(',', '.')) }));
-    if (deds.some((d) => !Number.isFinite(d.grams) || d.grams < 0)) { Alert.alert('Check the grams', 'Enter zero or more grams for each spool.'); return; }
-    Alert.alert('Save these changes?', 'The old grams go back on the spools, then the new grams come off.', [
+    if (!editingJob) return;
+    const review = reviewProductionEdit(spools, editingJob, deds);
+    if ('error' in review) { Alert.alert('Cannot save changes', review.error); return; }
+    Alert.alert('Save these changes?', review.message, [
       { text: 'Cancel', style: 'cancel', onPress: cancelEdit },
       { text: 'Save changes', onPress: () => {
         if (finishLock.current) return;
         finishLock.current = true;
         setTimeout(() => { finishLock.current = false; }, 2500);
-        const err = editProductionJob(editingId as string, deds);
+        const err = editProductionJob(editingJob.id, deds, review.job.deductions);
         if (err) Alert.alert('Not saved', err);
-        cancelEdit();
+        else cancelEdit();
       } },
     ]);
   };
@@ -160,7 +171,7 @@ export default function StudioScreen() {
     if (editingId && !editingProduction) { handleSaveEdit(); return; }
     if (editingProduction) { Alert.alert('Editing a plate', 'Finish or cancel the plate edit first.'); return; }
     if (!guard.ready) {
-      Alert.alert('Not ready', `${guard.reasons.join('. ')}. A sale needs a real cost, so finish these in the calculator first.`);
+      Alert.alert('Not ready', `${priced.reasons.join('. ')}. A sale needs a real cost, so finish these in the calculator first.`);
       return;
     }
     if (!threeTier) return;
@@ -325,7 +336,7 @@ export default function StudioScreen() {
               <Text style={{ color: '#FDE68A', fontWeight: '800' }}>
                 {editingProduction ? `Editing a finished plate: ${editingJob?.productName}` : 'Editing a recorded sale. Nothing new is being recorded.'}
               </Text>
-              {editingProduction ? (editingJob?.deductions ?? []).map((d: any) => (
+              {editingProduction ? groupDeductions(editingJob?.deductions).map((d) => (
                 <View key={d.spoolId} style={{ marginTop: 6 }}>
                   <Text style={{ color: '#FDE68A', fontSize: 12 }}>Grams taken from {spools.find((sp) => sp.id === d.spoolId)?.colorName ?? 'a deleted spool'}</Text>
                   <TextInput value={editDeds[d.spoolId] ?? ''} onChangeText={(t) => setEditDeds((p) => ({ ...p, [d.spoolId]: t }))} keyboardType="decimal-pad" style={styles.saleInput} />

@@ -1,15 +1,13 @@
-import { forStore } from './iapService';
+import type { QuoteTierPolicy } from './tierGates';
 import { esc } from '../engine/format';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import {
-  analyzePrintQuote,
   FilamentSpool,
   PrinterProfile,
   PrintQuoteInput,
 } from '../engine/pricingEngine';
-import { calculateThreeTierPricing } from '../engine/marketplaceFees';
 import { priceItem, auctionFloorFor } from '../engine/itemGuard';
 import { sheetRows } from '../engine/sheetRows';
 
@@ -21,13 +19,15 @@ export interface PdfOptions {
 }
 
 export async function exportSingleQuotePdf(
-  quote: PrintQuoteInput,
+  raw: PrintQuoteInput,
   printer: PrinterProfile,
   spools: FilamentSpool[],
-  opts: PdfOptions
+  opts: PdfOptions,
+  policy?: QuoteTierPolicy
 ): Promise<void> {
-  const priced = priceItem(quote, [printer], spools);
+  const priced = priceItem(raw, [printer], spools, policy);
   if (!priced.analysis || !priced.pricing) throw new Error(`Not priced yet. ${priced.reasons.join('. ')}.`);
+  const quote = priced.quote;
   const analysis = priced.analysis;
   const pricing = priced.pricing;
   const u = analysis.activeUnit;
@@ -163,9 +163,10 @@ export async function exportCatalogCheatSheetPdf(
   catalog: PrintQuoteInput[],
   printers: PrinterProfile[],
   spools: FilamentSpool[],
-  opts: PdfOptions
+  opts: PdfOptions,
+  policyFor?: (quote: PrintQuoteInput) => QuoteTierPolicy
 ): Promise<void> {
-  const { rows, skipped } = sheetRows(catalog, printers, spools);
+  const { rows, skipped } = sheetRows(catalog, printers, spools, policyFor);
   if (rows.length === 0) throw new Error(`Nothing to put on the sheet. ${skipped.map((k) => `${k.name}: ${k.reasons.join(', ')}`).join('. ')}`);
   const rowsHtml = rows
     .map((r) => `<tr>
@@ -213,7 +214,6 @@ export async function exportCatalogCheatSheetPdf(
       ${rowsHtml}
     </tbody>
   </table>
-  ${skipHtml}${noteHtml}
   ${skipHtml}${noteHtml}
   ${opts.footer ? `<p style="margin-top:20px;font-size:12px;color:#475569;">${esc(opts.footer)}</p>` : ''}
 </body>

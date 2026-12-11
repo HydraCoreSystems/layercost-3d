@@ -442,7 +442,7 @@ interface LayerCostContextValue extends PersistedState {
   deleteHardware: (id: string) => void;
   removeCompletedJob: (id: string) => void;
   replaceCompletedJob: (job: CompletedPrintJob) => void;
-  editProductionJob: (id: string, deductions: Array<{ spoolId: string; grams: number }>) => string | null;
+  editProductionJob: (id: string, deductions: Array<{ spoolId: string; grams: number }>, confirmed: Array<{ spoolId: string; grams: number }>) => string | null;
   logCompletedBatch: (entry: Omit<CompletedPrintJob, 'id' | 'dateIso'>, slotDeductions: Array<{ spoolId: string; grams: number }>) => void;
   resetDemoData: () => void;
   /** Replaces shop data with a backup the person has already confirmed. Never changes the plan tier. */
@@ -722,17 +722,17 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
       : prev);
   };
 
-  const editProductionJob = (id: string, deductions: Array<{ spoolId: string; grams: number }>): string | null => {
+  const editProductionJob = (id: string, deductions: Array<{ spoolId: string; grams: number }>, confirmed: Array<{ spoolId: string; grams: number }>): string | null => {
     const job = state.completedJobs.find((j) => j.id === id);
     if (!job) return 'That entry is gone.';
-    const check = editProduction(state.spools, job as any, deductions);
+    const check = editProduction(state.spools, job, deductions, confirmed);
     if ('error' in check) return check.error;
     setState((prev) => {
       const j = prev.completedJobs.find((x) => x.id === id);
       if (!j) return prev;
-      const r = editProduction(prev.spools, j as any, deductions);
+      const r = editProduction(prev.spools, j, deductions, confirmed);
       if ('error' in r) return prev;
-      return { ...prev, spools: r.spools, completedJobs: prev.completedJobs.map((x) => (x.id === id ? (r.job as any) : x)) };
+      return { ...prev, spools: r.spools, completedJobs: prev.completedJobs.map((x) => (x.id === id ? r.job : x)) };
     });
     return null;
   };

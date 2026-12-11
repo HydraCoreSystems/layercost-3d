@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 vi.mock('react-native', () => ({ Pressable: 'Pressable', Text: 'Text', View: 'View', Platform: { OS: 'android' } }));
+vi.mock('expo-print', () => ({ printToFileAsync: vi.fn(async (_options: { html: string }) => ({ uri: 'file:///test.pdf' })) }));
+vi.mock('expo-sharing', () => ({ isAvailableAsync: async () => false }));
 vi.mock('expo-file-system', () => ({ File: class {} }));
 import { strToU8, zipSync } from 'fflate';
 import { priceItem, auctionFloorFor, checkItem } from '../itemGuard';
@@ -9,11 +11,13 @@ import { receiptFromFile, receiptFromGcode } from '../sliceReceipt';
 import { calculateThreeTierPricing, presetForQuote } from '../marketplaceFees';
 import { analyzePrintQuote, type PrintQuoteInput } from '../pricingEngine';
 import { generateMarketplaceListingCopy } from '../../services/listingGenerator';
-import { limitQuoteForTier } from '../../services/tierGates';
+import { canEditQuoteFees, quoteWithAvailableChannel, type QuoteTierPolicy } from '../../services/tierGates';
+import { exportCatalogCheatSheetPdf, exportSingleQuotePdf } from '../../services/pdfExport';
+import { printToFileAsync } from 'expo-print';
 import { typedHttps, localBase } from '../../connectors/moonraker';
 import { ceilCent } from '../format';
 import { readBackup, buildBackup } from '../../records/backup';
-import { applyDeductions, editProduction, restoreDeductions, type LedgerJob } from '../../records/ledger';
+import { applyDeductions, editProduction, groupDeductions, reviewProductionEdit, restoreDeductions, type LedgerJob } from '../../records/ledger';
 import { DEFAULT_CURRENT_QUOTE, DEFAULT_PRINTERS, DEFAULT_SPOOLS, DEFAULT_CATALOG, DEFAULT_HARDWARE } from '../../store/useLayerCostStore';
 import { PRIVACY_POLICY_TEXT } from '../../services/iapService';
 
@@ -21,6 +25,70 @@ const printer = DEFAULT_PRINTERS[0];
 const spool = DEFAULT_SPOOLS[0];
 const ready: PrintQuoteInput = { ...DEFAULT_CURRENT_QUOTE, printerId: printer.id, printHoursPerUnit: 1, printMinutesPerUnit: 0, assumptionsPending: false, importAssumptions: undefined, sliceReceiptId: undefined,
   filamentSlots: [{ slotIndex: 1, spoolId: spool.id, modelGramsPerUnit: 20, supportGramsPerUnit: 0, purgeGramsPerPlate: 0 }] };
+
+describe('tier-aware calculator, catalog and PDF pricing', () => {
+  const policy: QuoteTierPolicy = { tier: 'free' };
+  const solo = { ...ready, productName: 'Solo job', plateQuantity: 1, marketplaceId: 'cash',
+    shippingActualCost: 3, filamentSlots: [{ ...ready.filamentSlots[0], purgeGramsPerPlate: 5 }] };
+  const twoSlots = { ...solo, productName: 'Two slot job', filamentSlots: [
+    solo.filamentSlots[0], { ...solo.filamentSlots[0], slotIndex: 2, purgeGramsPerPlate: 9 },
+  ] };
+  const pdf = { paid: false, shopName: 'Shop', footer: '' };
+  const printed = vi.mocked(printToFileAsync);
+
+  it.each([
+    { spoolId: 'deleted-spool' },
+    { modelGramsPerUnit: 0, supportGramsPerUnit: 0, purgeGramsPerPlate: 0, gramsUnknown: true },
+  ])('keeps a pending second slot out of the catalog money and the master sheet', async (patch) => {
+    printed.mockClear();
+    const pending = { ...twoSlots, filamentSlots: [twoSlots.filamentSlots[0], { ...twoSlots.filamentSlots[1], ...patch }] };
+    const card = priceItem(pending, DEFAULT_PRINTERS, DEFAULT_SPOOLS, policy);
+    expect(card.check.pending.length).toBeGreaterThan(0);
+    expect(card.reasons.join(' ')).toMatch(/slot 2/i);
+    expect(card.reasons.join(' ')).toMatch(/allows 1/);
+    expect(card.analysis).toBeNull();
+    expect(card.pricing).toBeNull();
+    await exportCatalogCheatSheetPdf([solo, pending], DEFAULT_PRINTERS, DEFAULT_SPOOLS, pdf, () => policy);
+    const html = printed.mock.calls[0]?.[0]?.html ?? '';
+    expect(html.match(/Left off this sheet/g)).toHaveLength(1);
+    expect(html.match(/Two slot job/g)).toHaveLength(1);
+    expect(html).toMatch(/Two slot job \([^)]*slot 2/i);
+    expect(html).not.toContain('<strong>Two slot job</strong>');
+    expect(html.match(/Shipping you charge counts as money in/g)).toHaveLength(1);
+  });
+
+  it.each([twoSlots, { ...solo, productName: 'Batch job', plateQuantity: 4 }])(
+    'shows and exports no truncated price for a ready $productName', async (item) => {
+      printed.mockClear();
+      const priced = priceItem(item, DEFAULT_PRINTERS, DEFAULT_SPOOLS, policy);
+      expect(priced.check.pending).toEqual([]);
+      expect(priced.reasons.join(' ')).toMatch(/Upgrade/);
+      expect(priced.quote.filamentSlots).toEqual(item.filamentSlots);
+      expect(priced.quote.plateQuantity).toBe(item.plateQuantity);
+      expect(priced.analysis).toBeNull();
+      expect(priced.pricing).toBeNull();
+      await expect(exportSingleQuotePdf(item, printer, DEFAULT_SPOOLS, pdf, policy)).rejects.toThrow(/Not priced yet.*Upgrade/);
+      await expect(exportCatalogCheatSheetPdf([item], DEFAULT_PRINTERS, DEFAULT_SPOOLS, pdf, () => policy)).rejects.toThrow(/Nothing to put.*Upgrade/);
+      expect(printed).not.toHaveBeenCalled();
+    }
+  );
+
+  it('prices all purge on a solo or earned-slot job and all units on a paid batch', () => {
+    expect(priceItem(solo, DEFAULT_PRINTERS, DEFAULT_SPOOLS, policy).analysis?.activeUnit.purgeGramsPerUnit).toBe(5);
+    const earned = priceItem(twoSlots, DEFAULT_PRINTERS, DEFAULT_SPOOLS, { ...policy, slotLimit: 2 });
+    expect(earned.analysis?.activeUnit.purgeGramsPerUnit).toBe(14);
+    const paid = priceItem({ ...twoSlots, plateQuantity: 4 }, DEFAULT_PRINTERS, DEFAULT_SPOOLS, { tier: 'pro' });
+    expect(paid.analysis?.activeUnit.batchSize).toBe(4);
+    expect(paid.analysis?.activeUnit.purgeGramsPerUnit).toBe(3.5);
+  });
+
+  it('disables fee editing on the saved channel while Cash is substituted', () => {
+    const item = { ...solo, marketplaceId: 'etsy', feeOverride: { commissionRate: 0.12, processingRate: 0, fixedFee: 0, listingFee: 0 } };
+    expect(canEditQuoteFees(policy.tier, item)).toBe(false);
+    expect(priceItem(item, DEFAULT_PRINTERS, DEFAULT_SPOOLS, policy).quote.feeOverride).toBeNull();
+    expect(item.feeOverride.commissionRate).toBe(0.12);
+  });
+});
 
 describe('Studio seam: pending job shows reasons, never money', () => {
   it('ready job is priced', () => {
@@ -152,7 +220,7 @@ describe('manual jobs and inherited values', () => {
 describe('tier limit and marketplace change clear fee rates', () => {
   const typed = { commissionRate: 0.01, processingRate: 0.01, fixedFee: 0, listingFee: 0 };
   it('the free tier rewrite to Cash drops typed rates and offsite ads', () => {
-    const out = limitQuoteForTier('free', { ...ready, marketplaceId: 'etsy', feeOverride: typed, etsyOffsiteAdsEnabled: true } as any);
+    const out = quoteWithAvailableChannel('free', { ...ready, marketplaceId: 'etsy', feeOverride: typed, etsyOffsiteAdsEnabled: true } as any);
     expect(out.marketplaceId).toBe('cash');
     expect(out.feeOverride ?? null).toBeNull();
     expect(out.etsyOffsiteAdsEnabled).toBe(false);
@@ -214,10 +282,44 @@ describe('ledger reconciliation', () => {
   it('editing a plate puts the old grams back then takes the new', () => {
     const job: LedgerJob = { id: 'j', dateIso: 'd', productName: 'p', sku: '', marketplaceName: 'x', unitsSold: 0, totalGramsDeducted: 20, grossRevenue: 0, platformFees: 0, productionCost: 1, netProfit: 0, kind: 'production', deductions: [{ spoolId: 'a', grams: 20 }] };
     const after20 = [{ id: 'a', remainingGrams: 80, spoolWeightGrams: 100 }];
-    const r = editProduction(after20, job, [{ spoolId: 'a', grams: 50 }]) as any;
+    const r = editProduction(after20, job, [{ spoolId: 'a', grams: 50 }], [{ spoolId: 'a', grams: 50 }]) as any;
     expect(r.spools[0].remainingGrams).toBe(50);
     expect(r.job.totalGramsDeducted).toBe(50);
-    expect('error' in (editProduction(after20, job, [{ spoolId: 'a', grams: -1 }]) as any)).toBe(true);
+    expect('error' in (editProduction(after20, job, [{ spoolId: 'a', grams: -1 }], []) as any)).toBe(true);
+  });
+});
+
+describe('Studio production edit review', () => {
+  const job: LedgerJob = { id: 'plate', dateIso: '', productName: 'Plate', sku: '', marketplaceName: 'Cash',
+    unitsSold: 0, totalGramsDeducted: 30, grossRevenue: 0, platformFees: 0, productionCost: 1, netProfit: 0,
+    kind: 'production', deductions: [{ spoolId: 'a', grams: 10 }, { spoolId: 'a', grams: 20 }] };
+  const spools = [{ id: 'a', colorName: 'Red', remainingGrams: 20, spoolWeightGrams: 100 }];
+  const unchanged = groupDeductions(job.deductions);
+
+  it('refuses an unchanged edit after the spool is deleted and preserves the entry', () => {
+    expect(reviewProductionEdit([], job, unchanged)).toEqual({ error: expect.stringMatching(/spool.*deleted/i) });
+    expect(editProduction([], job, unchanged, unchanged)).toEqual({ error: expect.stringMatching(/spool.*deleted/i) });
+    expect(job.totalGramsDeducted).toBe(30);
+    expect(job.deductions).toHaveLength(2);
+  });
+
+  it('combines two legacy slots on one spool for an unchanged edit', () => {
+    expect(unchanged).toEqual([{ spoolId: 'a', grams: 30 }]);
+    expect(editProduction(spools, job, unchanged, unchanged)).toMatchObject({
+      spools, job: { totalGramsDeducted: 30, deductions: unchanged },
+    });
+  });
+
+  it('states the cap before saving and refuses an amount that changed after review', () => {
+    const request = [{ spoolId: 'a', grams: 90 }];
+    const review = reviewProductionEdit(spools, job, request);
+    if ('error' in review) throw new Error(review.error);
+    expect(review.message).toContain('Red: 50 g will be deducted (90 g requested, limited by spool stock).');
+    expect(editProduction(spools, job, request, review.job.deductions)).toMatchObject({
+      spools: [{ remainingGrams: 0 }], job: { totalGramsDeducted: 50 },
+    });
+    expect(editProduction([{ ...spools[0], remainingGrams: 10 }], job, request, review.job.deductions))
+      .toEqual({ error: expect.stringMatching(/stock changed/i) });
   });
 });
 

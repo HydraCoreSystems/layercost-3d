@@ -1,3 +1,4 @@
+import { quoteTierReasons, quoteWithAvailableChannel, type QuoteTierPolicy } from '../services/tierGates';
 // One guard for every place that shows a price or records a job: calculator, catalog,
 // finish a plate, record a sale. No first printer or first spool is ever substituted.
 import type { PrintQuoteInput, PrinterProfile, FilamentSpool } from './pricingEngine';
@@ -30,6 +31,7 @@ export function auctionFloorFor(unit: UnitCostBreakdown, q: PrintQuoteInput, roo
 
 export interface PricedItem {
   check: ItemCheck;
+  quote: PrintQuoteInput;
   /** Present only when the item is ready. A pending item has no computed money anywhere. */
   analysis: FullPricingAnalysis | null;
   pricing: ThreeTierPricingResult | null;
@@ -38,11 +40,18 @@ export interface PricedItem {
 }
 
 /** The one door to computed money. Studio, catalog, PDF and listing copy all go through it. */
-export function priceItem(q: PrintQuoteInput, printers: PrinterProfile[], spools: FilamentSpool[]): PricedItem {
-  const check = checkItem(q, printers, spools);
-  if (!check.ready || !check.printer) return { check, analysis: null, pricing: null, reasons: check.reasons.length ? check.reasons : ['Choose the printer for this job'] };
-  const analysis = analyzePrintQuote(q, check.printer, spools);
-  const pricing = calculateThreeTierPricing(analysis.activeUnit, q);
-  if (pricing.feesImpossible) return { check: { ...check, ready: false }, analysis: null, pricing: null, reasons: ['The fee rates add up to 95 percent or more, so no price can cover them. Check the fee rates'] };
-  return { check, analysis, pricing, reasons: [] };
+export function priceItem(
+  raw: PrintQuoteInput, printers: PrinterProfile[], spools: FilamentSpool[], policy?: QuoteTierPolicy
+): PricedItem {
+  const check = checkItem(raw, printers, spools);
+  const reasons = policy ? [...check.reasons, ...quoteTierReasons(raw, policy)] : check.reasons;
+  const quote = policy ? quoteWithAvailableChannel(policy.tier, raw) : raw;
+  const unpriced = { check: { ...check, ready: false }, quote, analysis: null, pricing: null };
+  if (!check.ready || !check.printer || reasons.length) {
+    return { ...unpriced, reasons: reasons.length ? reasons : ['Choose the printer for this job'] };
+  }
+  const analysis = analyzePrintQuote(quote, check.printer, spools);
+  const pricing = calculateThreeTierPricing(analysis.activeUnit, quote);
+  if (pricing.feesImpossible) return { ...unpriced, reasons: ['The fee rates add up to 95 percent or more, so no price can cover them. Check the fee rates'] };
+  return { check, quote, analysis, pricing, reasons: [] };
 }

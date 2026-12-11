@@ -7,7 +7,9 @@ import {
   canUse,
   canUseMarketplacePreset,
   canUsePlateQuantity,
-  limitQuoteForTier,
+  canEditQuoteFees,
+  quoteTierReasons,
+  quoteWithAvailableChannel,
   tierForQuote,
   requiredTierFor,
   tierAtLeast,
@@ -95,35 +97,14 @@ describe('limits', () => {
   });
 });
 
-describe('limitQuoteForTier', () => {
-  const quote = {
-    marketplaceId: 'etsy',
-    plateQuantity: 8,
-    filamentSlots: [
-      { purgeGramsPerPlate: 20 },
-      { purgeGramsPerPlate: 18 },
-      { purgeGramsPerPlate: 10 },
-    ],
-  };
-
-  it('reduces a Pro style quote to single filament, one unit, cash sale on free', () => {
-    const limited = limitQuoteForTier('free', quote);
-    expect(limited.filamentSlots).toHaveLength(1);
-    expect(limited.filamentSlots[0].purgeGramsPerPlate).toBe(0);
-    expect(limited.plateQuantity).toBe(1);
-    expect(limited.marketplaceId).toBe(FREE_MARKETPLACE_PRESET_ID);
-  });
-
-  it('does not change the saved quote', () => {
-    limitQuoteForTier('free', quote);
-    expect(quote.filamentSlots).toHaveLength(3);
-    expect(quote.plateQuantity).toBe(8);
-    expect(quote.marketplaceId).toBe('etsy');
-  });
-
-  it('leaves the quote alone on pro and studio', () => {
-    expect(limitQuoteForTier('pro', quote)).toBe(quote);
-    expect(limitQuoteForTier('studio', quote)).toBe(quote);
+describe('quote channel policy', () => {
+  it('disables fee editing only when the saved channel is substituted', () => {
+    const quote = { marketplaceId: 'etsy' };
+    expect(canEditQuoteFees('free', quote)).toBe(false);
+    expect(quoteWithAvailableChannel('free', quote).marketplaceId).toBe(FREE_MARKETPLACE_PRESET_ID);
+    expect(canEditQuoteFees('free', { marketplaceId: FREE_MARKETPLACE_PRESET_ID })).toBe(true);
+    expect(canEditQuoteFees('pro', quote)).toBe(true);
+    expect(quoteWithAvailableChannel('pro', quote)).toBe(quote);
   });
 });
 
@@ -136,17 +117,16 @@ describe('trial, earned slots and the free first job', () => {
   it('the Studio trial opens every feature, rich core included', () => {
     for (const f of Object.keys(FEATURE_MIN_TIER) as Feature[]) expect(canUse('studio', f), f).toBe(true);
   });
-  it('earned slots lift the free slot limit and keep real purge grams', () => {
-    const q = limitQuoteForTier('free', quote, { slotLimit: 3 });
-    expect(q.filamentSlots).toHaveLength(3);
+  it('earned slots lift the free slot limit without changing purge or batch quantity', () => {
+    expect(quoteTierReasons(quote, { tier: 'free' })).toHaveLength(2);
+    expect(quoteTierReasons(quote, { tier: 'free', slotLimit: 3 })).toHaveLength(1);
+    expect(quoteTierReasons({ ...quote, plateQuantity: 1 }, { tier: 'free', slotLimit: 3 })).toEqual([]);
+    expect(quoteTierReasons(quote, { tier: 'pro' })).toEqual([]);
+    const q = quoteWithAvailableChannel('free', quote);
     expect(q.filamentSlots.map((s) => s.purgeGramsPerPlate)).toEqual([10, 20, 30]);
-    expect(q.plateQuantity).toBe(1);
+    expect(q.plateQuantity).toBe(4);
     expect(q.marketplaceId).toBe('cash');
-  });
-  it('with no earned slots the free quote is the same as before', () => {
-    const q = limitQuoteForTier('free', quote);
-    expect(q.filamentSlots).toHaveLength(1);
-    expect(q.filamentSlots[0].purgeGramsPerPlate).toBe(0);
+    expect(quote.marketplaceId).toBe('etsy');
   });
   it('the free job is priced as Pro depth once, and paid plans are unchanged', () => {
     expect(tierForQuote('free', true)).toBe('pro');

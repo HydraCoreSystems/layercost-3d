@@ -9,11 +9,10 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { analyzePrintQuote } from '../../src/engine/pricingEngine';
-import { calculateThreeTierPricing } from '../../src/engine/marketplaceFees';
-import { checkItem, auctionFloorFor, priceItem } from '../../src/engine/itemGuard';
+import type { PrintQuoteInput } from '../../src/engine/pricingEngine';
+import { auctionFloorFor, priceItem } from '../../src/engine/itemGuard';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
-import { canUse, limitQuoteForTier, tierForQuote } from '../../src/services/tierGates';
+import { canUse, tierForQuote } from '../../src/services/tierGates';
 import { freePlanSlotLimit, isFreeJob } from '../../src/perks/perks';
 import {
   exportCatalogCheatSheetPdf,
@@ -28,12 +27,16 @@ export default function CatalogScreen() {
     spools,
     loadCatalogItemIntoCalculator,
     deleteCatalogItem,
-    membershipTier,
     effectiveTier,
     perks,
     outcomes,
     settings,
   } = useLayerCost();
+  const slotLimit = freePlanSlotLimit(outcomes);
+  const pricingPolicyFor = (item: PrintQuoteInput) => ({
+    tier: tierForQuote(effectiveTier, isFreeJob(perks, item.sliceReceiptId)),
+    slotLimit,
+  });
   const hasThreeTier = canUse(effectiveTier, 'threeTierPricing');
   const runExport = async (fn: () => Promise<void>) => {
     try { await fn(); } catch (e: any) { Alert.alert('Export', /^(Not priced|Nothing to put)/.test(String(e?.message)) ? e.message : 'The PDF could not be made on this device.'); }
@@ -78,7 +81,7 @@ export default function CatalogScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => runExport(() => exportCatalogCheatSheetPdf(filtered.map((it) => limitQuoteForTier(tierForQuote(effectiveTier, isFreeJob(perks, it.sliceReceiptId)), it, { slotLimit: freePlanSlotLimit(outcomes) })), printers, spools, { paid: hasThreeTier, shopName: settings.shopName || 'LayerCost 3D', footer: settings.quoteFooterNote }))}
+            onPress={() => runExport(() => exportCatalogCheatSheetPdf(filtered, printers, spools, { paid: hasThreeTier, shopName: settings.shopName || 'LayerCost 3D', footer: settings.quoteFooterNote }, pricingPolicyFor))}
             style={styles.pdfBtn}
           >
             <Text style={styles.pdfBtnText}>📄 Export Master Price Sheet PDF</Text>
@@ -98,9 +101,8 @@ export default function CatalogScreen() {
       ) : null}
 
       {filtered.map((item) => {
-        // Free plans see the single filament, one unit, cash sale view of each saved item.
-        const shown = limitQuoteForTier(tierForQuote(effectiveTier, isFreeJob(perks, item.sliceReceiptId)), item, { slotLimit: freePlanSlotLimit(outcomes) });
-        const priced = priceItem(shown, printers, spools);
+        const policy = pricingPolicyFor(item);
+        const priced = priceItem(item, printers, spools, policy);
         const chk = priced.check;
         if (!priced.analysis || !priced.pricing || !chk.printer) {
           return (
@@ -120,7 +122,7 @@ export default function CatalogScreen() {
         const analysis = priced.analysis;
         const pricing = priced.pricing;
         const u = analysis.activeUnit;
-        const room = auctionFloorFor(u, shown, 'whatnot');
+        const room = auctionFloorFor(u, priced.quote, 'whatnot');
 
         return (
           <View key={item.id} style={styles.card}>
@@ -218,7 +220,7 @@ export default function CatalogScreen() {
                 </Text>
                 <View style={styles.footerBtns}>
                   <Pressable
-                    onPress={() => runExport(() => exportSingleQuotePdf(shown, printer, spools, { paid: hasThreeTier || isFreeJob(perks, item.sliceReceiptId), shopName: settings.shopName || 'LayerCost 3D', footer: settings.quoteFooterNote }))}
+                    onPress={() => runExport(() => exportSingleQuotePdf(item, printer, spools, { paid: hasThreeTier || isFreeJob(perks, item.sliceReceiptId), shopName: settings.shopName || 'LayerCost 3D', footer: settings.quoteFooterNote }, policy))}
                     style={styles.smallBtn}
                   >
                     <Text style={styles.smallBtnText}>📄 Quote PDF</Text>

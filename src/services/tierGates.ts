@@ -126,42 +126,36 @@ export function upgradeMessage(feature: Feature): { title: string; body: string 
   };
 }
 
-export interface TierLimitedQuote {
-  filamentSlots: Array<{ purgeGramsPerPlate: number }>;
-  plateQuantity: number;
-  marketplaceId: string;
+export interface QuoteTierPolicy {
+  tier: MembershipTier;
+  slotLimit?: number;
 }
 
-/**
- * The quote the math should run on. A saved quote can hold Pro inputs (several AMS slots,
- * a plate of 4, an Etsy fee preset), for example the starter quote or one saved while on a
- * paid plan. Free users get the single filament, one unit, cash sale version of it. The
- * saved quote itself is never changed, so upgrading or restoring brings everything back.
- */
-export function limitQuoteForTier<T extends TierLimitedQuote>(
-  tier: MembershipTier,
-  quote: T,
-  opts: { slotLimit?: number } = {}
-): T {
-  let next = quote;
-  if (!canUse(tier, 'amsBatchOptimizer')) {
-    // Earned slots lift the slot limit. Purge stays in the math once there is more than one slot,
-    // because the grams are real and hiding them would understate the cost.
-    const limit = Math.max(FREE_LIMITS.filamentSlots, opts.slotLimit ?? FREE_LIMITS.filamentSlots);
-    next = {
-      ...next,
-      filamentSlots: next.filamentSlots.slice(0, limit).map((slot) => ({
-        ...slot,
-        purgeGramsPerPlate: limit > 1 ? slot.purgeGramsPerPlate : 0,
-      })),
-      plateQuantity: 1,
-    };
+export function quoteTierReasons(
+  quote: { filamentSlots: unknown[]; plateQuantity: number },
+  policy: QuoteTierPolicy
+): string[] {
+  const { tier, slotLimit = FREE_LIMITS.filamentSlots } = policy;
+  const limit = Math.max(maxFilamentSlots(tier), slotLimit);
+  const reasons: string[] = [];
+  if (quote.filamentSlots.length > limit) {
+    reasons.push(`This job uses ${quote.filamentSlots.length} filament slots. Your plan allows ${limit}. Upgrade or remove slots to price it`);
   }
-  if (!canUseMarketplacePreset(tier, next.marketplaceId)) {
-    // Rates typed for another channel must not ride along onto Cash.
-    next = { ...next, marketplaceId: FREE_MARKETPLACE_PRESET_ID, feeOverride: null, etsyOffsiteAdsEnabled: false };
+  if (!canUsePlateQuantity(tier, quote.plateQuantity)) {
+    reasons.push(`This job uses ${quote.plateQuantity} units per plate. Upgrade or set the plate to one unit to price it`);
   }
-  return next;
+  return reasons;
+}
+
+export function canEditQuoteFees(tier: MembershipTier, quote: { marketplaceId: string }): boolean {
+  return canUseMarketplacePreset(tier, quote.marketplaceId);
+}
+
+/** Cash is the fallback channel. All production inputs stay intact. */
+export function quoteWithAvailableChannel<T extends { marketplaceId: string }>(tier: MembershipTier, quote: T): T {
+  return canEditQuoteFees(tier, quote)
+    ? quote
+    : { ...quote, marketplaceId: FREE_MARKETPLACE_PRESET_ID, feeOverride: null, etsyOffsiteAdsEnabled: false };
 }
 
 /**

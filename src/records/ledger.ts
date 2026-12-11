@@ -127,6 +127,14 @@ export function editSale(job: LedgerJob, args: { units: number; gross: number; f
 type SpoolLike = { id: string; remainingGrams: number; spoolWeightGrams: number };
 type Ded = { spoolId: string; grams: number };
 
+export function groupDeductions(deductions: Ded[] = []): Ded[] {
+  const gramsBySpool = new Map<string, number>();
+  for (const { spoolId, grams } of deductions) {
+    gramsBySpool.set(spoolId, (gramsBySpool.get(spoolId) ?? 0) + grams);
+  }
+  return Array.from(gramsBySpool, ([spoolId, grams]) => ({ spoolId, grams }));
+}
+
 /** Takes grams off spools, never below zero. Returns what was actually taken, so a delete puts back exactly that. */
 export function applyDeductions<S extends SpoolLike>(spools: S[], deductions: Ded[]): { spools: S[]; actual: Ded[] } {
   const want = new Map<string, number>();
@@ -142,11 +150,42 @@ export function applyDeductions<S extends SpoolLike>(spools: S[], deductions: De
   return { spools: next, actual };
 }
 
-/** Change what a finished plate took off the spools. Puts the old grams back, then takes the new ones. */
-export function editProduction<S extends SpoolLike>(spools: S[], job: LedgerJob, newDeds: Ded[]): { spools: S[]; job: LedgerJob } | { error: string } {
+/** Preview the inventory and ledger updates together before asking for confirmation. */
+export function reviewProductionEdit<S extends SpoolLike & { colorName?: string }>(
+  spools: S[], job: LedgerJob, newDeds: Ded[]
+): { spools: S[]; job: LedgerJob & { deductions: Ded[] }; message: string } | { error: string } {
   if (job.kind !== 'production') return { error: 'Only a finished plate can be edited this way.' };
   if (newDeds.some((d) => !Number.isFinite(d.grams) || d.grams < 0)) return { error: 'Grams must be zero or more.' };
+  const knownSpools = new Map(spools.map((spool) => [spool.id, spool]));
+  if ([...(job.deductions ?? []), ...newDeds].some((d) => !knownSpools.has(d.spoolId))) {
+    return { error: 'A spool used by this plate was deleted. The original deductions are still recorded and this plate cannot be edited.' };
+  }
+
   const restored = restoreDeductions(spools, job.deductions);
-  const { spools: after, actual } = applyDeductions(restored, newDeds);
-  return { spools: after, job: { ...job, deductions: actual, totalGramsDeducted: actual.reduce((a, d) => a + d.grams, 0) } };
+  const requested = groupDeductions(newDeds);
+  const { spools: after, actual } = applyDeductions(restored, requested);
+  const actualBySpool = new Map(actual.map((d) => [d.spoolId, d.grams]));
+  const lines = requested.map(({ spoolId, grams }) => {
+    const name = knownSpools.get(spoolId)?.colorName || spoolId;
+    const taken = actualBySpool.get(spoolId) ?? 0;
+    const rounded = Math.round(grams);
+    return taken < rounded
+      ? `${name}: ${taken} g will be deducted (${rounded} g requested, limited by spool stock).`
+      : `${name}: ${taken} g will be deducted.`;
+  });
+  const updated = { ...job, deductions: actual, totalGramsDeducted: actual.reduce((sum, d) => sum + d.grams, 0) };
+  return { spools: after, job: updated, message: ['The previous deductions will be restored before applying these amounts.', ...lines].join('\n') };
+}
+
+/** Apply only the deductions the user reviewed, including any caps. */
+export function editProduction<S extends SpoolLike>(
+  spools: S[], job: LedgerJob, newDeds: Ded[], confirmed: Ded[]
+): { spools: S[]; job: LedgerJob } | { error: string } {
+  const reviewed = reviewProductionEdit(spools, job, newDeds);
+  if ('error' in reviewed) return { error: reviewed.error };
+  const expected = new Map(confirmed.map((d) => [d.spoolId, d.grams]));
+  if (expected.size !== reviewed.job.deductions.length || reviewed.job.deductions.some((d) => expected.get(d.spoolId) !== d.grams)) {
+    return { error: 'Spool stock changed. Review the deductions again before saving.' };
+  }
+  return { spools: reviewed.spools, job: reviewed.job };
 }

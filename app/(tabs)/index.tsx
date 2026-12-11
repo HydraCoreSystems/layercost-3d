@@ -6,7 +6,7 @@ import { productionEntry } from '../../src/records/ledger';
 import { resolveSize } from '../../src/services/pickedSize';
 import { spoolPerKg } from '../../src/engine/format';
 import { pastedMaterial } from '../../src/engine/slicerParser';
-import { quantityLocked, buildImportedQuote, pendingFor, pendingText } from '../../src/engine/importSeam';
+import { quantityLocked, buildImportedQuote } from '../../src/engine/importSeam';
 import { useRouter } from 'expo-router';
 import {
   Alert,
@@ -23,13 +23,12 @@ import {
 import * as DocumentPicker from 'expo-document-picker';
 import { forStore } from '../../src/services/iapService';
 import {
-  analyzePrintQuote,
   BomLineItem,
   FilamentSlotUsage,
   PricingMode,
 } from '../../src/engine/pricingEngine';
 import {
-  calculateThreeTierPricing,
+  getMarketplacePreset,
   MARKETPLACE_PRESETS,
 } from '../../src/engine/marketplaceFees';
 import { parseSlicerPreviewText, type ParsedSlicerResult } from '../../src/engine/slicerParser';
@@ -41,12 +40,13 @@ import {
 } from '../../src/engine/sliceReceipt';
 import type { SliceReceipt } from '../../src/records/types';
 import { useLayerCost } from '../../src/store/useLayerCostStore';
+import { priceItem } from '../../src/engine/itemGuard';
 import { exportSingleQuotePdf } from '../../src/services/pdfExport';
 import { useEntitlement } from '../../src/services/EntitlementProvider';
 import {
   canUse,
   canUseMarketplacePreset,
-  limitQuoteForTier,
+  canEditQuoteFees,
   tierForQuote,
 } from '../../src/services/tierGates';
 import {
@@ -170,16 +170,10 @@ export default function CalculatorScreen() {
   } = useLayerCost();
   const { openPaywall, requireFeature } = useEntitlement();
 
-  // The quote the math runs on. Free plans get single filament, one unit, cash sale;
-  // the saved quote is untouched so upgrading or restoring brings everything back.
-  // The first imported job on this device is priced with Pro depth once. Earned slots lift the slot limit.
   const freeJobActive = isFreeJob(perks, currentQuote.sliceReceiptId);
   const quoteTier = tierForQuote(effectiveTier, freeJobActive);
   const slotLimit = freePlanSlotLimit(outcomes);
-  const quote = useMemo(
-    () => limitQuoteForTier(quoteTier, currentQuote, { slotLimit }),
-    [quoteTier, currentQuote, slotLimit]
-  );
+  const pricingPolicy = useMemo(() => ({ tier: quoteTier, slotLimit }), [quoteTier, slotLimit]);
   const hasBatchOptimizer = canUse(quoteTier, 'amsBatchOptimizer');
   const hasThreeTier = canUse(quoteTier, 'threeTierPricing');
   const hasLowFilamentWarnings = canUse(effectiveTier, 'lowFilamentWarnings');
@@ -225,22 +219,15 @@ export default function CalculatorScreen() {
     );
   };
 
-  const selectedPrinter = useMemo(
-    () => printers.find((p) => p.id === currentQuote.printerId) || printers[0],
-    [printers, currentQuote.printerId]
-  );
-
   const [importing, setImporting] = useState(false);
-  const pending = useMemo(() => pendingFor(currentQuote, printers, spools), [currentQuote, printers, spools]);
-  const analysis = useMemo(
-    () => analyzePrintQuote(quote, selectedPrinter, spools),
-    [quote, selectedPrinter, spools]
+  const { quote, check, analysis, pricing, reasons } = useMemo(
+    () => priceItem(currentQuote, printers, spools, pricingPolicy),
+    [currentQuote, printers, spools, pricingPolicy]
   );
-
-  const pricing = useMemo(
-    () => calculateThreeTierPricing(analysis.activeUnit, quote),
-    [analysis.activeUnit, quote]
-  );
+  const selectedPrinter = check.printer;
+  const pending = check.pending;
+  const feeEditingEnabled = canEditQuoteFees(quoteTier, currentQuote);
+  const feePreset = getMarketplacePreset(quote.marketplaceId);
 
   // Retail tier profit for the whole plate over the plate's real minutes. Null when time is unknown.
   const plateMinutes =
@@ -248,7 +235,7 @@ export default function CalculatorScreen() {
       (Math.max(0, quote.printHoursPerUnit || 0) * 60 + Math.max(0, quote.printMinutesPerUnit || 0)) +
     Math.max(0, quote.plateWarmupMinutes || 0) +
     Math.max(0, quote.plateColorSwapMinutes || 0);
-  const profitPerHour = profitPerPrinterHour(pricing.plateTotalNetProfit, plateMinutes > 0 ? plateMinutes * 60 : null);
+  const profitPerHour = pricing ? profitPerPrinterHour(pricing.plateTotalNetProfit, plateMinutes > 0 ? plateMinutes * 60 : null) : null;
 
   const showToast = (msg: string) => {
     setStatusBanner(msg);
@@ -422,7 +409,7 @@ export default function CalculatorScreen() {
   const finishLock = useRef(false);
   const handleLogCompletedBatch = () => {
     if (!requireFeature('spoolDepletion')) return;
-    if (pending.length > 0) {
+    if (!pricing) {
       Alert.alert('Not ready', 'Finish the items in the box at the top first, so the filament taken off your spools is right.');
       return;
     }
@@ -455,8 +442,8 @@ export default function CalculatorScreen() {
     );
   };
 
-  const u = analysis.activeUnit;
-  const rev = pricing.retailEvaluation;
+  const u = analysis?.activeUnit;
+  const rev = pricing?.retailEvaluation;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.scrollContent}>
@@ -525,7 +512,7 @@ export default function CalculatorScreen() {
         </View>
       ) : null}
 
-      {hasLowFilamentWarnings && analysis.spoolWarnings.length > 0 ? (
+      {hasLowFilamentWarnings && analysis && analysis.spoolWarnings.length > 0 ? (
         <View style={styles.warningBanner}>
           <Text style={styles.warningTitle}>
             ⚠️ Low Filament Alert for Plate of {quote.plateQuantity}:
@@ -567,11 +554,11 @@ export default function CalculatorScreen() {
         </View>
       ) : null}
 
-      {pending.length > 0 ? (
+      {!u || !pricing || !rev ? (
         <View style={[styles.heroPanel, { padding: 16, gap: 8 }]}>
           <Text style={styles.heroProductName}>Not priced yet</Text>
           <Text style={{ color: '#CBD5E1', fontSize: 14 }}>Finish these before this counts as a cost:</Text>
-          {pending.map((c) => (<Text key={c} style={{ color: '#FBBF24', fontSize: 14 }}>{pendingText(c)}</Text>))}
+          {reasons.map((reason) => (<Text key={reason} style={{ color: '#FBBF24', fontSize: 14 }}>{reason}</Text>))}
           {pending.includes('printer') && (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {printers.map((p) => (
@@ -746,7 +733,7 @@ export default function CalculatorScreen() {
         <View style={styles.heroActionsRow}>
           <Pressable
             onPress={() => {
-              if (pending.length > 0) {
+              if (!pricing) {
                 Alert.alert('Not ready', 'Finish the items in the box at the top before saving this to the catalog.');
                 return;
               }
@@ -761,9 +748,9 @@ export default function CalculatorScreen() {
 
           <Pressable
             onPress={async () => {
-              if (pending.length > 0) { Alert.alert('Not ready', 'Finish the items in the box at the top before exporting.'); return; }
+              if (!selectedPrinter) return;
               try {
-                await exportSingleQuotePdf(quote, selectedPrinter, spools, { paid: hasThreeTier, shopName: settings.shopName || 'LayerCost 3D', footer: settings.quoteFooterNote });
+                await exportSingleQuotePdf(currentQuote, selectedPrinter, spools, { paid: hasThreeTier, shopName: settings.shopName || 'LayerCost 3D', footer: settings.quoteFooterNote }, pricingPolicy);
               } catch {
                 Alert.alert('Export', 'The PDF could not be made on this device.');
               }
@@ -801,6 +788,7 @@ export default function CalculatorScreen() {
               Estimate for printing more than one copy on a plate. Purge and bed prep are shared across the copies by a simple model, not by a slice:
             </Text>
 
+            <Text style={styles.cardHint}>Current plate quantity: {quote.plateQuantity}</Text>
             <View style={styles.batchChipsRow}>
               {[1, 2, 4, 6, 8, 10, 12, 16].map((qty) => {
                 const active = quote.plateQuantity === qty;
@@ -830,7 +818,7 @@ export default function CalculatorScreen() {
               })}
             </View>
 
-            {pending.length > 0 ? (
+            {!analysis ? (
               <Text style={{ color: '#FBBF24', fontSize: 13 }}>No cost is shown until the items in the box at the top are done.</Text>
             ) : (
             <View style={styles.batchCompareRow}>
@@ -974,6 +962,8 @@ export default function CalculatorScreen() {
                       suffix="g"
                       step={5}
                     />
+                    ) : slot.purgeGramsPerPlate > 0 ? (
+                      <Text style={styles.cardHint}>Purge or wipe tower: {slot.purgeGramsPerPlate} g / plate</Text>
                     ) : null}
                   </View>
                 </View>
@@ -1131,20 +1121,26 @@ export default function CalculatorScreen() {
             </View>
 
             <Text style={{ color: '#94A3B8', fontSize: 12, marginTop: 6 }}>{FEE_PRESET_NOTE}</Text>
-            <Pressable
-              onPress={() => updateCurrentQuote({ feeOverride: currentQuote.feeOverride ? null : { commissionRate: pricing.marketplace.commissionRate, processingRate: pricing.marketplace.processingRate, fixedFee: pricing.marketplace.fixedFee, listingFee: pricing.marketplace.listingFee } })}
-              style={[styles.offsiteToggle, currentQuote.feeOverride && styles.offsiteToggleOn]}
-            >
-              <Text style={styles.offsiteToggleText}>{currentQuote.feeOverride ? 'Using my own fee rates for this job (tap to go back to the preset)' : 'Edit the fee rates for this job'}</Text>
-            </Pressable>
-            {currentQuote.feeOverride ? (
-              <View>
-                <NumField label="Commission (%)" value={Math.round(currentQuote.feeOverride.commissionRate * 10000) / 100} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, commissionRate: Math.max(0, n) / 100 } })} suffix="%" step={0.5} />
-                <NumField label="Payment processing (%)" value={Math.round(currentQuote.feeOverride.processingRate * 10000) / 100} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, processingRate: Math.max(0, n) / 100 } })} suffix="%" step={0.1} />
-                <NumField label="Fixed fee per order ($)" value={currentQuote.feeOverride.fixedFee} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, fixedFee: Math.max(0, n) } })} suffix="$" step={0.05} />
-                <NumField label="Listing fee ($)" value={currentQuote.feeOverride.listingFee} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, listingFee: Math.max(0, n) } })} suffix="$" step={0.05} />
-              </View>
-            ) : null}
+            {feeEditingEnabled ? (
+              <>
+                <Pressable
+                  onPress={() => updateCurrentQuote({ feeOverride: currentQuote.feeOverride ? null : { commissionRate: feePreset.commissionRate, processingRate: feePreset.processingRate, fixedFee: feePreset.fixedFee, listingFee: feePreset.listingFee } })}
+                  style={[styles.offsiteToggle, currentQuote.feeOverride && styles.offsiteToggleOn]}
+                >
+                  <Text style={styles.offsiteToggleText}>{currentQuote.feeOverride ? 'Using my own fee rates for this job (tap to go back to the preset)' : 'Edit the fee rates for this job'}</Text>
+                </Pressable>
+                {currentQuote.feeOverride ? (
+                  <View>
+                    <NumField label="Commission (%)" value={Math.round(currentQuote.feeOverride.commissionRate * 10000) / 100} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, commissionRate: Math.max(0, n) / 100 } })} suffix="%" step={0.5} />
+                    <NumField label="Payment processing (%)" value={Math.round(currentQuote.feeOverride.processingRate * 10000) / 100} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, processingRate: Math.max(0, n) / 100 } })} suffix="%" step={0.1} />
+                    <NumField label="Fixed fee per order ($)" value={currentQuote.feeOverride.fixedFee} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, fixedFee: Math.max(0, n) } })} suffix="$" step={0.05} />
+                    <NumField label="Listing fee ($)" value={currentQuote.feeOverride.listingFee} onChange={(n) => updateCurrentQuote({ feeOverride: { ...currentQuote.feeOverride!, listingFee: Math.max(0, n) } })} suffix="$" step={0.05} />
+                  </View>
+                ) : null}
+              </>
+            ) : (
+              <Text style={styles.cardHint}>This plan uses Cash for this job. Select Cash or upgrade to edit fee rates.</Text>
+            )}
 
             {quote.marketplaceId === 'etsy' ? (
               <Pressable
@@ -1268,7 +1264,7 @@ export default function CalculatorScreen() {
             </View>
 
             {/* Fee Breakdown Receipt */}
-            {pending.length > 0 ? (
+            {!u || !pricing || !rev ? (
               <Text style={{ color: '#FBBF24', fontSize: 13 }}>Prices are not shown until the items in the box at the top are done.</Text>
             ) : (
             <View style={styles.receiptBox}>
@@ -1421,7 +1417,7 @@ export default function CalculatorScreen() {
           </View>
 
           {/* 6. ANATOMY OF UNIT COST */}
-          {pending.length > 0 ? null : (
+          {!u ? null : (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>
               🔬 Anatomy of 1 Unit (Plate of {u.batchSize})
