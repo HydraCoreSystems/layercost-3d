@@ -55,7 +55,7 @@ export function Chips<T extends string>({ options, value, onPick }: { options: {
 }
 
 export const num = (t: string): number | null => {
-  const n = parseFloat(t);
+  const n = parseFloat(t.replace(',', '.'));
   return Number.isFinite(n) ? n : null;
 };
 

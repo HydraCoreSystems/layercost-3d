@@ -7,7 +7,8 @@ import { OFD_LICENSE_TEXT } from '../../src/library/ofdLicense';
 export default function FilamentsScreen() {
   const [q, setQ] = useState('');
   const [about, setAbout] = useState(false);
-  const list = useMemo(() => searchFilaments(q).slice(0, 50), [q]);
+  const all = useMemo(() => searchFilaments(q), [q]);
+  const list = all.slice(0, 50);
   const c = FILAMENT_PACK.counts;
   return (
     <ToolScreen title="Filament library">
@@ -24,11 +25,14 @@ export default function FilamentsScreen() {
           <P dim>Brand names are plain text so you can find your spool. LayerCost is not affiliated with any filament maker. Values are as published by contributors and the spool label always wins.</P>
         </Card>
       )}
+      <P dim>{all.length === 0 ? 'No filament matches that search. Try a brand or a material.' : `Showing ${list.length} of ${all.length}. Type more to narrow the list.`}</P>
+      <Card tone="warn"><P>Spool label temperatures win over any value on this page. Contributor values can be wrong.</P></Card>
       {list.map((r, i) => (
         <Card key={i}>
           <H>{r.brand} {r.name}</H>
-          <P>{r.material}. Print {r.printC[0]} to {r.printC[1]} C{r.bedC ? `, bed ${r.bedC[0]} to ${r.bedC[1]} C` : ''}.</P>
-          <P>Density {r.densityGcm3} g per cm3. Spool sizes {r.weightsG.join(', ')} g. {r.colors} colors listed.</P>
+          <P>{r.material}. Print {r.printC[0]} to {r.printC[1]} C{r.bedC ? `, bed ${r.bedC[0]} to ${r.bedC[1]} C` : ''}. Check the spool label.</P>
+          {(r.printC[0] < 150 || r.printC[1] > 450 || r.printC[0] > r.printC[1]) ? <P>This temperature range looks wrong. Do not use it.</P> : null}
+          <P>Density {r.densityGcm3} g per cm3. Diameter {r.diametersMm.length ? r.diametersMm.join(' or ') + ' mm' : 'not listed'}. Spool sizes {r.weightsG.join(', ')} g. {r.colors} colors listed.</P>
         </Card>
       ))}
     </ToolScreen>

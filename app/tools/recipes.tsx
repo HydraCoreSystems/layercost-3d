@@ -16,9 +16,9 @@ export default function RecipesScreen() {
   React.useEffect(() => { if (!open) requireFeature('recipeBook'); }, [open]);
 
   return (
-    <ToolScreen title="Recipe Book">
-      <P dim>Recipes are built from prints you marked as worked. Mark the result after each imported job and this page fills in.</P>
-      {!open && <Card tone="warn"><P>The Recipe Book is part of Pro.</P></Card>}
+    <ToolScreen title="Outcome history">
+      <P dim>This lists material and printer pairings you marked as worked. It records the result, not the full slicer profile. Mark the result after each imported job and this page fills in.</P>
+      {!open && <Card tone="warn"><P>Outcome history is part of Pro.</P></Card>}
       {open && recipes.length === 0 && <Card><P>No recipes yet. After a print, use the "How did it go?" card on the calculator.</P></Card>}
       {open && recipes.map((r) => (
         <Card key={r.key}>

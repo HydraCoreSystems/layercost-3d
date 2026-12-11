@@ -242,7 +242,7 @@ export const DEFAULT_HARDWARE: HardwareItem[] = [
 
 export const DEFAULT_CURRENT_QUOTE: PrintQuoteInput = {
   id: 'quote-default-planter',
-  productName: 'Mid-Century Ribbed Self-Watering Planter (4")',
+  productName: 'Sample: Mid-Century Ribbed Planter (4")',
   sku: '3D-PLN-004',
   category: 'Planters & Botanical',
   notes: '2-color AMS print with inner reservoir insert and drainage lip.',
@@ -291,7 +291,7 @@ export const DEFAULT_CATALOG: PrintQuoteInput[] = [
   DEFAULT_CURRENT_QUOTE,
   {
     id: 'cat-flexi-duck-ams',
-    productName: 'Articulated Flexi Rubber Duck (3-Color AMS)',
+    productName: 'Sample: Articulated Flexi Duck (3 color)',
     sku: '3D-FLX-DUCK',
     category: 'Articulated Fidgets',
     notes: 'High purge waste when printed solo; huge savings on 10-unit full plate!',
@@ -352,7 +352,7 @@ export const DEFAULT_CATALOG: PrintQuoteInput[] = [
   },
   {
     id: 'cat-magnetic-moss-pole',
-    productName: 'Modular Hex Moss Pole Section + Drip Cap',
+    productName: 'Sample: Modular Hex Moss Pole Section',
     sku: '3D-MOSS-HEX',
     category: 'Grower Supplies',
     notes: 'PETG moisture-resistant build with magnetic alignment snaps.',

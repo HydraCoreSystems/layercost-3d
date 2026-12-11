@@ -204,7 +204,7 @@ export default function CatalogScreen() {
                   </Pressable>
                   {catalog.length > 1 && item.id ? (
                     <Pressable
-                      onPress={() => deleteCatalogItem(item.id!)}
+                      onPress={() => Alert.alert('Delete this product?', `"${item.productName}" will be removed from your catalog. This cannot be undone.`, [{ text: 'Keep it', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteCatalogItem(item.id!) }])}
                       style={[styles.smallBtn, styles.deleteBtn]}
                     >
                       <Text style={styles.deleteBtnText}>Delete</Text>

@@ -59,8 +59,8 @@ export default function GarageScreen() {
   const [spoolBrand, setSpoolBrand] = useState('Bambu Lab');
   const [spoolMaterial, setSpoolMaterial] = useState<MaterialType>('PLA');
   const [spoolColorHex, setSpoolColorHex] = useState('#38BDF8');
-  const [spoolPrice, setSpoolPrice] = useState('19.99');
-  const [spoolWeight, setSpoolWeight] = useState('1000');
+  const [spoolPrice, setSpoolPrice] = useState('');
+  const [spoolWeight, setSpoolWeight] = useState('');
 
   // New Printer Form state
   const [printerName, setPrinterName] = useState('');
@@ -78,7 +78,12 @@ export default function GarageScreen() {
 
   const handleAddSpool = () => {
     if (!spoolName.trim()) return;
-    const weight = Math.max(100, parseFloat(spoolWeight) || 1000);
+    const weight = parseFloat(spoolWeight.replace(',', '.'));
+    const priceN = parseFloat(spoolPrice.replace(',', '.'));
+    if (!(weight > 0) || !(priceN >= 0)) {
+      Alert.alert('Spool not saved', 'Enter the spool weight in grams and what you paid. Nothing is filled in for you.');
+      return;
+    }
     const newSpool: FilamentSpool = {
       id: `spool-${Date.now()}`,
       name: spoolName.trim(),
@@ -86,7 +91,7 @@ export default function GarageScreen() {
       material: spoolMaterial,
       colorName: spoolName.trim(),
       colorHex: spoolColorHex.startsWith('#') ? spoolColorHex : `#${spoolColorHex}`,
-      spoolPrice: Math.max(1, parseFloat(spoolPrice) || 19.99),
+      spoolPrice: priceN,
       spoolWeightGrams: weight,
       remainingGrams: weight,
       lowStockThresholdGrams: Math.round(weight * 0.18),

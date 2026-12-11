@@ -88,7 +88,7 @@ function NumField({
 
   const handleText = (raw: string) => {
     setText(raw);
-    const parsed = parseFloat(raw);
+    const parsed = parseFloat(raw.replace(',', '.'));
     if (Number.isFinite(parsed)) {
       onChange(Math.max(min, parsed));
     } else if (raw === '') {
