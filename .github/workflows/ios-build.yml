@@ -1,15 +1,23 @@
+# Build 5 proved body plus commit/highest guards, exact 4j patch apply, upload refused, IPA artifact + facts. Altool removed; upload is ios-upload.yml on audited bytes only.
 name: iOS Build and Upload
 
 on:
   workflow_dispatch:
     inputs:
       build_number:
-        description: "Build number (CFBundleVersion); must match ios.buildNumber in app.json"
+        description: "Build number (CFBundleVersion); no default. Must match ios.buildNumber in app.json and be above the highest build App Store Connect already holds"
         required: true
-        default: "5"
+        type: string
+      asc_highest_build:
+        description: "Highest iOS build number App Store Connect already holds, read there before firing. Build 6 is never assumed free"
+        required: true
+        type: string
+      expected_commit:
+        description: "Full 40 character commit SHA this build must be made from"
+        required: true
         type: string
       upload:
-        description: "Upload to App Store Connect once the binary gate passes (off = build and gate only)"
+        description: "Never uploads here. Must stay off; use the iOS Upload Only workflow."
         required: true
         default: false
         type: boolean
@@ -32,6 +40,39 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Refuse an unnamed commit, build 5 or below, or an upload
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          ASC_HIGHEST_BUILD: ${{ inputs.asc_highest_build }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          set -euo pipefail
+          if [ "$UPLOAD" = "true" ]; then echo "::error::This workflow never uploads. Use iOS Upload Only on the exact audited bytes." >&2; exit 1; fi
+          case "$EXPECTED_COMMIT" in *[!0-9a-f]*) echo "::error::expected_commit must be 40 lowercase hex" >&2; exit 1 ;; esac
+          [ "${#EXPECTED_COMMIT}" -eq 40 ] || { echo "::error::expected_commit must be 40 characters" >&2; exit 1; }
+          [ "$GITHUB_SHA" = "$EXPECTED_COMMIT" ] || { echo "::error::Run is on $GITHUB_SHA, not $EXPECTED_COMMIT" >&2; exit 1; }
+          case "$BUILD_NUMBER" in ''|*[!0-9]*) echo "::error::build_number must be a positive integer" >&2; exit 1 ;; esac
+          case "$ASC_HIGHEST_BUILD" in ''|*[!0-9]*) echo "::error::asc_highest_build must be the integer read from App Store Connect" >&2; exit 1 ;; esac
+          [ "${#BUILD_NUMBER}" -le 9 ] && [ "${#ASC_HIGHEST_BUILD}" -le 9 ] || { echo "::error::build numbers have too many digits" >&2; exit 1; }
+          [ "$BUILD_NUMBER" -gt 5 ] || { echo "::error::Build 5 already reached Apple; number must be above 5" >&2; exit 1; }
+          [ "$ASC_HIGHEST_BUILD" -ge 5 ] || { echo "::error::asc_highest_build cannot be below 5; read App Store Connect again" >&2; exit 1; }
+          [ "$BUILD_NUMBER" -gt "$ASC_HIGHEST_BUILD" ] || { echo "::error::Build $BUILD_NUMBER is not above App Store Connect highest $ASC_HIGHEST_BUILD" >&2; exit 1; }
+          echo "Commit $GITHUB_SHA, build $BUILD_NUMBER above highest $ASC_HIGHEST_BUILD, upload off."
+
+      - name: Apply exact LayerCost build 9 4j patch
+        run: |
+          set -euo pipefail
+          PATCH=layercost3d-build9-auditfix4j.patch
+          echo "12a385039fd6422f8b226aca2ecff1ca99dd8478c16fef1d15102a599be0585a  $PATCH" | shasum -a 256 -c -
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git apply --check "$PATCH"
+          git apply "$PATCH"
+          git apply --numstat "$PATCH" | cut -f3 | LC_ALL=C sort > /tmp/4j-expected.txt
+          git status --porcelain --untracked-files=all | cut -c4- | LC_ALL=C sort > /tmp/4j-actual.txt
+          diff -u /tmp/4j-expected.txt /tmp/4j-actual.txt
+          test "$(wc -l < /tmp/4j-actual.txt | tr -d ' ')" = 48
 
       - name: Select newest stable Xcode on the image
         run: |
@@ -364,23 +405,40 @@ jobs:
           path: ${{ runner.temp }}/gate/
           if-no-files-found: ignore
 
-      - name: Upload to App Store Connect
-        if: inputs.upload
+
+      - name: Record the IPA facts and identity
         env:
-          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
           set -euo pipefail
-          # altool finds the key by name in this directory.
-          KEY_DIR="$HOME/.appstoreconnect/private_keys"
-          mkdir -p "$KEY_DIR"
-          printf '%s' "$ASC_API_KEY_P8_BASE64" | base64 --decode > "$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8"
-          chmod 600 "$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8"
-          xcrun altool --upload-app --type ios \
-            --file "$IPA_PATH" \
-            --apiKey "$ASC_KEY_ID" \
-            --apiIssuer "$ASC_ISSUER_ID"
+          mkdir -p "$RUNNER_TEMP/report" "$RUNNER_TEMP/ipa" "$RUNNER_TEMP/plist"
+          unzip -q -o "$IPA_PATH" 'Payload/*.app/Info.plist' -d "$RUNNER_TEMP/plist"
+          PLIST="$(ls "$RUNNER_TEMP"/plist/Payload/*.app/Info.plist)"
+          IDENTIFIER="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$PLIST")"
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$PLIST")"
+          ACTUAL_BUILD="$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$PLIST")"
+          test "$IDENTIFIER" = "$BUNDLE_ID"
+          test "$VERSION" = "$(node -p "require('./app.json').expo.version")"
+          test "$ACTUAL_BUILD" = "$BUILD_NUMBER"
+          NAME="LayerCost3D-${VERSION}-build-${BUILD_NUMBER}.ipa"
+          cp "$IPA_PATH" "$RUNNER_TEMP/ipa/$NAME"
+          { echo "file $NAME"; echo "size_bytes $(stat -f %z "$RUNNER_TEMP/ipa/$NAME")"; echo "sha256 $(shasum -a 256 "$RUNNER_TEMP/ipa/$NAME" | awk '{print $1}')"; echo "commit $GITHUB_SHA"; echo "bundle $IDENTIFIER version $VERSION build $ACTUAL_BUILD"; } | tee "$RUNNER_TEMP/report/ipa-facts.txt"
+
+      - name: Keep the finished IPA (not uploaded to App Store Connect)
+        uses: actions/upload-artifact@v4
+        with:
+          name: layercost-ipa-build-${{ inputs.build_number }}
+          path: ${{ runner.temp }}/ipa/*.ipa
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Save build report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layercost-build-report
+          path: ${{ runner.temp }}/report/
+          if-no-files-found: ignore
 
       - name: Upload build logs on failure
         if: failure()
