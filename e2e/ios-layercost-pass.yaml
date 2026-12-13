@@ -1,0 +1,118 @@
+# LayerCost 3D build 6 iOS Simulator pass. Exact labels read December 13, 2026 from
+# the repaired source tree (f1880fb base plus the 4j patch, desk-4j-audit-a/work):
+# tabs Calculator, Catalog, Garage, Studio, Settings in app/(tabs)/_layout.tsx, with
+# no testID anywhere in app or src/ui and one accessibilityLabel (Back, tools only).
+#
+# Honest limit, stated before anyone judges the images: a real priced job cannot be
+# driven reliably by text selectors in this build. Sample jobs, sample printers and
+# sample spools are refused by pendingFor in src/engine/importSeam.ts, so fresh state
+# shows Not priced yet with reasons and no computed money, which is correct and is
+# never sample money dressed as real. Pricing a job needs a typed printer, spool,
+# rates, grams, time and multiplier, and every numeric field is an unlabeled
+# TextInput with no placeholder (NumField in app/(tabs)/index.tsx, Garage forms in
+# app/(tabs)/garage.tsx). Guessing coordinates or element order across three sizes
+# would risk typed numbers landing in the wrong fields and wrong money in a store
+# image. This flow therefore captures the exact fresh screens, screenshots anyway at
+# every stop, and leaves the priced hero to a desk call: hand capture on a device
+# with a real shop entered, or a later build with testIDs. It seeds nothing, starts
+# no trial, records no plate or sale, and types no price of any kind.
+#
+# Plans: StoreKit prices come from the store only. Without a store configuration the
+# source fallback is Price shown by the store and Not available right now
+# (src/services/iapService.ts, app/(tabs)/_layout.tsx). Capture what renders; if
+# that is what renders, the plans frames are evidence, not store images.
+#
+# Skrybix lesson kept: Maestro post tap screenshot settle can hang after navigation
+# already happened, so every navigation tap skips settle and the following wait
+# asserts real state. No hideKeyboard anywhere; nothing is typed.
+appId: com.layercost3d.app
+---
+- launchApp:
+    clearState: true
+# Fresh state: splash lifts itself in about two seconds, then dismissSplash opens
+# the setup wizard because onboarding is not completed. Wait for the wizard itself,
+# never a fixed sleep, then Skip (closeSetupWizard, samples stay labeled).
+- extendedWaitUntil:
+    visible: "Set up your print shop"
+    timeout: 90000
+- tapOn:
+    text: "Skip"
+    waitToSettleTimeoutMs: 0
+- extendedWaitUntil:
+    visible: "Import a sliced file"
+    timeout: 90000
+# 1. Calculator top: Tools door, labeled sample chips, import door, the honest file
+# words (Reads sliced .3mf from Bambu Studio and OrcaSlicer, and .gcode from
+# OrcaSlicer, PrusaSlicer and Cura. Other slicers are not supported.), and the
+# Not priced yet reasons box where the frame reaches it. No money is invented.
+- takeScreenshot: shot-01-calculator
+
+# 2. Import door, paste side. The file picker itself is a system screen and is not
+# opened: no file exists on the simulator and a picker frame proves nothing.
+- tapOn:
+    text: ".*Paste Slicer Text"
+    waitToSettleTimeoutMs: 0
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 20000
+- takeScreenshot: shot-02-import-door
+- tapOn:
+    text: "Cancel"
+    waitToSettleTimeoutMs: 0
+- extendedWaitUntil:
+    visible: "Import a sliced file"
+    timeout: 20000
+
+# 3. Garage spools. Every fresh spool carries its Example spool label in the frame.
+- tapOn:
+    text: "Garage"
+    waitToSettleTimeoutMs: 0
+- extendedWaitUntil:
+    visible: "Filament Spool Locker & Fuel Gauges"
+    timeout: 20000
+- takeScreenshot: shot-03-garage-spools
+
+# 4. Garage printers. Subtab text carries the fresh count, five example printers;
+# the header Printers and Spools must not be the tap target, so match the count.
+- tapOn:
+    text: ".*Printers \\(5\\)"
+    waitToSettleTimeoutMs: 0
+- extendedWaitUntil:
+    visible: "3D Printer Fleet & Hourly Wear Rates"
+    timeout: 20000
+- takeScreenshot: shot-04-garage-printers
+
+# 5. Catalog. Fresh cards are the labeled samples, each Not priced yet with its
+# reasons. No priced card exists until a real job is entered; see the limit above.
+- tapOn:
+    text: "Catalog"
+    waitToSettleTimeoutMs: 0
+- extendedWaitUntil:
+    visible: ".*Switch to Live Show.*"
+    timeout: 20000
+- takeScreenshot: shot-05-catalog
+
+# 6. Studio on the free tier, as a new person sees it: Not active hero, Finish a
+# Plate, Plates and Sales gated to Studio Pass in plain words. No trial is started
+# to dress the frame, and no plate or sale is recorded.
+- tapOn:
+    text: "Studio"
+    waitToSettleTimeoutMs: 0
+- extendedWaitUntil:
+    visible: "Finish a Plate"
+    timeout: 20000
+- takeScreenshot: shot-06-studio
+
+# 7 and 8. Plans from the FREE TIER header pill, top and scrolled, exactly as the
+# simulator renders them. Store prices may not render without a store
+# configuration; that outcome is flagged in SIMULATOR_STEPS.md, never papered over.
+- tapOn:
+    text: "FREE TIER"
+    waitToSettleTimeoutMs: 0
+- extendedWaitUntil:
+    visible: ".*App Store Tiers"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: shot-07-plans
+- scroll
+- takeScreenshot: shot-08-plans-more
