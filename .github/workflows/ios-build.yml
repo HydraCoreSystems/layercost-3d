@@ -78,7 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           PATCH=layercost3d-apple-trial-build7.patch
-          echo "9f3b9acb2564070fe26e9af67a64d3439fd47463db490e4cd3fdb044aa0ca33e  $PATCH" | shasum -a 256 -c -
+          echo "ebc1176375556f3aec6c7682158fa01cf1b5b81146bb913ac62e8ad96fc0f10d  $PATCH" | shasum -a 256 -c -
           git apply --check "$PATCH"
           git apply "$PATCH"
           cat /tmp/4j-expected.txt > /tmp/union.txt
