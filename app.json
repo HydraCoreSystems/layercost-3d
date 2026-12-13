@@ -16,7 +16,7 @@
       ]
     },
     "ios": {
-      "buildNumber": "6",
+      "buildNumber": "7",
       "bundleIdentifier": "com.layercost3d.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
