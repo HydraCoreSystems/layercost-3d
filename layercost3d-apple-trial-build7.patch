@@ -1,0 +1,738 @@
+diff --git a/app/(tabs)/_layout.tsx b/app/(tabs)/_layout.tsx
+index b0c2de2..c9bc847 100644
+--- a/app/(tabs)/_layout.tsx
++++ b/app/(tabs)/_layout.tsx
+@@ -26,6 +26,7 @@ import {
+   STORE_REDEEM_URL,
+   PRIVACY_POLICY_TEXT,
+   TERMS_OF_USE_TEXT,
++  iosTrialLine,
+ } from '../../src/services/iapService';
+ import { PrinterPicker } from '../../src/ui/PrinterPicker';
+ import { profileFromLibrary, customProfile, mergePrinters } from '../../src/library/picker';
+@@ -132,8 +133,10 @@ export default function TabsLayout() {
+ 
+   const isLight = settings.themeMode === 'light';
+ 
++  // The local trial is Android only. On iOS a Studio trial is an Apple StoreKit
++  // subscription, so it reads as the verified Studio plan and nothing here starts one.
+   const trial = trialStatus(perks, new Date());
+-  const onTrial = membershipTier !== 'studio' && trial.state === 'active';
++  const onTrial = Platform.OS === 'android' && membershipTier !== 'studio' && trial.state === 'active';
+ 
+   const tierLabel =
+     onTrial
+@@ -447,7 +450,7 @@ export default function TabsLayout() {
+                     </Text>
+                   ) : null}
+ 
+-                  {membershipTier !== 'studio' ? (
++                  {Platform.OS === 'android' && membershipTier !== 'studio' ? (
+                     <View style={[styles.tierCard, onTrial && styles.tierCardActive]}>
+                       <View style={styles.tierCardTop}>
+                         <Text style={styles.tierCardTitle}>Studio Trial</Text>
+@@ -473,6 +476,14 @@ export default function TabsLayout() {
+                     </View>
+                   ) : null}
+ 
++                  {Platform.OS !== 'android' && membershipTier !== 'studio' ? (
++                    <Pressable onPress={() => Linking.openURL(STORE_REDEEM_URL).catch(() => {})}>
++                      <Text style={[styles.tierStatus, { color: '#38BDF8', marginBottom: 8 }]}>
++                        Have an App Store offer code? Redeem it →
++                      </Text>
++                    </Pressable>
++                  ) : null}
++
+                   <View
+                     style={[styles.tierCard, membershipTier === 'free' && styles.tierCardActive]}
+                   >
+@@ -512,6 +523,9 @@ export default function TabsLayout() {
+                           <Text style={styles.tierCardPrice}>{priceLabel}</Text>
+                         </View>
+                         <Text style={styles.tierCardDesc}>{p.headline}</Text>
++                        {Platform.OS === 'ios' && !active && iosTrialLine(storePrices[p.productId]) ? (
++                          <Text style={styles.tierCardDesc}>{iosTrialLine(storePrices[p.productId])}</Text>
++                        ) : null}
+                         <Text
+                           style={[
+                             styles.tierStatus,
+diff --git a/app/(tabs)/garage.tsx b/app/(tabs)/garage.tsx
+index 17cd9e0..12fcd12 100644
+--- a/app/(tabs)/garage.tsx
++++ b/app/(tabs)/garage.tsx
+@@ -177,6 +177,8 @@ export default function GarageScreen() {
+         <TouchableOpacity
+           style={[styles.tabBtn, subTab === 'spools' && styles.tabBtnActive]}
+           onPress={() => setSubTab('spools')}
++          testID="garage-subtab-spools"
++          accessibilityRole="button"
+         >
+           <Text style={[styles.tabBtnText, subTab === 'spools' && styles.tabBtnTextActive]}>
+             🧵 Spools ({spools.length})
+@@ -191,6 +193,8 @@ export default function GarageScreen() {
+         <TouchableOpacity
+           style={[styles.tabBtn, subTab === 'printers' && styles.tabBtnActive]}
+           onPress={() => setSubTab('printers')}
++          testID="garage-subtab-printers"
++          accessibilityRole="button"
+         >
+           <Text style={[styles.tabBtnText, subTab === 'printers' && styles.tabBtnTextActive]}>
+             🖨️ Printers ({printers.length})
+@@ -323,6 +327,8 @@ export default function GarageScreen() {
+                 <TextInput
+                   style={styles.input}
+                   value={spoolName}
++                  testID="garage-spool-name"
++                  accessibilityLabel="Spool / Color Name"
+                   onChangeText={setSpoolName}
+                   placeholder="e.g. Galaxy Nebula Purple"
+                   placeholderTextColor="#64748B"
+@@ -353,6 +359,8 @@ export default function GarageScreen() {
+                 <TextInput
+                   style={styles.input}
+                   value={spoolPrice}
++                  testID="garage-spool-price"
++                  accessibilityLabel="Spool Price ($)"
+                   onChangeText={setSpoolPrice}
+                   keyboardType="decimal-pad"
+                 />
+@@ -362,6 +370,8 @@ export default function GarageScreen() {
+                 <TextInput
+                   style={styles.input}
+                   value={spoolWeight}
++                  testID="garage-spool-weight-grams"
++                  accessibilityLabel="Spool Net Weight (g)"
+                   onChangeText={setSpoolWeight}
+                   keyboardType="numeric"
+                 />
+@@ -385,7 +395,7 @@ export default function GarageScreen() {
+               ))}
+             </View>
+ 
+-            <TouchableOpacity style={styles.primaryAddBtn} onPress={handleAddSpool}>
++            <TouchableOpacity style={styles.primaryAddBtn} onPress={handleAddSpool} testID="garage-add-spool" accessibilityRole="button">
+               <Text style={styles.primaryAddBtnText}>+ Add Spool to Locker</Text>
+             </TouchableOpacity>
+           </View>
+@@ -501,6 +511,8 @@ export default function GarageScreen() {
+                 <TextInput
+                   style={styles.input}
+                   value={printerName}
++                  testID="garage-printer-name"
++                  accessibilityLabel="Printer Model Name"
+                   onChangeText={setPrinterName}
+                   placeholder="e.g. Bambu Lab P1S #2"
+                   placeholderTextColor="#64748B"
+@@ -511,6 +523,8 @@ export default function GarageScreen() {
+                 <TextInput
+                   style={styles.input}
+                   value={printerPrice}
++                  testID="garage-printer-purchase-price"
++                  accessibilityLabel="Purchase Price ($)"
+                   onChangeText={setPrinterPrice}
+                   keyboardType="decimal-pad"
+                 />
+@@ -520,6 +534,8 @@ export default function GarageScreen() {
+                 <TextInput
+                   style={styles.input}
+                   value={printerLifespan}
++                  testID="garage-printer-lifespan-hours"
++                  accessibilityLabel="Lifespan (Hours)"
+                   onChangeText={setPrinterLifespan}
+                   keyboardType="numeric"
+                 />
+@@ -529,6 +545,8 @@ export default function GarageScreen() {
+                 <TextInput
+                   style={styles.input}
+                   value={printerWatts}
++                  testID="garage-printer-watts"
++                  accessibilityLabel="Avg Power Draw (Watts)"
+                   onChangeText={setPrinterWatts}
+                   keyboardType="numeric"
+                 />
+@@ -538,12 +556,14 @@ export default function GarageScreen() {
+                 <TextInput
+                   style={styles.input}
+                   value={printerMaint}
++                  testID="garage-printer-maintenance-per-hour"
++                  accessibilityLabel="Maint. & Nozzles ($/hr)"
+                   onChangeText={setPrinterMaint}
+                   keyboardType="decimal-pad"
+                 />
+               </View>
+             </View>
+-            <TouchableOpacity style={styles.primaryAddBtn} onPress={handleAddPrinter}>
++            <TouchableOpacity style={styles.primaryAddBtn} onPress={handleAddPrinter} testID="garage-add-printer" accessibilityRole="button">
+               <Text style={styles.primaryAddBtnText}>+ Add Printer Profile</Text>
+             </TouchableOpacity>
+           </View>
+diff --git a/app/(tabs)/index.tsx b/app/(tabs)/index.tsx
+index 5b1a8b9..83b8a09 100644
+--- a/app/(tabs)/index.tsx
++++ b/app/(tabs)/index.tsx
+@@ -79,6 +79,7 @@ function NumField({
+   prefix,
+   step = 1,
+   min = 0,
++  testID,
+ }: {
+   label: string;
+   /** Null means not set. It shows an empty field, never a zero. */
+@@ -90,6 +91,7 @@ function NumField({
+   prefix?: string;
+   step?: number;
+   min?: number;
++  testID?: string;
+ }) {
+   const shown = typeof value === 'number' && Number.isFinite(value) ? value : null;
+   const [text, setText] = useState(shown === null ? '' : String(shown));
+@@ -142,6 +144,8 @@ function NumField({
+             keyboardType="decimal-pad"
+             style={styles.numInput}
+             selectTextOnFocus
++            testID={testID}
++            accessibilityLabel={label}
+           />
+           {suffix ? <Text style={styles.affixText}>{suffix}</Text> : null}
+         </View>
+@@ -609,7 +613,7 @@ export default function CalculatorScreen() {
+           {pending.includes('printer') && (
+             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+               {printers.map((p) => (
+-                <Pressable key={p.id} onPress={() => updateCurrentQuote({ printerId: p.id })} style={styles.batchChip}>
++                <Pressable key={p.id} onPress={() => updateCurrentQuote({ printerId: p.id })} style={styles.batchChip} accessibilityRole="button" accessibilityLabel={`Choose printer ${p.name} for this job`}>
+                   <Text style={styles.batchChipText}>{p.name}</Text>
+                 </Pressable>
+               ))}
+@@ -661,10 +665,10 @@ export default function CalculatorScreen() {
+           <View style={styles.perkCard}>
+             <Text style={styles.perkTitle}>Your free first job</Text>
+             <Text style={styles.perkBody}>
+-              Full cost, marketplace price and profit per printer hour for this file, at no charge. The next file you import needs LayerCost Pro, or start the Studio trial from the plans screen.
++              {forStore('Full cost, marketplace price and profit per printer hour for this file, at no charge. The next file you import needs LayerCost Pro or Studio.', 'Full cost, marketplace price and profit per printer hour for this file, at no charge. The next file you import needs LayerCost Pro, or start the Studio trial from the plans screen.')}
+             </Text>
+             <Pressable onPress={openPaywall}>
+-              <Text style={styles.perkLink}>See plans and the trial</Text>
++              <Text style={styles.perkLink}>{forStore('See plans', 'See plans and the trial')}</Text>
+             </Pressable>
+           </View>
+         ) : null}
+@@ -968,6 +972,7 @@ export default function CalculatorScreen() {
+                     horizontal
+                     showsHorizontalScrollIndicator={false}
+                     style={styles.spoolPickerRow}
++                    testID={`calculator-spool-picker-${index + 1}`}
+                   >
+                     {spools.map((sp) => {
+                       const selected = sp.id === slot.spoolId;
+@@ -975,6 +980,8 @@ export default function CalculatorScreen() {
+                         <Pressable
+                           key={sp.id}
+                           onPress={() => updateSlot(index, { spoolId: sp.id })}
++                          accessibilityRole="button"
++                          accessibilityLabel={`Choose spool ${sp.colorName} for slot ${index + 1}`}
+                           style={[
+                             styles.spoolChip,
+                             selected && styles.spoolChipSelected,
+@@ -1002,6 +1009,7 @@ export default function CalculatorScreen() {
+                   <View style={styles.slotInputsGrid}>
+                     <NumField
+                       label="Model (g / 1 unit)"
++                      testID={`job-slot-${index + 1}-model-grams`}
+                       value={slot.modelGramsPerUnit}
+                       onChange={(n) => updateSlot(index, { modelGramsPerUnit: n })}
+                       suffix="g"
+@@ -1009,6 +1017,7 @@ export default function CalculatorScreen() {
+                     />
+                     <NumField
+                       label="Supports (g / unit)"
++                      testID={`job-slot-${index + 1}-support-grams`}
+                       value={slot.supportGramsPerUnit}
+                       onChange={(n) =>
+                         updateSlot(index, { supportGramsPerUnit: n })
+@@ -1044,6 +1053,8 @@ export default function CalculatorScreen() {
+                 <Text style={styles.inputLabel}>Product Name</Text>
+                 <TextInput
+                   value={currentQuote.productName}
++                  testID="job-product-name"
++                  accessibilityLabel="Product Name"
+                   onChangeText={(t) => updateCurrentQuote({ productName: t })}
+                   style={styles.textInput}
+                   placeholder="Product Name"
+@@ -1102,6 +1113,7 @@ export default function CalculatorScreen() {
+             <View style={styles.slotInputsGrid}>
+               <NumField
+                 label="Print Hours (1 unit)"
++                testID="job-print-hours"
+                 value={currentQuote.printHoursPerUnit}
+                 onChange={(n) => updateCurrentQuote({ printHoursPerUnit: n })}
+                 suffix="h"
+@@ -1109,6 +1121,7 @@ export default function CalculatorScreen() {
+               />
+               <NumField
+                 label="Print Mins (1 unit)"
++                testID="job-print-minutes"
+                 value={currentQuote.printMinutesPerUnit}
+                 onChange={(n) => updateCurrentQuote({ printMinutesPerUnit: n })}
+                 suffix="m"
+@@ -1125,6 +1138,7 @@ export default function CalculatorScreen() {
+               />
+               <NumField
+                 label="Power Rate ($/kWh)"
++                testID="job-electricity-rate"
+                 value={currentQuote.electricityRatePerKwh}
+                 onChange={(n) =>
+                   updateCurrentQuote({ electricityRatePerKwh: n })
+@@ -1135,6 +1149,7 @@ export default function CalculatorScreen() {
+               />
+               <NumField
+                 label="Scrap / Fail Buffer"
++                testID="job-scrap-percent"
+                 value={currentQuote.scrapRatePercent}
+                 onChange={(n) => updateCurrentQuote({ scrapRatePercent: n })}
+                 suffix="%"
+@@ -1295,6 +1310,7 @@ export default function CalculatorScreen() {
+               {currentQuote.pricingMode === 'multiplier' ? (
+                 <NumField
+                   label="Retail Multiplier (x)"
++                  testID="job-retail-multiplier"
+                   value={currentQuote.retailMultiplier}
+                   onChange={(n) => updateCurrentQuote({ retailMultiplier: n })}
+                   onUnset={() => updateCurrentQuote({ retailMultiplier: null })}
+@@ -1485,6 +1501,7 @@ export default function CalculatorScreen() {
+             <View style={[styles.slotInputsGrid, { marginTop: 10 }]}>
+               <NumField
+                 label="Box & Packing ($/unit)"
++                testID="job-packaging-cost"
+                 value={currentQuote.packagingCostPerUnit}
+                 onChange={(n) =>
+                   updateCurrentQuote({ packagingCostPerUnit: n })
+@@ -1494,6 +1511,7 @@ export default function CalculatorScreen() {
+               />
+               <NumField
+                 label="Bed Prep (mins / plate)"
++                testID="job-bed-prep-minutes"
+                 value={currentQuote.prepMinutesPerPlate}
+                 onChange={(n) => updateCurrentQuote({ prepMinutesPerPlate: n })}
+                 suffix="m"
+@@ -1501,6 +1519,7 @@ export default function CalculatorScreen() {
+               />
+               <NumField
+                 label="Post-Process (mins / unit)"
++                testID="job-post-process-minutes"
+                 value={currentQuote.postProcessMinutesPerUnit}
+                 onChange={(n) =>
+                   updateCurrentQuote({ postProcessMinutesPerUnit: n })
+@@ -1510,6 +1529,7 @@ export default function CalculatorScreen() {
+               />
+               <NumField
+                 label="Your Labor Rate ($/hr)"
++                testID="job-labor-rate"
+                 value={currentQuote.laborRatePerHour}
+                 onChange={(n) => updateCurrentQuote({ laborRatePerHour: n })}
+                 onUnset={() => updateCurrentQuote({ laborRatePerHour: null })}
+diff --git a/src/perks/__tests__/perks.test.ts b/src/perks/__tests__/perks.test.ts
+index c2f4995..c5d1f76 100644
+--- a/src/perks/__tests__/perks.test.ts
++++ b/src/perks/__tests__/perks.test.ts
+@@ -15,30 +15,30 @@ const rc = (id: string, grams: number | null, seconds: number | null): any => ({
+   settings: { layerHeightMm: { value: 0.2 }, infillPercent: { value: 15 } },
+ });
+ 
+-describe('studio trial', () => {
++describe('studio trial (the local Android one; iOS is covered in appleTrial.test.ts)', () => {
+   it('starts once and never restarts', () => {
+-    const a = startTrial(emptyPerks(), T0);
+-    const b = startTrial(a, day(30));
++    const a = startTrial(emptyPerks(), T0, 'android');
++    const b = startTrial(a, day(30), 'android');
+     expect(b.trialStartedIso).toBe(T0.toISOString());
+   });
+   it('lifts free to studio while active and drops back after', () => {
+-    const p = startTrial(emptyPerks(), T0);
+-    expect(effectiveTier('free', p, day(1))).toBe('studio');
+-    expect(effectiveTier('free', p, day(PERK_CONFIG.studioTrialDays))).toBe('free');
++    const p = startTrial(emptyPerks(), T0, 'android');
++    expect(effectiveTier('free', p, day(1), 'android')).toBe('studio');
++    expect(effectiveTier('free', p, day(PERK_CONFIG.studioTrialDays), 'android')).toBe('free');
+   });
+   it('never lowers a paid plan, and never touches the verified tier', () => {
+-    const p = startTrial(emptyPerks(), T0);
+-    expect(effectiveTier('pro', p, day(100))).toBe('pro');
+-    expect(effectiveTier('studio', emptyPerks(), T0)).toBe('studio');
+-    expect(effectiveTier('free', emptyPerks(), T0)).toBe('free');
++    const p = startTrial(emptyPerks(), T0, 'android');
++    expect(effectiveTier('pro', p, day(100), 'android')).toBe('pro');
++    expect(effectiveTier('studio', emptyPerks(), T0, 'android')).toBe('studio');
++    expect(effectiveTier('free', emptyPerks(), T0, 'android')).toBe('free');
+   });
+   it('an earlier clock does not extend the trial', () => {
+-    const p = startTrial(emptyPerks(), T0);
++    const p = startTrial(emptyPerks(), T0, 'android');
+     const s = trialStatus(p, day(-10));
+     expect(s.state === 'active' && s.daysLeft <= PERK_CONFIG.studioTrialDays).toBe(true);
+   });
+   it('reports days left and the end', () => {
+-    const p = startTrial(emptyPerks(), T0);
++    const p = startTrial(emptyPerks(), T0, 'android');
+     const s = trialStatus(p, day(3));
+     expect(s.state).toBe('active');
+     if (s.state === 'active') expect(s.daysLeft).toBe(PERK_CONFIG.studioTrialDays - 3);
+diff --git a/src/perks/perks.ts b/src/perks/perks.ts
+index 222d29b..53be31b 100644
+--- a/src/perks/perks.ts
++++ b/src/perks/perks.ts
+@@ -12,7 +12,7 @@ import type { SliceReceipt } from '../records/types';
+  * Copy that shows a trial length must read it from this table, never type its own.
+  */
+ export const PERK_CONFIG = {
+-  /** Phil ruled 30 days. A store run trial is used where the store offers one; this local one covers the rest. */
++  /** Phil ruled 30 days. On iOS the trial is Apple's StoreKit introductory offer only; this local one is Android only. */
+   studioTrialDays: 30,
+   /** Free plan filament slots, from the shipped free line. */
+   freeSlots: 1,
+@@ -88,14 +88,27 @@ export function trialStatus(p: PerkState, now: Date, days: number = PERK_CONFIG.
+   return { state: 'active', endsIso: new Date(end).toISOString(), daysLeft: Math.max(1, Math.ceil((days * DAY - used) / DAY)) };
+ }
+ 
+-/** One trial per device. Starting again changes nothing. */
+-export function startTrial(p: PerkState, now: Date): PerkState {
++/** Where the app is running, for the one rule that differs by store. */
++export type TrialPlatform = 'ios' | 'android' | null;
++
++/**
++ * One local trial per Android device. Starting again changes nothing.
++ * On iOS this records nothing at all: the Studio trial there is Apple's StoreKit
++ * introductory offer, and no date on the device may open a paid plan.
++ */
++export function startTrial(p: PerkState, now: Date, platform: TrialPlatform): PerkState {
++  if (platform !== 'android') return p;
+   return p.trialStartedIso ? p : { ...p, trialStartedIso: now.toISOString() };
+ }
+ 
+-/** The plan the gates should read. The trial lifts Free to Studio and never lowers a paid plan. */
+-export function effectiveTier(verified: MembershipTier, p: PerkState, now: Date): MembershipTier {
++/**
++ * The plan the gates should read. On Android the local trial lifts Free to Studio and
++ * never lowers a paid plan. On iOS, and anywhere the platform is unknown, only the
++ * store verified plan counts: a saved date, a reinstall, or a moved clock grants nothing.
++ */
++export function effectiveTier(verified: MembershipTier, p: PerkState, now: Date, platform: TrialPlatform): MembershipTier {
+   if (verified === 'studio') return 'studio';
++  if (platform !== 'android') return verified;
+   return trialStatus(p, now).state === 'active' ? 'studio' : verified;
+ }
+ 
+diff --git a/src/services/__tests__/appleTrial.test.ts b/src/services/__tests__/appleTrial.test.ts
+new file mode 100644
+index 0000000..1193a2c
+--- /dev/null
++++ b/src/services/__tests__/appleTrial.test.ts
+@@ -0,0 +1,134 @@
++import { describe, it, expect } from 'vitest';
++import { readFileSync } from 'node:fs';
++import { emptyPerks, startTrial, effectiveTier } from '../../perks/perks';
++import {
++  PRODUCT_IDS, PRIVACY_POLICY_TEXT, iosFreeTrialFromProduct, iosTrialLine,
++  ownedProductIds, resolveTier,
++} from '../iapService';
++
++const T0 = new Date('2026-12-13T12:00:00Z');
++const day = (n: number) => new Date(T0.getTime() + n * 86_400_000);
++const withLocalDate = { ...emptyPerks(), trialStartedIso: T0.toISOString() };
++
++describe('the local trial never grants on iOS', () => {
++  it('a saved local start date grants nothing on iOS, free or pro', () => {
++    expect(effectiveTier('free', withLocalDate, day(1), 'ios')).toBe('free');
++    expect(effectiveTier('pro', withLocalDate, day(1), 'ios')).toBe('pro');
++    expect(effectiveTier('free', withLocalDate, day(-5), 'ios')).toBe('free');
++  });
++  it('an unknown platform grants nothing either', () => {
++    expect(effectiveTier('free', withLocalDate, day(1), null)).toBe('free');
++  });
++  it('starting a local trial on iOS records nothing', () => {
++    expect(startTrial(emptyPerks(), T0, 'ios')).toEqual(emptyPerks());
++    expect(startTrial(emptyPerks(), T0, null)).toEqual(emptyPerks());
++  });
++  it('a verified Studio plan still reads Studio on iOS with no local date', () => {
++    expect(effectiveTier('studio', emptyPerks(), T0, 'ios')).toBe('studio');
++  });
++});
++
++describe('Android is unchanged', () => {
++  it('the local trial still lifts free to Studio for its days, then drops back', () => {
++    const p = startTrial(emptyPerks(), T0, 'android');
++    expect(p.trialStartedIso).toBe(T0.toISOString());
++    expect(effectiveTier('free', p, day(1), 'android')).toBe('studio');
++    expect(effectiveTier('free', p, day(30), 'android')).toBe('free');
++    expect(effectiveTier('pro', p, day(100), 'android')).toBe('pro');
++  });
++  it('starting again on Android changes nothing', () => {
++    const p = startTrial(emptyPerks(), T0, 'android');
++    expect(startTrial(p, day(10), 'android')).toBe(p);
++  });
++});
++
++describe('the Apple offer is read from StoreKit product data only', () => {
++  it('reads a standardized introductory free trial offer', () => {
++    expect(iosFreeTrialFromProduct({
++      subscriptionOffers: [{ type: 'introductory', paymentMode: 'free-trial', period: { unit: 'month', value: 1 }, periodCount: 1 }],
++    })).toEqual({ durationLabel: '1 month' });
++  });
++  it('reads the flat introductory fields when no standardized offer is present', () => {
++    expect(iosFreeTrialFromProduct({
++      introductoryPricePaymentModeIOS: 'free-trial',
++      introductoryPriceSubscriptionPeriodIOS: 'month',
++      introductoryPriceNumberOfPeriodsIOS: '1',
++    })).toEqual({ durationLabel: '1 month' });
++    expect(iosFreeTrialFromProduct({
++      introductoryPricePaymentModeIOS: 'free-trial',
++      introductoryPriceSubscriptionPeriodIOS: 'week',
++      introductoryPriceNumberOfPeriodsIOS: '2',
++    })).toEqual({ durationLabel: '2 weeks' });
++  });
++  it('no offer, an empty mode, or a paid introductory offer is not a trial', () => {
++    expect(iosFreeTrialFromProduct({})).toBeNull();
++    expect(iosFreeTrialFromProduct({ introductoryPricePaymentModeIOS: 'empty' })).toBeNull();
++    expect(iosFreeTrialFromProduct({
++      subscriptionOffers: [{ type: 'introductory', paymentMode: 'pay-as-you-go', period: { unit: 'month', value: 1 }, periodCount: 3 }],
++      introductoryPricePaymentModeIOS: 'pay-as-you-go',
++      introductoryPriceSubscriptionPeriodIOS: 'month',
++      introductoryPriceNumberOfPeriodsIOS: '1',
++    })).toBeNull();
++    expect(iosFreeTrialFromProduct({
++      introductoryPricePaymentModeIOS: 'free-trial',
++      introductoryPriceSubscriptionPeriodIOS: 'empty',
++      introductoryPriceNumberOfPeriodsIOS: '1',
++    })).toBeNull();
++  });
++});
++
++describe('trial copy follows Apple, eligibility included', () => {
++  const info = (eligibility: 'eligible' | 'ineligible' | 'unknown') =>
++    ({ displayPrice: 'STORE PRICE', iosTrial: { durationLabel: '1 month', eligibility } });
++  it('eligible: names the StoreKit duration and the renewal, types no price', () => {
++    const line = iosTrialLine(info('eligible'));
++    expect(line).toContain('1 month free trial');
++    expect(line).toContain('cancel at least 24 hours');
++    expect(line).not.toMatch(/\$/);
++  });
++  it('unknown: lets Apple decide and points at the Apple purchase sheet', () => {
++    const line = iosTrialLine(info('unknown'));
++    expect(line).toContain('Apple decides whether this account is eligible');
++    expect(line).toContain('purchase sheet');
++  });
++  it('ineligible or absent: no trial is promised at all', () => {
++    expect(iosTrialLine(info('ineligible'))).toBeNull();
++    expect(iosTrialLine({ displayPrice: 'STORE PRICE' })).toBeNull();
++    expect(iosTrialLine(undefined)).toBeNull();
++  });
++});
++
++describe('Studio on iOS comes from StoreKit transactions only', () => {
++  const now = T0.getTime();
++  it('an Apple trial or paid Studio transaction grants Studio while it runs', () => {
++    const owned = ownedProductIds(
++      [{ productId: PRODUCT_IDS.studioMonthly, purchaseState: 'purchased', expirationDateIOS: day(20).getTime() }], now);
++    expect(resolveTier(owned)).toBe('studio');
++  });
++  it('an expired Studio transaction grants nothing', () => {
++    const owned = ownedProductIds(
++      [{ productId: PRODUCT_IDS.studioMonthly, purchaseState: 'purchased', expirationDateIOS: day(-1).getTime() }], now);
++    expect(owned).toEqual([]);
++    expect(resolveTier(owned)).toBe('free');
++  });
++  it('restore re-reads the same StoreKit ownership, and purchase goes through the store sheet', () => {
++    const t = readFileSync('src/services/iapService.ts', 'utf8');
++    expect(t).toContain('await iap.restorePurchases();');
++    expect(t).toContain('return readOwnedProductIds();');
++    expect(t).toContain("request: { apple: { sku: productId } }");
++    expect(t).toContain('isEligibleForIntroOfferIOS');
++  });
++});
++
++describe('iOS legal copy carries no local trial claim', () => {
++  it('privacy says Apple runs any trial and never a device record or a reset', () => {
++    expect(PRIVACY_POLICY_TEXT).toContain('run by Apple');
++    expect(PRIVACY_POLICY_TEXT).not.toContain('recorded on this device only');
++    expect(PRIVACY_POLICY_TEXT).not.toContain('changing the clock may reset');
++  });
++  it('the plans screen local trial card is Android only', () => {
++    const t = readFileSync('app/(tabs)/_layout.tsx', 'utf8');
++    expect(t).toContain("Platform.OS === 'android' && membershipTier !== 'studio'");
++    expect(t).toContain('iosTrialLine');
++  });
++});
+diff --git a/src/services/iapService.ts b/src/services/iapService.ts
+index 0e319d6..803658a 100644
+--- a/src/services/iapService.ts
++++ b/src/services/iapService.ts
+@@ -183,7 +183,7 @@ If you enter a printer address, LayerCost reads job information from that printe
+ A backup is a file you create and save yourself. LayerCost does not send it anywhere. It does not contain your purchase or trial status.
+ 
+ 5. Studio trial:
+-The 30 day Studio trial is recorded on this device only. Deleting the app or changing the clock may reset it, and LayerCost has no server that could tell.
++${forStore('Where Apple offers a free trial of Studio, the trial is run by Apple through StoreKit as part of the subscription. Apple decides eligibility and handles billing and cancellation. LayerCost keeps no trial start date of its own and has no server.', 'The 30 day Studio trial is recorded on this device only. Deleting the app or changing the clock may reset it, and LayerCost has no server that could tell.')}
+ 
+ 6. Permissions:
+ LayerCost does not use your camera or ask for access to your photos or storage. Files are opened with the system file picker.
+@@ -201,7 +201,7 @@ ${forStore('LayerCost 3D grants you a personal, non-transferable license to use
+ 
+ 2. Subscriptions & Pro Unlock:
+ • LayerCost Pro is a one-time non-consumable lifetime unlock of the plate batch estimate, slicer file import, 3-tier pricing and unlimited printers and spools. The product catalog and PDF price sheets are free on every plan.
+-• LayerCost Studio Pass is an optional auto-renewing subscription that unlocks spool deduction when you confirm a finished plate, profit log tracking, and listing copy templates. ${forStore('You may cancel auto-renewal at any time in your device\'s App Store Settings.', GOOGLE_PLAY_WORDING.cancel)}
++• LayerCost Studio Pass is an optional auto-renewing subscription that unlocks spool deduction when you confirm a finished plate, profit log tracking, and listing copy templates. ${forStore('You may cancel auto-renewal at any time in your device\'s App Store Settings. Where Apple offers a free trial, it is part of the subscription: the subscription renews at the store price when the trial ends unless you cancel at least 24 hours before the trial ends. Apple decides who is eligible, and the Apple purchase sheet shows the terms that apply to you before you confirm.', GOOGLE_PLAY_WORDING.cancel)}
+ 
+ 3. Pricing Estimates Disclaimer:
+ LayerCost 3D provides cost and marketplace fee calculations based on parameters you supply and marketplace fee rates you can check or change in the app. The preset rates are LayerCost estimates, not a live feed from a marketplace. Always verify final shipping labels and tax obligations for your jurisdiction.`;
+@@ -223,8 +223,74 @@ export type StoreConnectResult =
+   | { ok: true }
+   | { ok: false; reason: StoreUnavailableReason; detail?: string };
+ 
++export type IosTrialEligibility = 'eligible' | 'ineligible' | 'unknown';
++
+ export interface StoreProductInfo {
+   displayPrice: string;
++  /**
++   * iOS only, and only when StoreKit product data itself carries an introductory free
++   * trial offer. The duration words come from that offer, never from this app.
++   */
++  iosTrial?: { durationLabel: string; eligibility: IosTrialEligibility };
++}
++
++/** The slice of an iOS StoreKit product the trial reading uses. Matches expo-iap 6.4.3. */
++export interface IosProductLike {
++  subscriptionOffers?: ReadonlyArray<{
++    type?: string | null;
++    paymentMode?: string | null;
++    period?: { unit?: string | null; value?: number | null } | null;
++    periodCount?: number | null;
++  }> | null;
++  introductoryPricePaymentModeIOS?: string | null;
++  introductoryPriceSubscriptionPeriodIOS?: string | null;
++  introductoryPriceNumberOfPeriodsIOS?: string | null;
++  subscriptionGroupIdIOS?: string | null;
++}
++
++const TRIAL_UNITS = ['day', 'week', 'month', 'year'];
++
++function trialDurationLabel(count: number, unit: string | null | undefined): string | null {
++  if (!unit || !TRIAL_UNITS.includes(unit)) return null;
++  if (!Number.isInteger(count) || count < 1 || count > 366) return null;
++  return `${count} ${unit}${count === 1 ? '' : 's'}`;
++}
++
++/**
++ * The introductory free trial Apple itself put on this product, or null. A paid
++ * introductory offer, an empty mode, or missing fields are all null: the app never
++ * promises a trial StoreKit did not show it.
++ */
++export function iosFreeTrialFromProduct(item: IosProductLike): { durationLabel: string } | null {
++  const offer = (item.subscriptionOffers ?? []).find(
++    (o) => o.type === 'introductory' && o.paymentMode === 'free-trial'
++  );
++  if (offer?.period) {
++    const label = trialDurationLabel((offer.period.value ?? 0) * (offer.periodCount ?? 1), offer.period.unit);
++    if (label) return { durationLabel: label };
++  }
++  if (item.introductoryPricePaymentModeIOS !== 'free-trial') return null;
++  const label = trialDurationLabel(
++    Number(item.introductoryPriceNumberOfPeriodsIOS),
++    item.introductoryPriceSubscriptionPeriodIOS
++  );
++  return label ? { durationLabel: label } : null;
++}
++
++/**
++ * What a Studio card may say about a trial on iOS. Nothing when StoreKit showed no
++ * offer or Apple said this account is not eligible. When eligibility could not be
++ * read, Apple decides and the purchase sheet is the word that counts. No price is
++ * typed here; the card already shows the live store price above this line.
++ */
++export function iosTrialLine(info: StoreProductInfo | undefined): string | null {
++  const trial = info?.iosTrial;
++  if (!trial || trial.eligibility === 'ineligible') return null;
++  const renewal =
++    'The subscription then renews at the price above unless you cancel at least 24 hours before the trial ends. Manage or cancel in your App Store Account Settings.';
++  return trial.eligibility === 'eligible'
++    ? `Apple offers a ${trial.durationLabel} free trial of this plan, and Apple says this account is eligible. ${renewal}`
++    : `Apple lists a ${trial.durationLabel} free trial of this plan. Apple decides whether this account is eligible, and the Apple purchase sheet shows the terms that apply to you before you confirm. ${renewal}`;
+ }
+ 
+ type IapModule = typeof import('expo-iap');
+@@ -343,6 +409,24 @@ export async function fetchStoreProducts(): Promise<Partial<Record<ProductId, St
+         const token = pickAndroidOfferToken(item.subscriptionOffers ?? []);
+         if (token) androidOfferTokens[item.id] = token;
+       }
++      if (item.platform === 'ios' && item.type === 'subs') {
++        const trial = iosFreeTrialFromProduct(item);
++        if (trial) {
++          // Offer presence alone does not prove this account may have it. Ask Apple;
++          // a missing group or a failed check stays unknown, never eligible.
++          let eligibility: IosTrialEligibility = 'unknown';
++          if (item.subscriptionGroupIdIOS) {
++            try {
++              eligibility = (await iap.isEligibleForIntroOfferIOS(item.subscriptionGroupIdIOS))
++                ? 'eligible'
++                : 'ineligible';
++            } catch {
++              eligibility = 'unknown';
++            }
++          }
++          found[item.id] = { displayPrice: item.displayPrice, iosTrial: { ...trial, eligibility } };
++        }
++      }
+     }
+   }
+   return found;
+diff --git a/src/store/useLayerCostStore.ts b/src/store/useLayerCostStore.ts
+index 458fd4e..7a9aaac 100644
+--- a/src/store/useLayerCostStore.ts
++++ b/src/store/useLayerCostStore.ts
+@@ -2,7 +2,18 @@ import { checkBackupBody, repairQuote } from '../records/validate';
+ import { cleanList, validPrinter, validSpool, validHardware, validQuoteForLoad, validJob, validSettings } from '../records/validate';
+ import { blankQuote } from '../engine/blankQuote';
+ import { withoutSeededSamples, restoreDeductions, checkSubmission, applyDeductions, editProduction, type SubmissionCheck } from '../records/ledger';
+-import { claimFreeJob, effectiveTier as computeEffectiveTier, startTrial as startTrialRule, type OutcomeEntry, type PerkState } from '../perks/perks';
++import { claimFreeJob, effectiveTier as computeEffectiveTier, startTrial as startTrialRule, type OutcomeEntry, type PerkState, type TrialPlatform } from '../perks/perks';
++
++/** 'ios' or 'android' where a store exists, otherwise null. Lazy so this file imports in Node. */
++function trialPlatform(): TrialPlatform {
++  try {
++    // eslint-disable-next-line @typescript-eslint/no-require-imports
++    const { Platform } = require('react-native') as typeof import('react-native');
++    return Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : null;
++  } catch {
++    return null;
++  }
++}
+ import { CURRENT_SCHEMA_VERSION, emptyExtras, migrateSave, readExtras, type SaveExtras } from '../records/migrations';
+ import type { JobLedgerEntry, MachineRecord, SliceReceipt, SpoolRecord } from '../records/types';
+ import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+@@ -495,7 +506,7 @@ interface LayerCostContextValue extends PersistedState {
+   dismissStartupNotice: () => void;
+   /** Starts a clean shop after a damaged save, and lets saving run again. Keeps the plan. False when refused. */
+   startFreshShop: () => boolean;
+-  /** The plan the gates read: the verified plan, lifted to Studio while the device trial runs. */
++  /** The plan the gates read. Android: lifted to Studio while the device trial runs. iOS: the StoreKit verified plan only. */
+   effectiveTier: MembershipTier;
+   startStudioTrial: () => void;
+   /** The first imported job on a device is free. Returns true when this receipt got it. */
+@@ -1174,7 +1185,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
+   const addLedgerEntry = (entry: JobLedgerEntry) =>
+     setState((prev) => ({ ...prev, jobLedger: [entry, ...prev.jobLedger] }));
+   const setShopTimeZone = (zone: string | null) => setState((prev) => ({ ...prev, shopTimeZone: zone }));
+-  const startStudioTrial = () => setState((prev) => ({ ...prev, perks: startTrialRule(prev.perks, new Date()) }));
++  const startStudioTrial = () => setState((prev) => ({ ...prev, perks: startTrialRule(prev.perks, new Date(), trialPlatform()) }));
+   const markFreeCompareUsed = () => setState((prev) => ({ ...prev, perks: { ...prev.perks, freeCompareUsed: true } }));
+   const addOutcome = (entry: OutcomeEntry) =>
+     setState((prev) => ({ ...prev, outcomes: [entry, ...prev.outcomes.filter((o) => o.id !== entry.id)].slice(0, 2000) }));
+@@ -1328,7 +1339,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
+         resetDemoData,
+         restoreFromBackupData,
+         addSliceReceipt,
+-        effectiveTier: computeEffectiveTier(state.membershipTier, state.perks, new Date()),
++        effectiveTier: computeEffectiveTier(state.membershipTier, state.perks, new Date(), trialPlatform()),
+         startStudioTrial,
+         claimFreeJobFor,
+         markFreeCompareUsed,
