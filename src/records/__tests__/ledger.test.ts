@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ledgerTotals, productionEntry, saleEntry, restoreDeductions, withoutSeededSamples, isDuplicateTap, LedgerJob } from '../ledger';
+import { ledgerTotals, productionEntry, saleEntry, restoreDeductions, withoutSeededSamples, isDuplicateTap, checkSubmission, LedgerJob } from '../ledger';
 import { DEFAULT_COMPLETED_JOBS } from '../../store/useLayerCostStore';
 
 const mk = (e: Omit<LedgerJob, 'id' | 'dateIso'>, id = 'x', dateIso = new Date().toISOString()): LedgerJob => ({ ...e, id, dateIso });
@@ -37,11 +37,22 @@ describe('ledger', () => {
     const jobs = [{ id: 'job-1', productName: 'Mid-Century Ribbed Self-Watering Planter (4")' }, { id: 'job-2', productName: 'Articulated Flexi Rubber Duck (3-Color AMS)' }, { id: 'job-9', productName: 'Mine' }];
     expect(withoutSeededSamples(jobs).map((j) => j.id)).toEqual(['job-9']);
   });
-  it('a double tap inside the window is a duplicate', () => {
+  it('the confirmation id alone decides: a replay is a duplicate, a rapid genuine entry is kept', () => {
     const p = productionEntry({ productName: 'A', sku: '', marketplaceName: 'Etsy', units: 1, deductions: [{ spoolId: 's1', grams: 50 }], plateCost: 1 });
     const now = Date.now();
-    const jobs = [mk(p, 'j', new Date(now - 500).toISOString())];
-    expect(isDuplicateTap(jobs, p, now)).toBe(true);
-    expect(isDuplicateTap(jobs, p, now + 10000)).toBe(false);
+    const jobs = [mk({ ...p, submissionId: 'sub-a' }, 'j', new Date(now - 500).toISOString())];
+    // The same confirmation replayed is a duplicate however much time has passed.
+    expect(isDuplicateTap(jobs, { ...p, submissionId: 'sub-a' }, now)).toBe(true);
+    expect(isDuplicateTap(jobs, { ...p, submissionId: 'sub-a' }, now + 10000)).toBe(true);
+    // A genuine second entry 500 ms later carries its own id and is never dropped.
+    expect(isDuplicateTap(jobs, { ...p, submissionId: 'sub-b' }, now)).toBe(false);
+    expect(checkSubmission(jobs, { ...p, submissionId: 'sub-b' })).toEqual({ ok: true, submissionId: 'sub-b' });
+    // The whole ledger is searched: replaying the first confirmation after a later
+    // entry was recorded is still a duplicate.
+    const later = [...jobs, mk({ ...p, submissionId: 'sub-b' }, 'k', new Date(now).toISOString())];
+    expect(isDuplicateTap(later, { ...p, submissionId: 'sub-a' }, now + 10000)).toBe(true);
+    // No id is refused by name, never guessed at from timing.
+    expect(isDuplicateTap(jobs, p, now)).toBe(false);
+    expect(checkSubmission(jobs, p)).toMatchObject({ ok: false, reason: 'missing_submission_id' });
   });
 });
