@@ -1,37 +1,10 @@
-# LayerCost 3D build 6 iOS Simulator pass. Exact labels read December 13, 2026 from
-# the repaired source tree (f1880fb base plus the 4j patch, desk-4j-audit-a/work):
-# tabs Calculator, Catalog, Garage, Studio, Settings in app/(tabs)/_layout.tsx, with
-# no testID anywhere in app or src/ui and one accessibilityLabel (Back, tools only).
-#
-# Honest limit, stated before anyone judges the images: a real priced job cannot be
-# driven reliably by text selectors in this build. Sample jobs, sample printers and
-# sample spools are refused by pendingFor in src/engine/importSeam.ts, so fresh state
-# shows Not priced yet with reasons and no computed money, which is correct and is
-# never sample money dressed as real. Pricing a job needs a typed printer, spool,
-# rates, grams, time and multiplier, and every numeric field is an unlabeled
-# TextInput with no placeholder (NumField in app/(tabs)/index.tsx, Garage forms in
-# app/(tabs)/garage.tsx). Guessing coordinates or element order across three sizes
-# would risk typed numbers landing in the wrong fields and wrong money in a store
-# image. This flow therefore captures the exact fresh screens, screenshots anyway at
-# every stop, and leaves the priced hero to a desk call: hand capture on a device
-# with a real shop entered, or a later build with testIDs. It seeds nothing, starts
-# no trial, records no plate or sale, and types no price of any kind.
-#
-# Plans: StoreKit prices come from the store only. Without a store configuration the
-# source fallback is Price shown by the store and Not available right now
-# (src/services/iapService.ts, app/(tabs)/_layout.tsx). Capture what renders; if
-# that is what renders, the plans frames are evidence, not store images.
-#
-# Skrybix lesson kept: Maestro post tap screenshot settle can hang after navigation
-# already happened, so every navigation tap skips settle and the following wait
-# asserts real state. No hideKeyboard anywhere; nothing is typed.
 appId: com.layercost3d.app
 ---
+# Build 7. One free tier job entered through the ordinary interface: no seed, no
+# demo unlock, no screenshot mode, no trial. Values are a user shop entry; Phil
+# approves the actual final images. Eight screenshots, same count ios-run.sh expects.
 - launchApp:
     clearState: true
-# Fresh state: splash lifts itself in about two seconds, then dismissSplash opens
-# the setup wizard because onboarding is not completed. Wait for the wizard itself,
-# never a fixed sleep, then Skip (closeSetupWizard, samples stay labeled).
 - extendedWaitUntil:
     visible: "Set up your print shop"
     timeout: 90000
@@ -41,14 +14,322 @@ appId: com.layercost3d.app
 - extendedWaitUntil:
     visible: "Import a sliced file"
     timeout: 90000
-# 1. Calculator top: Tools door, labeled sample chips, import door, the honest file
-# words (Reads sliced .3mf from Bambu Studio and OrcaSlicer, and .gcode from
-# OrcaSlicer, PrusaSlicer and Cura. Other slicers are not supported.), and the
-# Not priced yet reasons box where the frame reaches it. No money is invented.
+- tapOn:
+    text: "Garage"
+    waitToSettleTimeoutMs: 0
+- extendedWaitUntil:
+    visible: "Filament Spool Locker & Fuel Gauges"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "garage-spool-name"
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: "garage-spool-name"
+- inputText: "Matte Sky Blue"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "garage-spool-price"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "garage-spool-price"
+- inputText: "19.99"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "garage-spool-weight-grams"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "garage-spool-weight-grams"
+- inputText: "1000"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "garage-add-spool"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "garage-add-spool"
+- assertNotVisible: "Spool not saved"
+- scrollUntilVisible:
+    element:
+      id: "garage-subtab-printers"
+    direction: UP
+    timeout: 120000
+- tapOn:
+    id: "garage-subtab-printers"
+- extendedWaitUntil:
+    visible: "3D Printer Fleet & Hourly Wear Rates"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "garage-printer-name"
+    direction: DOWN
+    timeout: 240000
+    centerElement: true
+- tapOn:
+    id: "garage-printer-name"
+- inputText: "Workshop P1S"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "garage-printer-purchase-price"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "garage-printer-purchase-price"
+- inputText: "699"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "garage-printer-lifespan-hours"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "garage-printer-lifespan-hours"
+- inputText: "4000"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "garage-printer-watts"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "garage-printer-watts"
+- inputText: "135"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "garage-printer-maintenance-per-hour"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "garage-printer-maintenance-per-hour"
+- inputText: "0.12"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "garage-add-printer"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "garage-add-printer"
+- assertNotVisible: "Printer not saved"
+- tapOn:
+    text: "Calculator"
+    waitToSettleTimeoutMs: 0
+- scrollUntilVisible:
+    element: "Start a blank job of my own"
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn: "Start a blank job of my own"
+- scrollUntilVisible:
+    element: "Import a sliced file"
+    direction: UP
+    timeout: 120000
+- scrollUntilVisible:
+    element: "Choose printer Workshop P1S for this job"
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn: "Choose printer Workshop P1S for this job"
+- scrollUntilVisible:
+    element:
+      id: "calculator-spool-picker-1"
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- swipe:
+    from:
+      id: "calculator-spool-picker-1"
+    direction: LEFT
+    duration: 400
+- swipe:
+    from:
+      id: "calculator-spool-picker-1"
+    direction: LEFT
+    duration: 400
+- swipe:
+    from:
+      id: "calculator-spool-picker-1"
+    direction: LEFT
+    duration: 400
+- swipe:
+    from:
+      id: "calculator-spool-picker-1"
+    direction: LEFT
+    duration: 400
+- extendedWaitUntil:
+    visible: "Choose spool Matte Sky Blue for slot 1"
+    timeout: 20000
+- tapOn: "Choose spool Matte Sky Blue for slot 1"
+- scrollUntilVisible:
+    element:
+      id: "job-slot-1-model-grams"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "job-slot-1-model-grams"
+- eraseText: 10
+- inputText: "86"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "job-slot-1-support-grams"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "job-slot-1-support-grams"
+- eraseText: 10
+- inputText: "6"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "job-product-name"
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: "job-product-name"
+- inputText: "Articulated Moss Dragon"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "job-print-hours"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "job-print-hours"
+- eraseText: 10
+- inputText: "4"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "job-print-minutes"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "job-print-minutes"
+- eraseText: 10
+- inputText: "35"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "job-electricity-rate"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "job-electricity-rate"
+- inputText: "0.16"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "job-scrap-percent"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "job-scrap-percent"
+- eraseText: 10
+- inputText: "5"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Import a sliced file"
+    direction: UP
+    timeout: 120000
+- scrollUntilVisible:
+    element:
+      id: "job-retail-multiplier"
+    direction: DOWN
+    timeout: 180000
+    centerElement: true
+- tapOn:
+    id: "job-retail-multiplier"
+- inputText: "3"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "job-packaging-cost"
+    direction: DOWN
+    timeout: 120000
+    centerElement: true
+- tapOn:
+    id: "job-packaging-cost"
+- eraseText: 10
+- inputText: "0.85"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "job-bed-prep-minutes"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "job-bed-prep-minutes"
+- eraseText: 10
+- inputText: "6"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "job-post-process-minutes"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "job-post-process-minutes"
+- eraseText: 10
+- inputText: "8"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "job-labor-rate"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "job-labor-rate"
+- inputText: "22"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Import a sliced file"
+    direction: UP
+    timeout: 120000
+- scrollUntilVisible:
+    element: "COST PER UNIT"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- assertVisible: "Articulated Moss Dragon"
 - takeScreenshot: shot-01-calculator
-
-# 2. Import door, paste side. The file picker itself is a system screen and is not
-# opened: no file exists on the simulator and a picker frame proves nothing.
+- scrollUntilVisible:
+    element: ".*Save to Catalog"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn: ".*Save to Catalog"
+- scrollUntilVisible:
+    element: "Import a sliced file"
+    direction: UP
+    timeout: 120000
 - tapOn:
     text: ".*Paste Slicer Text"
     waitToSettleTimeoutMs: 0
@@ -62,28 +343,26 @@ appId: com.layercost3d.app
 - extendedWaitUntil:
     visible: "Import a sliced file"
     timeout: 20000
-
-# 3. Garage spools. Every fresh spool carries its Example spool label in the frame.
 - tapOn:
     text: "Garage"
     waitToSettleTimeoutMs: 0
+- scrollUntilVisible:
+    element:
+      id: "garage-subtab-spools"
+    direction: UP
+    timeout: 180000
+- tapOn:
+    id: "garage-subtab-spools"
 - extendedWaitUntil:
     visible: "Filament Spool Locker & Fuel Gauges"
     timeout: 20000
 - takeScreenshot: shot-03-garage-spools
-
-# 4. Garage printers. Subtab text carries the fresh count, five example printers;
-# the header Printers and Spools must not be the tap target, so match the count.
 - tapOn:
-    text: ".*Printers \\(5\\)"
-    waitToSettleTimeoutMs: 0
+    id: "garage-subtab-printers"
 - extendedWaitUntil:
     visible: "3D Printer Fleet & Hourly Wear Rates"
     timeout: 20000
 - takeScreenshot: shot-04-garage-printers
-
-# 5. Catalog. Fresh cards are the labeled samples, each Not priced yet with its
-# reasons. No priced card exists until a real job is entered; see the limit above.
 - tapOn:
     text: "Catalog"
     waitToSettleTimeoutMs: 0
@@ -91,10 +370,6 @@ appId: com.layercost3d.app
     visible: ".*Switch to Live Show.*"
     timeout: 20000
 - takeScreenshot: shot-05-catalog
-
-# 6. Studio on the free tier, as a new person sees it: Not active hero, Finish a
-# Plate, Plates and Sales gated to Studio Pass in plain words. No trial is started
-# to dress the frame, and no plate or sale is recorded.
 - tapOn:
     text: "Studio"
     waitToSettleTimeoutMs: 0
@@ -102,10 +377,6 @@ appId: com.layercost3d.app
     visible: "Finish a Plate"
     timeout: 20000
 - takeScreenshot: shot-06-studio
-
-# 7 and 8. Plans from the FREE TIER header pill, top and scrolled, exactly as the
-# simulator renders them. Store prices may not render without a store
-# configuration; that outcome is flagged in SIMULATOR_STEPS.md, never papered over.
 - tapOn:
     text: "FREE TIER"
     waitToSettleTimeoutMs: 0
