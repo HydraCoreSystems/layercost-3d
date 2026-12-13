@@ -7,6 +7,7 @@ import {
   DEFAULT_PRINTERS,
   DEFAULT_SETTINGS,
   DEFAULT_SPOOLS,
+  inspectPersistedSave,
   parsePersistedState,
 } from '../useLayerCostStore';
 import { createDebouncedSaver, getKvBackend, getKvStorage, resetKvStorageCache } from '../kvStorage';
@@ -47,15 +48,28 @@ describe('loading saved state', () => {
     expect(state.completedJobs).toEqual([]);
   });
 
-  it('fills gaps with defaults so older saves still load', () => {
+  it('an older save short of sections loads them empty, never as the samples', () => {
     const state = parsePersistedState(JSON.stringify({ onboardingCompleted: false }))!;
     expect(state.settings).toEqual(DEFAULT_SETTINGS);
-    expect(state.printers).toEqual(DEFAULT_PRINTERS);
-    expect(state.spools).toEqual(DEFAULT_SPOOLS);
-    expect(state.hardware).toEqual(DEFAULT_HARDWARE);
-    expect(state.currentQuote).toEqual(DEFAULT_CURRENT_QUOTE);
-    expect(state.catalog).toEqual(DEFAULT_CATALOG);
+    // The samples belong to a true new install only. A save that already exists
+    // never gets the demo shop put where the person's own shop was.
+    expect(state.printers).toEqual([]);
+    expect(state.spools).toEqual([]);
+    expect(state.hardware).toEqual([]);
+    expect(state.catalog).toEqual([]);
     expect(state.completedJobs).toEqual(DEFAULT_COMPLETED_JOBS);
+    // No saved job means a blank job, not the sample job.
+    expect(state.currentQuote.productName).toBe('');
+    expect(state.currentQuote.printerId).toBe('');
+    expect(state.currentQuote.laborRatePerHour).toBeNull();
+  });
+
+  it('a current save missing sections is damaged, and nothing is built from it', () => {
+    // The current writer writes every section, so a schema 3 save short of one
+    // lost it. Loading samples over it and saving again would make the loss permanent.
+    const raw = JSON.stringify({ schemaVersion: 3 });
+    expect(inspectPersistedSave(raw)).toEqual({ kind: 'damaged', reason: 'missing_section' });
+    expect(parsePersistedState(raw)).toBeNull();
   });
 
   it('merges new settings fields over an older settings object', () => {
