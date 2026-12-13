@@ -379,7 +379,7 @@ index c2f4995..c5d1f76 100644
      expect(s.state).toBe('active');
      if (s.state === 'active') expect(s.daysLeft).toBe(PERK_CONFIG.studioTrialDays - 3);
 diff --git a/src/perks/perks.ts b/src/perks/perks.ts
-index 222d29b..53be31b 100644
+index 222d29b..9bbc524 100644
 --- a/src/perks/perks.ts
 +++ b/src/perks/perks.ts
 @@ -12,7 +12,7 @@ import type { SliceReceipt } from '../records/types';
@@ -391,7 +391,27 @@ index 222d29b..53be31b 100644
    studioTrialDays: 30,
    /** Free plan filament slots, from the shipped free line. */
    freeSlots: 1,
-@@ -88,14 +88,27 @@ export function trialStatus(p: PerkState, now: Date, days: number = PERK_CONFIG.
+@@ -78,6 +78,19 @@ export type TrialStatus =
+ 
+ const DAY = 86_400_000;
+ 
++/**
++ * A Studio subscription bound this app may believe: a finite instant still in
++ * the future and inside two years. Monthly and annual Studio, a first month
++ * Apple trial, a grace period, and a renewal extension all land well inside
++ * that. NaN, Infinity, a huge number, a past instant, and a far future
++ * corrupted date are all no bound at all, never a throw and never a grant.
++ */
++export function saneStudioExpiryMs(value: unknown, nowMs: number): number | null {
++  if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isFinite(nowMs)) return null;
++  if (value <= nowMs || value > nowMs + 731 * DAY) return null;
++  return Number.isFinite(new Date(value).getTime()) ? value : null;
++}
++
+ export function trialStatus(p: PerkState, now: Date, days: number = PERK_CONFIG.studioTrialDays): TrialStatus {
+   if (!p.trialStartedIso) return { state: 'never' };
+   const start = Date.parse(p.trialStartedIso);
+@@ -88,14 +101,34 @@ export function trialStatus(p: PerkState, now: Date, days: number = PERK_CONFIG.
    return { state: 'active', endsIso: new Date(end).toISOString(), daysLeft: Math.max(1, Math.ceil((days * DAY - used) / DAY)) };
  }
  
@@ -399,6 +419,11 @@ index 222d29b..53be31b 100644
 -export function startTrial(p: PerkState, now: Date): PerkState {
 +/** Where the app is running, for the one rule that differs by store. */
 +export type TrialPlatform = 'ios' | 'android' | null;
++
++/** An old local trial date is cleared off Android; free job and compare fields survive. */
++export function perksForPlatform(p: PerkState, platform: TrialPlatform): PerkState {
++  return platform === 'android' || !p.trialStartedIso ? p : { ...p, trialStartedIso: null };
++}
 +
 +/**
 + * One local trial per Android device. Starting again changes nothing.
@@ -415,7 +440,9 @@ index 222d29b..53be31b 100644
 +/**
 + * The plan the gates should read. On Android the local trial lifts Free to Studio and
 + * never lowers a paid plan. On iOS, and anywhere the platform is unknown, only the
-+ * store verified plan counts: a saved date, a reinstall, or a moved clock grants nothing.
++ * store verified plan counts. No saved local trial date, reinstall, or clock move
++ * creates a trial; a StoreKit confirmed plan may be kept offline until its stored
++ * expiry, as the device clock reads it.
 + */
 +export function effectiveTier(verified: MembershipTier, p: PerkState, now: Date, platform: TrialPlatform): MembershipTier {
    if (verified === 'studio') return 'studio';
@@ -423,18 +450,143 @@ index 222d29b..53be31b 100644
    return trialStatus(p, now).state === 'active' ? 'studio' : verified;
  }
  
+diff --git a/src/services/EntitlementProvider.tsx b/src/services/EntitlementProvider.tsx
+index 32c3fe4..2325d22 100644
+--- a/src/services/EntitlementProvider.tsx
++++ b/src/services/EntitlementProvider.tsx
+@@ -1,5 +1,5 @@
+ import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+-import { Alert, AppState } from 'react-native';
++import { Alert, AppState, Platform } from 'react-native';
+ import { useLayerCost } from '../store/useLayerCostStore';
+ import {
+   APP_STORE_PRODUCTS,
+@@ -8,9 +8,9 @@ import {
+   disconnectStore,
+   forStore,
+   fetchStoreProducts,
+-  readOwnedProductIds,
+-  resolveTier,
+-  restoreOwnedProductIds,
++  readStoreEntitlement,
++  refreshUntilPurchaseVisible,
++  restoreStoreEntitlement,
+   startPurchase,
+   subscribeToPurchaseEvents,
+   type ProductId,
+@@ -49,7 +49,7 @@ interface EntitlementContextValue {
+ const EntitlementContext = createContext<EntitlementContextValue | null>(null);
+ 
+ export function EntitlementProvider({ children }: { children: React.ReactNode }) {
+-  const { effectiveTier, applyVerifiedMembershipTier } = useLayerCost();
++  const { effectiveTier, applyVerifiedMembershipTier, recheckConfirmedPlan } = useLayerCost();
+   const [status, setStatus] = useState<EntitlementStatus>('checking');
+   const [issue, setIssue] = useState<{ reason: StoreUnavailableReason; detail?: string } | null>(null);
+   const [storePrices, setStorePrices] = useState<Partial<Record<ProductId, StoreProductInfo>>>({});
+@@ -60,16 +60,17 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
+ 
+   const refreshEntitlements = useCallback(async (): Promise<ProductId[] | null> => {
+     try {
+-      const owned = await readOwnedProductIds();
+-      applyVerifiedMembershipTier(resolveTier(owned));
++      const entitlement = await readStoreEntitlement();
++      applyVerifiedMembershipTier(entitlement.tier, entitlement);
+       setStatus('verified');
+-      return owned;
++      return entitlement.ownedProductIds;
+     } catch (err) {
++      recheckConfirmedPlan();
+       setStatus('unavailable');
+       setIssue((prev) => prev ?? { reason: 'connection_failed', detail: err instanceof Error ? err.message : undefined });
+       return null;
+     }
+-  }, [applyVerifiedMembershipTier]);
++  }, [applyVerifiedMembershipTier, recheckConfirmedPlan]);
+ 
+   useEffect(() => {
+     let cancelled = false;
+@@ -81,7 +82,8 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
+       if (!result.ok) {
+         // The store cannot answer, so this build knows nothing new about the plan. It keeps the
+         // plan the store last confirmed on this device instead of dropping a paid shop to Free.
+-        // Nothing is unlocked here: a plan with no confirmation is Free already.
++        // Expired or unbounded iOS Studio was already dropped at load and is rechecked here.
++        recheckConfirmedPlan();
+         setStatus('unavailable');
+         setIssue({ reason: result.reason, detail: result.detail });
+         return;
+@@ -89,7 +91,12 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
+       connected.current = true;
+       unsubscribe = subscribeToPurchaseEvents({
+         onPurchased: async (productId) => {
+-          const owned = await refreshEntitlements();
++          // The iOS listener can fire before the ownership list shows the item.
++          // Bounded re-reads only; the last store answer still decides. Android
++          // keeps its single refresh, unchanged.
++          const owned = Platform.OS === 'ios'
++            ? await refreshUntilPurchaseVisible(productId, refreshEntitlements, undefined, () => cancelled)
++            : await refreshEntitlements();
+           const title = APP_STORE_PRODUCTS.find((p) => p.productId === productId)?.title ?? 'Purchase';
+           setMessage(owned && owned.includes(productId) ? `${title} is active.` : `${title} was purchased. Confirming with ${forStore('the App Store', 'Google Play')}.`);
+           setBusy(false);
+@@ -122,7 +129,7 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
+     })();
+ 
+     const appStateSub = AppState.addEventListener('change', (next) => {
+-      if (next === 'active' && connected.current) void refreshEntitlements();
++      if (next === 'active') { recheckConfirmedPlan(); if (connected.current) void refreshEntitlements(); }
+     });
+ 
+     return () => {
+@@ -131,7 +138,7 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
+       appStateSub.remove();
+       if (connected.current) void disconnectStore();
+     };
+-  }, [applyVerifiedMembershipTier, refreshEntitlements]);
++  }, [applyVerifiedMembershipTier, recheckConfirmedPlan, refreshEntitlements]);
+ 
+   const purchase = useCallback(async (productId: ProductId) => {
+     setMessage(null);
+@@ -149,8 +156,9 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
+     setMessage(null);
+     setBusy(true);
+     try {
+-      const owned = await restoreOwnedProductIds();
+-      applyVerifiedMembershipTier(resolveTier(owned));
++      const entitlement = await restoreStoreEntitlement();
++      const owned = entitlement.ownedProductIds;
++      applyVerifiedMembershipTier(entitlement.tier, entitlement);
+       setStatus('verified');
+       setMessage(
+         owned.length > 0
+@@ -158,11 +166,12 @@ export function EntitlementProvider({ children }: { children: React.ReactNode })
+           : forStore('The App Store has no LayerCost 3D purchases for this Apple ID.', 'Google Play has no LayerCost 3D purchases for this Google account.')
+       );
+     } catch (err) {
+-      setMessage(`Restore failed: ${err instanceof Error ? err.message : forStore('the App Store could not be reached', 'Google Play could not be reached')}. Your plan was not changed.`);
++      recheckConfirmedPlan();
++      setMessage(`Restore failed: ${err instanceof Error ? err.message : forStore('the App Store could not be reached', 'Google Play could not be reached')}. ${forStore('Studio past its confirmed expiry closes; otherwise your last confirmed plan stays.', 'Your plan was not changed.')}`);
+     } finally {
+       setBusy(false);
+     }
+-  }, [applyVerifiedMembershipTier]);
++  }, [applyVerifiedMembershipTier, recheckConfirmedPlan]);
+ 
+   const requireFeature = useCallback<EntitlementContextValue['requireFeature']>(
+     (feature) => {
 diff --git a/src/services/__tests__/appleTrial.test.ts b/src/services/__tests__/appleTrial.test.ts
 new file mode 100644
-index 0000000..1193a2c
+index 0000000..aeb5926
 --- /dev/null
 +++ b/src/services/__tests__/appleTrial.test.ts
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,272 @@
 +import { describe, it, expect } from 'vitest';
 +import { readFileSync } from 'node:fs';
-+import { emptyPerks, startTrial, effectiveTier } from '../../perks/perks';
++import { emptyPerks, startTrial, effectiveTier, perksForPlatform } from '../../perks/perks';
++import { confirmedPlanForLoad, confirmedPlanForSession } from '../../store/useLayerCostStore';
 +import {
 +  PRODUCT_IDS, PRIVACY_POLICY_TEXT, iosFreeTrialFromProduct, iosTrialLine,
-+  ownedProductIds, resolveTier,
++  ownedProductIds, resolveTier, entitlementFromPurchases, refreshUntilPurchaseVisible,
 +} from '../iapService';
 +
 +const T0 = new Date('2026-12-13T12:00:00Z');
@@ -517,10 +669,8 @@ index 0000000..1193a2c
 +    expect(line).toContain('cancel at least 24 hours');
 +    expect(line).not.toMatch(/\$/);
 +  });
-+  it('unknown: lets Apple decide and points at the Apple purchase sheet', () => {
-+    const line = iosTrialLine(info('unknown'));
-+    expect(line).toContain('Apple decides whether this account is eligible');
-+    expect(line).toContain('purchase sheet');
++  it('unknown eligibility shows no trial line at all', () => {
++    expect(iosTrialLine(info('unknown'))).toBeNull();
 +  });
 +  it('ineligible or absent: no trial is promised at all', () => {
 +    expect(iosTrialLine(info('ineligible'))).toBeNull();
@@ -545,7 +695,7 @@ index 0000000..1193a2c
 +  it('restore re-reads the same StoreKit ownership, and purchase goes through the store sheet', () => {
 +    const t = readFileSync('src/services/iapService.ts', 'utf8');
 +    expect(t).toContain('await iap.restorePurchases();');
-+    expect(t).toContain('return readOwnedProductIds();');
++    expect(t).toContain('return readStoreEntitlement();');
 +    expect(t).toContain("request: { apple: { sku: productId } }");
 +    expect(t).toContain('isEligibleForIntroOfferIOS');
 +  });
@@ -563,11 +713,206 @@ index 0000000..1193a2c
 +    expect(t).toContain('iosTrialLine');
 +  });
 +});
++
++describe('audit A and B hardening', () => {
++  it('parser requires periodCount, standardized introductory wins, plain integers only', () => {
++    expect(iosFreeTrialFromProduct({subscriptionOffers:[{type:'introductory',paymentMode:'free-trial',period:{unit:'month',value:1}}]})).toBeNull();
++    expect(iosFreeTrialFromProduct({subscriptionOffers:[{type:'introductory',paymentMode:'pay-as-you-go',period:{unit:'month',value:1},periodCount:1}],introductoryPricePaymentModeIOS:'free-trial',introductoryPriceSubscriptionPeriodIOS:'month',introductoryPriceNumberOfPeriodsIOS:'1'})).toBeNull();
++    expect(iosFreeTrialFromProduct({subscriptionOffers:[{type:'introductory',paymentMode:'free-trial',period:{unit:'month',value:1},periodCount:1}],introductoryPricePaymentModeIOS:'free-trial',introductoryPriceSubscriptionPeriodIOS:'year',introductoryPriceNumberOfPeriodsIOS:'1'})).toEqual({durationLabel:'1 month'});
++    for (const n of ['1e2','1.0','+1',' 1','1 ','-1','0','']) expect(iosFreeTrialFromProduct({introductoryPricePaymentModeIOS:'free-trial',introductoryPriceSubscriptionPeriodIOS:'month',introductoryPriceNumberOfPeriodsIOS:n})).toBeNull();
++  });
++  it('iOS and unknown clear an old trial date, other perks survive, Android keeps it', () => {
++    const p={trialStartedIso:T0.toISOString(),freeJobReceiptId:'r1',freeCompareUsed:true};
++    expect(perksForPlatform(p,'ios')).toEqual({trialStartedIso:null,freeJobReceiptId:'r1',freeCompareUsed:true});
++    expect(perksForPlatform(p,null)).toEqual({trialStartedIso:null,freeJobReceiptId:'r1',freeCompareUsed:true});
++    expect(perksForPlatform(p,'android')).toBe(p);
++  });
++  it('StoreKit entitlement carries Studio expiry and Pro lifetime', () => {
++    const e=entitlementFromPurchases([
++      {productId:PRODUCT_IDS.proLifetime,purchaseState:'purchased'},
++      {productId:PRODUCT_IDS.studioMonthly,purchaseState:'purchased',expirationDateIOS:day(20).getTime()},
++    ],T0.getTime());
++    expect(e.tier).toBe('studio'); expect(e.studioExpiresAtIso).toBe(day(20).toISOString()); expect(e.proLifetime).toBe(true);
++    const missing=entitlementFromPurchases([{productId:PRODUCT_IDS.studioMonthly,purchaseState:'purchased'}],T0.getTime());
++    expect(missing.tier).toBe('studio'); expect(missing.studioExpiresAtIso).toBeNull();
++  });
++  it('offline load drops expired or unbounded iOS Studio, keeps unexpired and Pro', () => {
++    const base={tier:'studio' as const,confirmedAtIso:T0.toISOString(),studioExpiresAtIso:day(20).toISOString(),proLifetime:true};
++    expect(confirmedPlanForLoad(base,'ios',day(19))?.tier).toBe('studio');
++    expect(confirmedPlanForLoad(base,'ios',day(20))).toEqual({tier:'pro',confirmedAtIso:T0.toISOString(),studioExpiresAtIso:null,proLifetime:true});
++    expect(confirmedPlanForLoad({...base,proLifetime:false},'ios',day(21))).toBeNull();
++    expect(confirmedPlanForLoad({tier:'studio',confirmedAtIso:T0.toISOString()},'ios',T0)).toBeNull();
++    expect(confirmedPlanForLoad({tier:'studio',confirmedAtIso:T0.toISOString()},null,T0)).toBeNull();
++    expect(confirmedPlanForLoad({tier:'pro',confirmedAtIso:T0.toISOString()},'ios',day(999))?.tier).toBe('pro');
++    const android={tier:'studio' as const,confirmedAtIso:T0.toISOString()};
++    expect(confirmedPlanForLoad(android,'android',day(999))).toBe(android);
++  });
++});
++
++describe('v3 audit B and A repairs', () => {
++  it('foreground expiry closes Studio at the StoreKit instant, no AppState change needed', () => {
++    const t = day(20);
++    const withPro = { tier: 'studio' as const, confirmedAtIso: T0.toISOString(), studioExpiresAtIso: t.toISOString(), proLifetime: true };
++    expect(confirmedPlanForSession(withPro, 'ios', new Date(t.getTime() - 1))?.tier).toBe('studio');
++    expect(confirmedPlanForSession(withPro, 'ios', t)?.tier).toBe('pro');
++    expect(confirmedPlanForSession(withPro, 'ios', day(40))?.tier).toBe('pro');
++    const noPro = { ...withPro, proLifetime: false };
++    expect(confirmedPlanForSession(noPro, 'ios', new Date(t.getTime() - 1))?.tier).toBe('studio');
++    expect(confirmedPlanForSession(noPro, 'ios', t)).toBeNull();
++    expect(confirmedPlanForSession(noPro, 'ios', day(40))).toBeNull();
++    // A fresh StoreKit answer with no bound works only while the session flag says
++    // the store itself just said so. It is never restored, and it never overrides
++    // a real bound that has expired.
++    const unbounded = { tier: 'studio' as const, confirmedAtIso: T0.toISOString(), studioExpiresAtIso: null, proLifetime: false };
++    expect(confirmedPlanForSession(unbounded, 'ios', day(1), true)?.tier).toBe('studio');
++    expect(confirmedPlanForSession(unbounded, 'ios', day(1), false)).toBeNull();
++    expect(confirmedPlanForSession(unbounded, 'ios', day(1))).toBeNull();
++    expect(confirmedPlanForSession(noPro, 'ios', day(40), true)).toBeNull();
++  });
++  it('the provider derives the gate every render, timers the expiry, and rechecks a failed Restore', () => {
++    const store = readFileSync('src/store/useLayerCostStore.ts', 'utf8');
++    expect(store).toContain('confirmedPlanForSession(state.confirmedPlan');
++    expect(store).toContain('setTimeout');
++    expect(store).toContain('freshUnboundedStudio');
++    const provider = readFileSync('src/services/EntitlementProvider.tsx', 'utf8');
++    expect(provider).toMatch(/catch \(err\) \{\s*recheckConfirmedPlan\(\);[\s\S]{0,400}Restore failed/);
++    expect(provider).toContain('refreshUntilPurchaseVisible');
++  });
++  it('offer value and count are each positive, with sane Apple caps', () => {
++    const offer = (unit: string, value: number, periodCount: number) =>
++      iosFreeTrialFromProduct({ subscriptionOffers: [{ type: 'introductory', paymentMode: 'free-trial', period: { unit, value }, periodCount }] });
++    expect(offer('month', -1, -1)).toBeNull();
++    expect(offer('month', -2, -3)).toBeNull();
++    expect(offer('month', 1, -1)).toBeNull();
++    expect(offer('month', -1, 1)).toBeNull();
++    expect(offer('month', 0, 1)).toBeNull();
++    expect(offer('month', 1, 0)).toBeNull();
++    expect(offer('month', 366, 1)).toBeNull();
++    expect(offer('month', 2, 7)).toBeNull();
++    expect(offer('day', 366, 1)).toEqual({ durationLabel: '366 days' });
++    expect(offer('day', 367, 1)).toBeNull();
++    expect(offer('week', 53, 1)).toEqual({ durationLabel: '53 weeks' });
++    expect(offer('week', 54, 1)).toBeNull();
++    expect(offer('month', 12, 1)).toEqual({ durationLabel: '12 months' });
++    expect(offer('month', 13, 1)).toBeNull();
++    expect(offer('year', 1, 1)).toEqual({ durationLabel: '1 year' });
++    expect(offer('year', 2, 1)).toBeNull();
++    expect(offer('year', 1, 2)).toBeNull();
++    for (const [unit, n] of [['month', '13'], ['year', '2'], ['week', '54'], ['day', '367']] as const) {
++      expect(iosFreeTrialFromProduct({ introductoryPricePaymentModeIOS: 'free-trial', introductoryPriceSubscriptionPeriodIOS: unit, introductoryPriceNumberOfPeriodsIOS: n })).toBeNull();
++    }
++  });
++  it('mixed and malformed Studio expiry never throws and never discards a valid bound', () => {
++    const monthly = (expirationDateIOS?: number) => ({ productId: PRODUCT_IDS.studioMonthly, purchaseState: 'purchased', expirationDateIOS });
++    const annual = (expirationDateIOS?: number) => ({ productId: PRODUCT_IDS.studioAnnual, purchaseState: 'purchased', expirationDateIOS });
++    const now = T0.getTime();
++    const mixed = entitlementFromPurchases([monthly(day(20).getTime()), annual(undefined)], now);
++    expect(mixed.tier).toBe('studio');
++    expect(mixed.studioExpiresAtIso).toBe(day(20).toISOString());
++    expect(confirmedPlanForLoad({ tier: 'studio', confirmedAtIso: T0.toISOString(), studioExpiresAtIso: mixed.studioExpiresAtIso, proLifetime: false }, 'ios', day(1))?.tier).toBe('studio');
++    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, 9e15, day(800).getTime()]) {
++      const alone = entitlementFromPurchases([monthly(bad)], now);
++      expect(alone.tier).toBe('studio');
++      expect(alone.studioExpiresAtIso).toBeNull();
++      const beside = entitlementFromPurchases([monthly(day(20).getTime()), annual(bad)], now);
++      expect(beside.studioExpiresAtIso).toBe(day(20).toISOString());
++    }
++    expect(entitlementFromPurchases([annual(day(700).getTime())], now).studioExpiresAtIso).toBe(day(700).toISOString());
++    expect(entitlementFromPurchases([monthly(day(20).getTime()), annual(day(300).getTime())], now).studioExpiresAtIso).toBe(day(300).toISOString());
++  });
++  it('a corrupted saved plan is made sane off Android, Android untouched', () => {
++    const at = T0.toISOString();
++    expect(confirmedPlanForLoad({ tier: 'free', confirmedAtIso: at, studioExpiresAtIso: null, proLifetime: true }, 'ios', T0)?.tier).toBe('pro');
++    expect(confirmedPlanForLoad({ tier: 'pro', confirmedAtIso: at, studioExpiresAtIso: null, proLifetime: false }, 'ios', T0)).toBeNull();
++    expect(confirmedPlanForLoad({ tier: 'studio', confirmedAtIso: at, studioExpiresAtIso: day(800).toISOString(), proLifetime: false }, 'ios', T0)).toBeNull();
++    expect(confirmedPlanForLoad({ tier: 'studio', confirmedAtIso: at, studioExpiresAtIso: day(800).toISOString(), proLifetime: true }, 'ios', T0)?.tier).toBe('pro');
++    expect(confirmedPlanForLoad({ tier: 'pro', confirmedAtIso: at, studioExpiresAtIso: day(20).toISOString(), proLifetime: true }, 'ios', T0))
++      .toEqual({ tier: 'pro', confirmedAtIso: at, studioExpiresAtIso: null, proLifetime: true });
++    expect(confirmedPlanForLoad({ tier: 'free', confirmedAtIso: at, studioExpiresAtIso: day(20).toISOString(), proLifetime: false }, 'ios', T0)?.tier).toBe('free');
++    expect(confirmedPlanForLoad({ tier: 'free', confirmedAtIso: at, studioExpiresAtIso: day(20).toISOString(), proLifetime: false }, 'ios', T0)?.studioExpiresAtIso).toBeNull();
++    const android = { tier: 'free' as const, confirmedAtIso: at, studioExpiresAtIso: null, proLifetime: true };
++    expect(confirmedPlanForLoad(android, 'android', T0)).toBe(android);
++  });
++  it('a purchase that races store visibility is re-read a bounded number of times', async () => {
++    const id = PRODUCT_IDS.studioMonthly;
++    const answers: Array<string[] | null> = [[], null, [id]];
++    const waits: number[] = [];
++    let calls = 0;
++    const owned = await refreshUntilPurchaseVisible(id, async () => answers[calls++] ?? [], async (ms) => { waits.push(ms); });
++    expect(owned).toEqual([id]);
++    expect(calls).toBe(3);
++    expect(waits).toEqual([750, 2000]);
++    let bounded = 0;
++    const waits2: number[] = [];
++    expect(await refreshUntilPurchaseVisible(id, async () => { bounded++; return []; }, async (ms) => { waits2.push(ms); })).toEqual([]);
++    expect(bounded).toBe(4);
++    expect(waits2).toEqual([750, 2000, 4000]);
++    let once = 0;
++    expect(await refreshUntilPurchaseVisible(id, async () => { once++; return [id]; }, async () => { throw new Error('must not wait'); })).toEqual([id]);
++    expect(once).toBe(1);
++  });
++});
 diff --git a/src/services/iapService.ts b/src/services/iapService.ts
-index 0e319d6..803658a 100644
+index 0e319d6..148000a 100644
 --- a/src/services/iapService.ts
 +++ b/src/services/iapService.ts
-@@ -183,7 +183,7 @@ If you enter a printer address, LayerCost reads job information from that printe
+@@ -1,4 +1,5 @@
+ import type { MembershipTier } from '../store/useLayerCostStore';
++import { saneStudioExpiryMs } from '../perks/perks';
+ 
+ export interface AppStoreProduct {
+   productId: ProductId;
+@@ -136,16 +137,47 @@ export interface PurchaseLike {
+  * Pending purchases (Ask to Buy) and expired subscriptions do not count.
+  */
+ export function ownedProductIds(purchases: readonly PurchaseLike[], nowMs: number): ProductId[] {
++  return entitlementFromPurchases(purchases, nowMs).ownedProductIds;
++}
++
++export interface StoreEntitlement {
++  ownedProductIds: ProductId[];
++  tier: MembershipTier;
++  /** StoreKit Studio expiry, iOS only in practice. Null when the store gave no bound. */
++  studioExpiresAtIso: string | null;
++  proLifetime: boolean;
++}
++
++/** One store answer, with the Studio bound and lifetime Pro kept beside the tier. */
++export function entitlementFromPurchases(purchases: readonly PurchaseLike[], nowMs: number): StoreEntitlement {
+   const owned = new Set<ProductId>();
++  const studioExpiries: number[] = [];
+   for (const p of purchases) {
+     if (!isProductId(p.productId)) continue;
+     if (p.purchaseState !== undefined && p.purchaseState !== 'purchased') continue;
+     const isSub = (SUBSCRIPTION_PRODUCT_IDS as string[]).includes(p.productId);
+     if (p.isSuspendedAndroid === true) continue;
+-    if (isSub && typeof p.expirationDateIOS === 'number' && p.expirationDateIOS <= nowMs) continue;
++    // A finite bound at or before now is an expired subscription. A bound that
++    // is missing, NaN, Infinity, huge, or beyond a sane subscription horizon is
++    // no bound at all: the fresh store item still counts in this session, it
++    // never throws, and it never discards another item's valid bound.
++    if (isSub && typeof p.expirationDateIOS === 'number' && Number.isFinite(p.expirationDateIOS) && p.expirationDateIOS <= nowMs) continue;
+     owned.add(p.productId);
++    if (isSub) {
++      const sane = saneStudioExpiryMs(p.expirationDateIOS, nowMs);
++      if (sane !== null) studioExpiries.push(sane);
++    }
+   }
+-  return [...owned];
++  const ids = [...owned];
++  return {
++    ownedProductIds: ids,
++    tier: resolveTier(ids),
++    // The latest valid bound wins, even beside an item with none. A missing
++    // bound is never invented: unbounded Studio works only from this fresh
++    // store answer and is not restored offline on a later launch.
++    studioExpiresAtIso: studioExpiries.length ? new Date(Math.max(...studioExpiries)).toISOString() : null,
++    proLifetime: owned.has(PRODUCT_IDS.proLifetime),
++  };
+ }
+ 
+ /** Android shows Google Play wording; everywhere else the original Apple wording. */
+@@ -183,7 +215,7 @@ If you enter a printer address, LayerCost reads job information from that printe
  A backup is a file you create and save yourself. LayerCost does not send it anywhere. It does not contain your purchase or trial status.
  
  5. Studio trial:
@@ -576,7 +921,7 @@ index 0e319d6..803658a 100644
  
  6. Permissions:
  LayerCost does not use your camera or ask for access to your photos or storage. Files are opened with the system file picker.
-@@ -201,7 +201,7 @@ ${forStore('LayerCost 3D grants you a personal, non-transferable license to use
+@@ -201,7 +233,7 @@ ${forStore('LayerCost 3D grants you a personal, non-transferable license to use
  
  2. Subscriptions & Pro Unlock:
  • LayerCost Pro is a one-time non-consumable lifetime unlock of the plate batch estimate, slicer file import, 3-tier pricing and unlimited printers and spools. The product catalog and PDF price sheets are free on every plan.
@@ -585,7 +930,7 @@ index 0e319d6..803658a 100644
  
  3. Pricing Estimates Disclaimer:
  LayerCost 3D provides cost and marketplace fee calculations based on parameters you supply and marketplace fee rates you can check or change in the app. The preset rates are LayerCost estimates, not a live feed from a marketplace. Always verify final shipping labels and tax obligations for your jurisdiction.`;
-@@ -223,8 +223,74 @@ export type StoreConnectResult =
+@@ -223,8 +255,77 @@ export type StoreConnectResult =
    | { ok: true }
    | { ok: false; reason: StoreUnavailableReason; detail?: string };
  
@@ -614,11 +959,12 @@ index 0e319d6..803658a 100644
 +  subscriptionGroupIdIOS?: string | null;
 +}
 +
-+const TRIAL_UNITS = ['day', 'week', 'month', 'year'];
++/** Sane Apple free trial caps by unit. A 366 month trial is not an offer, it is damage. */
++const TRIAL_CAPS: Record<string, number> = { day: 366, week: 53, month: 12, year: 1 };
 +
 +function trialDurationLabel(count: number, unit: string | null | undefined): string | null {
-+  if (!unit || !TRIAL_UNITS.includes(unit)) return null;
-+  if (!Number.isInteger(count) || count < 1 || count > 366) return null;
++  if (!unit || !(unit in TRIAL_CAPS)) return null;
++  if (!Number.isInteger(count) || count < 1 || count > TRIAL_CAPS[unit]) return null;
 +  return `${count} ${unit}${count === 1 ? '' : 's'}`;
 +}
 +
@@ -628,39 +974,50 @@ index 0e319d6..803658a 100644
 + * promises a trial StoreKit did not show it.
 + */
 +export function iosFreeTrialFromProduct(item: IosProductLike): { durationLabel: string } | null {
-+  const offer = (item.subscriptionOffers ?? []).find(
-+    (o) => o.type === 'introductory' && o.paymentMode === 'free-trial'
-+  );
-+  if (offer?.period) {
-+    const label = trialDurationLabel((offer.period.value ?? 0) * (offer.periodCount ?? 1), offer.period.unit);
-+    if (label) return { durationLabel: label };
++  const introductory = (item.subscriptionOffers ?? []).find((o) => o.type === 'introductory');
++  if (introductory) {
++    // The standardized introductory verdict wins in every mode; contradictory flat
++    // fields never resurrect a trial, and periodCount is required, never assumed.
++    if (introductory.paymentMode !== 'free-trial' || !introductory.period) return null;
++    const { value, unit } = introductory.period;
++    // Each number positive on its own: negative times negative is not a trial.
++    if (!Number.isInteger(value) || (value as number) < 1) return null;
++    if (!Number.isInteger(introductory.periodCount) || (introductory.periodCount as number) < 1) return null;
++    const label = trialDurationLabel((value as number) * (introductory.periodCount as number), unit);
++    return label ? { durationLabel: label } : null;
 +  }
 +  if (item.introductoryPricePaymentModeIOS !== 'free-trial') return null;
-+  const label = trialDurationLabel(
-+    Number(item.introductoryPriceNumberOfPeriodsIOS),
-+    item.introductoryPriceSubscriptionPeriodIOS
-+  );
++  const count = item.introductoryPriceNumberOfPeriodsIOS;
++  if (typeof count !== 'string' || !/^[0-9]+$/.test(count)) return null;
++  const label = trialDurationLabel(Number(count), item.introductoryPriceSubscriptionPeriodIOS);
 +  return label ? { durationLabel: label } : null;
 +}
 +
 +/**
 + * What a Studio card may say about a trial on iOS. Nothing when StoreKit showed no
 + * offer or Apple said this account is not eligible. When eligibility could not be
-+ * read, Apple decides and the purchase sheet is the word that counts. No price is
++ * read, no trial line shows either. No price is
 + * typed here; the card already shows the live store price above this line.
 + */
 +export function iosTrialLine(info: StoreProductInfo | undefined): string | null {
 +  const trial = info?.iosTrial;
-+  if (!trial || trial.eligibility === 'ineligible') return null;
-+  const renewal =
-+    'The subscription then renews at the price above unless you cancel at least 24 hours before the trial ends. Manage or cancel in your App Store Account Settings.';
-+  return trial.eligibility === 'eligible'
-+    ? `Apple offers a ${trial.durationLabel} free trial of this plan, and Apple says this account is eligible. ${renewal}`
-+    : `Apple lists a ${trial.durationLabel} free trial of this plan. Apple decides whether this account is eligible, and the Apple purchase sheet shows the terms that apply to you before you confirm. ${renewal}`;
++  // Unknown eligibility shows nothing: a plan that may charge now never sounds
++  // like a trial is waiting. The Apple sheet still grants an eligible offer.
++  if (!trial || trial.eligibility !== 'eligible') return null;
++  return `Apple offers a ${trial.durationLabel} free trial of this plan, and Apple says this account is eligible. The subscription then renews at the price above unless you cancel at least 24 hours before the trial ends. Manage or cancel in your App Store Account Settings.`;
  }
  
  type IapModule = typeof import('expo-iap');
-@@ -343,6 +409,24 @@ export async function fetchStoreProducts(): Promise<Partial<Record<ProductId, St
+@@ -275,7 +376,7 @@ export function describeStoreIssue(reason: StoreUnavailableReason, detail?: stri
+     case 'module_missing':
+       return 'This build does not include the App Store purchase module (for example Expo Go). Use a development build or a TestFlight build to buy or restore. Until then you stay on the Free plan.';
+     case 'connection_failed':
+-      return `The App Store could not be reached, so buying and Restore Purchases are unavailable right now. Your plan stays as the App Store last confirmed it on this device. Use Restore Purchases when your connection returns.${detail ? ` (${detail})` : ''}`;
++      return `The App Store could not be reached, so buying and Restore Purchases are unavailable right now. A plan still within the expiry the App Store last confirmed stays on this device; expired Studio closes. Use Restore Purchases when your connection returns.${detail ? ` (${detail})` : ''}`;
+     case 'no_products':
+       return 'The App Store did not return the LayerCost 3D products. In a development build this is expected until the products exist in App Store Connect and you are signed in with a Sandbox or StoreKit test account. Buying is turned off until they load.';
+   }
+@@ -343,17 +444,63 @@ export async function fetchStoreProducts(): Promise<Partial<Record<ProductId, St
          const token = pickAndroidOfferToken(item.subscriptionOffers ?? []);
          if (token) androidOfferTokens[item.id] = token;
        }
@@ -685,8 +1042,63 @@ index 0e319d6..803658a 100644
      }
    }
    return found;
+ }
+ 
++/** Delays before each extra ownership re-read after a confirmed purchase. */
++export const PURCHASE_VISIBILITY_RETRY_MS = [750, 2000, 4000] as const;
++
++/**
++ * A purchase listener can fire before the store ownership list shows the new
++ * item. Re-read ownership a bounded number of times, and nothing else: no new
++ * purchase, no restore, no grant of this app's own. The last answer stands,
++ * so a purchase the store never shows still unlocks nothing.
++ */
++export async function refreshUntilPurchaseVisible(
++  productId: string,
++  refresh: () => Promise<readonly string[] | null>,
++  wait: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
++  shouldStop: () => boolean = () => false
++): Promise<readonly string[] | null> {
++  let owned = await refresh();
++  for (const ms of PURCHASE_VISIBILITY_RETRY_MS) {
++    if (owned && owned.includes(productId)) return owned;
++    if (shouldStop()) return owned;
++    await wait(ms);
++    if (shouldStop()) return owned;
++    owned = await refresh();
++  }
++  return owned;
++}
++
+ /** What the App Store says this Apple ID owns right now. Throws if the store cannot answer. */
+-export async function readOwnedProductIds(): Promise<ProductId[]> {
++export async function readStoreEntitlement(): Promise<StoreEntitlement> {
+   const iap = loadIap();
+   if (!iap) throw new Error('Store module unavailable');
+   const purchases = await iap.getAvailablePurchases({ onlyIncludeActiveItemsIOS: true });
+-  return ownedProductIds(purchases, Date.now());
++  const entitlement = entitlementFromPurchases(purchases, Date.now());
++  // Android behavior is unchanged: no Apple expiry is stored or read there.
++  return storePlatform() === 'ios' ? entitlement : { ...entitlement, studioExpiresAtIso: null };
+ }
+ 
+ /** Starts the store's purchase sheet. The outcome arrives through subscribeToPurchaseEvents. */
+@@ -382,11 +529,11 @@ export async function startPurchase(productId: ProductId): Promise<void> {
+ }
+ 
+ /** Asks the App Store to sync this Apple ID's purchases, then returns what is owned. */
+-export async function restoreOwnedProductIds(): Promise<ProductId[]> {
++export async function restoreStoreEntitlement(): Promise<StoreEntitlement> {
+   const iap = loadIap();
+   if (!iap) throw new Error('Store module unavailable');
+   await iap.restorePurchases();
+-  return readOwnedProductIds();
++  return readStoreEntitlement();
+ }
+ 
+ export interface PurchaseEvents {
 diff --git a/src/store/useLayerCostStore.ts b/src/store/useLayerCostStore.ts
-index 458fd4e..7a9aaac 100644
+index 458fd4e..f6fbbc6 100644
 --- a/src/store/useLayerCostStore.ts
 +++ b/src/store/useLayerCostStore.ts
 @@ -2,7 +2,18 @@ import { checkBackupBody, repairQuote } from '../records/validate';
@@ -694,7 +1106,7 @@ index 458fd4e..7a9aaac 100644
  import { blankQuote } from '../engine/blankQuote';
  import { withoutSeededSamples, restoreDeductions, checkSubmission, applyDeductions, editProduction, type SubmissionCheck } from '../records/ledger';
 -import { claimFreeJob, effectiveTier as computeEffectiveTier, startTrial as startTrialRule, type OutcomeEntry, type PerkState } from '../perks/perks';
-+import { claimFreeJob, effectiveTier as computeEffectiveTier, startTrial as startTrialRule, type OutcomeEntry, type PerkState, type TrialPlatform } from '../perks/perks';
++import { claimFreeJob, effectiveTier as computeEffectiveTier, startTrial as startTrialRule, perksForPlatform, saneStudioExpiryMs, type OutcomeEntry, type PerkState, type TrialPlatform } from '../perks/perks';
 +
 +/** 'ios' or 'android' where a store exists, otherwise null. Lazy so this file imports in Node. */
 +function trialPlatform(): TrialPlatform {
@@ -709,7 +1121,29 @@ index 458fd4e..7a9aaac 100644
  import { CURRENT_SCHEMA_VERSION, emptyExtras, migrateSave, readExtras, type SaveExtras } from '../records/migrations';
  import type { JobLedgerEntry, MachineRecord, SliceReceipt, SpoolRecord } from '../records/types';
  import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-@@ -495,7 +506,7 @@ interface LayerCostContextValue extends PersistedState {
+@@ -428,6 +439,10 @@ const STORAGE_KEY = 'layercost_3d_state_v1';
+ export interface ConfirmedPlan {
+   tier: MembershipTier;
+   confirmedAtIso: string;
++  /** iOS StoreKit Studio expiry. Absent on old saves and Android. */
++  studioExpiresAtIso?: string | null;
++  /** Lifetime Pro was in the same store answer, so it survives Studio expiry. */
++  proLifetime?: boolean;
+ }
+ 
+ /** One plain sentence about the saved shop this device had to repair, or could not read. */
+@@ -462,7 +477,9 @@ interface LayerCostContextValue extends PersistedState {
+   updateSettings: (patch: Partial<ShopSettings>) => void;
+   setPrintersList: (printers: PrinterProfile[]) => void;
+   /** Called only by the billing layer after the store has verified what the user owns. */
+-  applyVerifiedMembershipTier: (tier: MembershipTier) => void;
++  applyVerifiedMembershipTier: (tier: MembershipTier, details?: { studioExpiresAtIso: string | null; proLifetime: boolean }) => void;
++  /** Drops expired or unbounded iOS Studio when no fresh store answer arrived. */
++  recheckConfirmedPlan: () => void;
+   updateCurrentQuote: (patch: Partial<PrintQuoteInput>) => void;
+   setCurrentQuoteFull: (quote: PrintQuoteInput) => void;
+   saveCurrentToCatalog: () => PrintQuoteInput;
+@@ -495,7 +512,7 @@ interface LayerCostContextValue extends PersistedState {
    dismissStartupNotice: () => void;
    /** Starts a clean shop after a damaged save, and lets saving run again. Keeps the plan. False when refused. */
    startFreshShop: () => boolean;
@@ -718,7 +1152,151 @@ index 458fd4e..7a9aaac 100644
    effectiveTier: MembershipTier;
    startStudioTrial: () => void;
    /** The first imported job on a device is free. Returns true when this receipt got it. */
-@@ -1174,7 +1185,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
+@@ -668,7 +685,53 @@ function readConfirmedPlan(save: Record<string, unknown>): ConfirmedPlan | null
+   if (tier !== 'free' && tier !== 'pro' && tier !== 'studio') return null;
+   const at = row.confirmedAtIso;
+   if (typeof at !== 'string' || !Number.isFinite(Date.parse(at))) return null;
+-  return { tier, confirmedAtIso: at };
++  const expiry = row.studioExpiresAtIso;
++  if (expiry !== undefined && expiry !== null && !(typeof expiry === 'string' && Number.isFinite(Date.parse(expiry)))) return null;
++  if (row.proLifetime !== undefined && typeof row.proLifetime !== 'boolean') return null;
++  return { tier, confirmedAtIso: at, ...(expiry !== undefined ? { studioExpiresAtIso: expiry as string | null } : {}), ...(row.proLifetime !== undefined ? { proLifetime: row.proLifetime as boolean } : {}) };
++}
++
++/**
++ * What a saved confirmation may restore before a fresh store answer. Android is
++ * unchanged. Off Android, Studio needs a StoreKit expiry still in the future:
++ * an expired trial, and an old save with no expiry at all, restore no Studio
++ * until the store answers again. Lifetime Pro in that answer stays Pro.
++ */
++export function confirmedPlanForLoad(plan: ConfirmedPlan | null, platform: TrialPlatform, now: Date): ConfirmedPlan | null {
++  if (!plan || platform === 'android') return plan;
++  const pro: ConfirmedPlan = { tier: 'pro', confirmedAtIso: plan.confirmedAtIso, studioExpiresAtIso: null, proLifetime: true };
++  if (plan.tier === 'studio') {
++    // Only a finite, sane, still future bound restores Studio. Expired,
++    // missing, malformed, and far future corrupted bounds all close it.
++    const expiry = plan.studioExpiresAtIso ? saneStudioExpiryMs(Date.parse(plan.studioExpiresAtIso), now.getTime()) : null;
++    if (expiry !== null) return plan;
++    return plan.proLifetime ? pro : null;
++  }
++  // A corrupted saved plan is made sane. Lifetime Pro in the answer is at
++  // least Pro, a Pro tier that says no lifetime Pro was owned is not believed
++  // (the only Pro product is the lifetime one; an old save with no flag at all
++  // still stays Pro), and no stray Studio bound rides on Free or Pro.
++  if (plan.proLifetime === true) return plan.tier === 'pro' && !plan.studioExpiresAtIso ? plan : pro;
++  if (plan.tier === 'pro') return plan.proLifetime === false ? null : (plan.studioExpiresAtIso ? { ...plan, studioExpiresAtIso: null } : plan);
++  return plan.studioExpiresAtIso ? { ...plan, studioExpiresAtIso: null } : plan;
++}
++
++/**
++ * The plan the gates read in this session, derived on every render so Studio
++ * closes at its StoreKit expiry even while the app sits in the foreground.
++ * The one explicit exception: a fresh store answer in this session that gave
++ * Studio with no bound at all works until the next recheck, foreground, store
++ * failure, or failed Restore. That flag lives in memory only, is never saved,
++ * and never overrides a real bound.
++ */
++export function confirmedPlanForSession(
++  plan: ConfirmedPlan | null,
++  platform: TrialPlatform,
++  now: Date,
++  freshUnboundedStudio = false
++): ConfirmedPlan | null {
++  if (platform !== 'android' && freshUnboundedStudio && plan?.tier === 'studio' && !plan.studioExpiresAtIso) return plan;
++  return confirmedPlanForLoad(plan, platform, now);
+ }
+ 
+ /**
+@@ -781,9 +844,12 @@ function countDroppedRecords(save: Record<string, unknown>, state: PersistedStat
+  * stopped on before this runs; a backup is checked whole before it is applied.
+  */
+ function stateFromSave(save: Record<string, any>): PersistedState {
+-  const confirmedPlan = readConfirmedPlan(save);
++  const platform = trialPlatform();
++  const confirmedPlan = confirmedPlanForLoad(readConfirmedPlan(save), platform, new Date());
++  const extras = readExtras(save);
+   return {
+-    ...readExtras(save),
++    ...extras,
++    perks: perksForPlatform(extras.perks, platform),
+     // A paid plan the store confirmed last time still works offline. A saved tier with no
+     // confirmation behind it is not a plan.
+     membershipTier: confirmedPlan?.tier ?? 'free',
+@@ -901,6 +967,9 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
+     () => state.settings.showSplashOnStart !== false
+   );
+   const [wizardVisible, setWizardVisible] = useState<boolean>(false);
++  // Memory only, never saved: the store itself just answered Studio with no bound.
++  const [freshUnboundedStudio, setFreshUnboundedStudio] = useState<boolean>(false);
++  const [planClockTick, setPlanClockTick] = useState<number>(0);
+ 
+   const saverRef = useRef<DebouncedSaver | null>(null);
+   // A save this build cannot read, or one from a newer build, is never overwritten.
+@@ -955,19 +1024,56 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
+   // Stable identity on purpose: the billing layer lists it as an effect dependency.
+   // A store answer is the only thing that writes the confirmed plan, so an offline launch keeps
+   // the plan the store last agreed to instead of dropping a paid shop to Free.
+-  const applyVerifiedMembershipTier = useCallback((membershipTier: MembershipTier) => {
++  const applyVerifiedMembershipTier = useCallback((membershipTier: MembershipTier, details?: { studioExpiresAtIso: string | null; proLifetime: boolean }) => {
++    setFreshUnboundedStudio(
++      trialPlatform() !== 'android' && membershipTier === 'studio' && details !== undefined && details.studioExpiresAtIso === null
++    );
+     setState((prev) => {
+-      if (prev.confirmedPlan?.tier === membershipTier) {
++      const confirmedPlan: ConfirmedPlan = {
++        tier: membershipTier,
++        confirmedAtIso: new Date().toISOString(),
++        ...(details ? { studioExpiresAtIso: membershipTier === 'studio' ? details.studioExpiresAtIso : null, proLifetime: details.proLifetime } : {}),
++      };
++      const old = prev.confirmedPlan;
++      if (old?.tier === confirmedPlan.tier && old.studioExpiresAtIso === confirmedPlan.studioExpiresAtIso && old.proLifetime === confirmedPlan.proLifetime) {
+         return prev.membershipTier === membershipTier ? prev : { ...prev, membershipTier };
+       }
+-      return {
+-        ...prev,
+-        membershipTier,
+-        confirmedPlan: { tier: membershipTier, confirmedAtIso: new Date().toISOString() },
+-      };
++      return { ...prev, membershipTier, confirmedPlan };
+     });
+   }, []);
+ 
++  const recheckConfirmedPlan = useCallback(() => {
++    // A recheck ends the fresh unbounded session answer too. The store can
++    // always say it again; a saved unbounded Studio never stands on its own.
++    setFreshUnboundedStudio(false);
++    setState((prev) => {
++      const confirmedPlan = confirmedPlanForLoad(prev.confirmedPlan, trialPlatform(), new Date());
++      return confirmedPlan === prev.confirmedPlan ? prev : { ...prev, confirmedPlan, membershipTier: confirmedPlan?.tier ?? 'free' };
++    });
++  }, []);
++
++  // Studio closes on time in a foreground session too, with no AppState change.
++  // The gate is derived every render; this timer forces that render and the
++  // saved recheck at the expiry instant. Long bounds are chunked hourly, so no
++  // timer overflows and a moved device clock is caught within the hour at worst,
++  // and on the next render, foreground, or store answer before that.
++  useEffect(() => {
++    if (trialPlatform() === 'android') return undefined;
++    const plan = state.confirmedPlan;
++    if (!plan || plan.tier !== 'studio' || !plan.studioExpiresAtIso) return undefined;
++    const nowMs = Date.now();
++    const expiry = saneStudioExpiryMs(Date.parse(plan.studioExpiresAtIso), nowMs);
++    if (expiry === null) {
++      recheckConfirmedPlan();
++      return undefined;
++    }
++    const timer = setTimeout(() => {
++      recheckConfirmedPlan();
++      setPlanClockTick((t) => t + 1);
++    }, Math.min(expiry - nowMs, 60 * 60 * 1000));
++    return () => clearTimeout(timer);
++  }, [state.confirmedPlan, planClockTick, recheckConfirmedPlan]);
++
+   const updateCurrentQuote = (patch: Partial<PrintQuoteInput>) => {
+     setState((prev) => ({
+       ...prev,
+@@ -1174,7 +1280,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
    const addLedgerEntry = (entry: JobLedgerEntry) =>
      setState((prev) => ({ ...prev, jobLedger: [entry, ...prev.jobLedger] }));
    const setShopTimeZone = (zone: string | null) => setState((prev) => ({ ...prev, shopTimeZone: zone }));
@@ -727,12 +1305,42 @@ index 458fd4e..7a9aaac 100644
    const markFreeCompareUsed = () => setState((prev) => ({ ...prev, perks: { ...prev.perks, freeCompareUsed: true } }));
    const addOutcome = (entry: OutcomeEntry) =>
      setState((prev) => ({ ...prev, outcomes: [entry, ...prev.outcomes.filter((o) => o.id !== entry.id)].slice(0, 2000) }));
-@@ -1328,7 +1339,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
+@@ -1292,11 +1398,21 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
+     }));
+   };
+ 
++  // Off Android the plan every screen and gate reads is derived from the
++  // confirmed plan right now, never from a tier string saved earlier.
++  const planPlatform = trialPlatform();
++  const planNow = new Date();
++  const sessionPlan = confirmedPlanForSession(state.confirmedPlan, planPlatform, planNow, freshUnboundedStudio);
++  const currentMembershipTier: MembershipTier =
++    planPlatform === 'android' ? state.membershipTier : (sessionPlan?.tier ?? 'free');
++
+   return React.createElement(
+     LayerCostContext.Provider,
+     {
+       value: {
+         ...state,
++        membershipTier: currentMembershipTier,
++        confirmedPlan: planPlatform === 'android' ? state.confirmedPlan : sessionPlan,
+         splashVisible,
+         wizardVisible,
+         dismissSplash,
+@@ -1306,6 +1422,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
+         updateSettings,
+         setPrintersList,
+         applyVerifiedMembershipTier,
++        recheckConfirmedPlan,
+         saveBlocked: saveBlockRef.current !== null,
+         dismissStartupNotice,
+         startFreshShop,
+@@ -1328,7 +1445,7 @@ export function LayerCostProvider({ children }: { children: React.ReactNode }) {
          resetDemoData,
          restoreFromBackupData,
          addSliceReceipt,
 -        effectiveTier: computeEffectiveTier(state.membershipTier, state.perks, new Date()),
-+        effectiveTier: computeEffectiveTier(state.membershipTier, state.perks, new Date(), trialPlatform()),
++        effectiveTier: computeEffectiveTier(currentMembershipTier, state.perks, planNow, planPlatform),
          startStudioTrial,
          claimFreeJobFor,
          markFreeCompareUsed,
