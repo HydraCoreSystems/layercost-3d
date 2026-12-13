@@ -1,4 +1,4 @@
-# Build 5 proved body plus commit/highest guards, exact 4j patch apply, upload refused, IPA artifact + facts. Altool removed; upload is ios-upload.yml on audited bytes only.
+# Build 7: build 5 proved body, commit and highest guards, exact 4j patch then exact Apple trial patch, tests, bounded Pod trunk retry, upload refused. Build 6 was uploaded, never submitted, and must never ship.
 name: iOS Build and Upload
 
 on:
@@ -9,7 +9,7 @@ on:
         required: true
         type: string
       asc_highest_build:
-        description: "Highest iOS build number App Store Connect already holds, read there before firing. Build 6 is never assumed free"
+        description: "Highest iOS build number App Store Connect already holds, read there before firing. Build 6 is held by Apple and never reused"
         required: true
         type: string
       expected_commit:
@@ -41,7 +41,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Refuse an unnamed commit, build 5 or below, or an upload
+      - name: Refuse an unnamed commit, build 6 or below, or an upload
         env:
           BUILD_NUMBER: ${{ inputs.build_number }}
           ASC_HIGHEST_BUILD: ${{ inputs.asc_highest_build }}
@@ -56,8 +56,8 @@ jobs:
           case "$BUILD_NUMBER" in ''|*[!0-9]*) echo "::error::build_number must be a positive integer" >&2; exit 1 ;; esac
           case "$ASC_HIGHEST_BUILD" in ''|*[!0-9]*) echo "::error::asc_highest_build must be the integer read from App Store Connect" >&2; exit 1 ;; esac
           [ "${#BUILD_NUMBER}" -le 9 ] && [ "${#ASC_HIGHEST_BUILD}" -le 9 ] || { echo "::error::build numbers have too many digits" >&2; exit 1; }
-          [ "$BUILD_NUMBER" -gt 5 ] || { echo "::error::Build 5 already reached Apple; number must be above 5" >&2; exit 1; }
-          [ "$ASC_HIGHEST_BUILD" -ge 5 ] || { echo "::error::asc_highest_build cannot be below 5; read App Store Connect again" >&2; exit 1; }
+          [ "$BUILD_NUMBER" -gt 6 ] || { echo "::error::Build 6 already reached Apple and must never ship; number must be above 6" >&2; exit 1; }
+          [ "$ASC_HIGHEST_BUILD" -ge 6 ] || { echo "::error::asc_highest_build cannot be below 6; read App Store Connect again" >&2; exit 1; }
           [ "$BUILD_NUMBER" -gt "$ASC_HIGHEST_BUILD" ] || { echo "::error::Build $BUILD_NUMBER is not above App Store Connect highest $ASC_HIGHEST_BUILD" >&2; exit 1; }
           echo "Commit $GITHUB_SHA, build $BUILD_NUMBER above highest $ASC_HIGHEST_BUILD, upload off."
 
@@ -73,6 +73,26 @@ jobs:
           git status --porcelain --untracked-files=all | cut -c4- | LC_ALL=C sort > /tmp/4j-actual.txt
           diff -u /tmp/4j-expected.txt /tmp/4j-actual.txt
           test "$(wc -l < /tmp/4j-actual.txt | tr -d ' ')" = 48
+
+      - name: Apply exact LayerCost Apple trial build 7 patch
+        run: |
+          set -euo pipefail
+          PATCH=layercost3d-apple-trial-build7.patch
+          echo "9f3b9acb2564070fe26e9af67a64d3439fd47463db490e4cd3fdb044aa0ca33e  $PATCH" | shasum -a 256 -c -
+          git apply --check "$PATCH"
+          git apply "$PATCH"
+          cat /tmp/4j-expected.txt > /tmp/union.txt
+          git apply --numstat "$PATCH" | cut -f3 >> /tmp/union.txt
+          LC_ALL=C sort -u /tmp/union.txt > /tmp/union-expected.txt
+          git status --porcelain --untracked-files=all | cut -c4- | LC_ALL=C sort > /tmp/union-actual.txt
+          diff -u /tmp/union-expected.txt /tmp/union-actual.txt
+          test "$(wc -l < /tmp/union-actual.txt | tr -d ' ')" = 51
+          grep -q 'garage-printer-watts' 'app/(tabs)/garage.tsx'
+          grep -q 'calculator-spool-picker-' 'app/(tabs)/index.tsx'
+          grep -q 'job-retail-multiplier' 'app/(tabs)/index.tsx'
+          grep -q 'job-labor-rate' 'app/(tabs)/index.tsx'
+          grep -q 'isEligibleForIntroOfferIOS' src/services/iapService.ts
+          echo "4j then trial patch applied: 51 path union, labels and StoreKit trial present."
 
       - name: Select newest stable Xcode on the image
         run: |
@@ -112,6 +132,12 @@ jobs:
           rm -rf node_modules ios
           npm ci
 
+      - name: Typecheck and full test suite on the exact patched source
+        run: |
+          set -euo pipefail
+          npm run typecheck
+          npm test
+
       - name: Record Expo package alignment
         run: |
           set -uo pipefail
@@ -135,9 +161,28 @@ jobs:
         # --no-install leaves CocoaPods to the dedicated pod install step below.
         run: npx expo prebuild --platform ios --no-install
 
-      - name: Pod install
+      - name: Pod install with bounded trunk retry
         working-directory: ios
-        run: pod install
+        run: |
+          set -uo pipefail
+          # Run 49165324021 died here: Unable to add a source with url
+          # https://cdn.cocoapods.org/ named trunk. Proven workflows use plain
+          # pod install, so keep it plain and only clean a broken trunk between tries.
+          attempts=3
+          for attempt in $(seq 1 "$attempts"); do
+            echo "Pod install attempt $attempt of $attempts"
+            pod install
+            status=$?
+            if [ "$status" -eq 0 ]; then echo "Pod install passed on attempt $attempt"; exit 0; fi
+            echo "::warning::Pod install attempt $attempt failed with exit $status"
+            if [ "$attempt" -eq "$attempts" ]; then
+              echo "::error::Pod install failed after $attempts attempts. Read the CocoaPods error above. Nothing was built." >&2
+              exit "$status"
+            fi
+            pod repo remove trunk >/dev/null 2>&1 || true
+            rm -rf "$HOME/.cocoapods/repos/trunk"
+            sleep $((attempt * 20))
+          done
 
       - name: Set build number from workflow input
         env:
