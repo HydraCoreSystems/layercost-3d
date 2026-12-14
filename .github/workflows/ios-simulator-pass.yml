@@ -136,7 +136,7 @@ jobs:
           cp .machinery/e2e/ios-layercost-pass.yaml e2e/ios-layercost-pass.yaml
           rm -rf .machinery
           echo "196ce753bf16c4bf3d3cc9ca3edebdc6d26519c0aede6c259170f671992246a4  e2e/ios-run.sh" | shasum -a 256 -c -
-          echo "787dcb768bd78a960bac6145462d72d1cde04753ce3984218c607803f615d2e4  e2e/ios-layercost-pass.yaml" | shasum -a 256 -c -
+          echo "abb6ff4df40b60457cfe43e5b50f359e5679f86f497d03733e4f7f12e810216b  e2e/ios-layercost-pass.yaml" | shasum -a 256 -c -
           bash -n e2e/ios-run.sh
           # The patch may add new files, so read status paths the same way the IPA
           # workflow did, never git diff alone. Outside e2e it must still be the
