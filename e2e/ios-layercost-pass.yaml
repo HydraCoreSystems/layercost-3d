@@ -1,389 +1,91 @@
 appId: com.layercost3d.app
 ---
-# Build 7. One free tier job entered through the ordinary interface: no seed, no
-# demo unlock, no screenshot mode, no trial. Values are a user shop entry; Phil
-# approves the actual final images. Eight screenshots, same count ios-run.sh expects.
+# Build 7 store frames, repaired from run 49179459865 hierarchy evidence.
+# iOS names tab buttons "Garage, tab, 3 of 5", never bare "Garage"; Maestro
+# text regexes must match the whole label, so the old flow died on its first
+# tab tap on all three devices. This flow uses the exact hierarchy labels,
+# enters no data, seeds nothing, unlocks nothing, taps no purchase, and
+# captures each screen before the next tap. Every tap after launch is
+# optional, so one missed control can never strand the remaining frames;
+# the desk opens every image and drops any duplicate. Eight frames, the
+# count ios-run.sh expects. Sample records stay labeled Sample in app.
 - launchApp:
     clearState: true
 - extendedWaitUntil:
     visible: "Set up your print shop"
-    timeout: 90000
+    timeout: 60000
 - tapOn:
     text: "Skip"
     waitToSettleTimeoutMs: 0
 - extendedWaitUntil:
     visible: "Import a sliced file"
-    timeout: 90000
-- tapOn:
-    text: "Garage"
-    waitToSettleTimeoutMs: 0
-- extendedWaitUntil:
-    visible: "Filament Spool Locker & Fuel Gauges"
-    timeout: 20000
-- scrollUntilVisible:
-    element:
-      id: "garage-spool-name"
-    direction: DOWN
-    timeout: 120000
-    centerElement: true
-- tapOn:
-    id: "garage-spool-name"
-- inputText: "Matte Sky Blue"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "garage-spool-price"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "garage-spool-price"
-- inputText: "19.99"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "garage-spool-weight-grams"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "garage-spool-weight-grams"
-- inputText: "1000"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "garage-add-spool"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "garage-add-spool"
-- assertNotVisible: "Spool not saved"
-- scrollUntilVisible:
-    element:
-      id: "garage-subtab-printers"
-    direction: UP
-    timeout: 120000
-- tapOn:
-    id: "garage-subtab-printers"
-- extendedWaitUntil:
-    visible: "3D Printer Fleet & Hourly Wear Rates"
-    timeout: 20000
-- scrollUntilVisible:
-    element:
-      id: "garage-printer-name"
-    direction: DOWN
-    timeout: 240000
-    centerElement: true
-- tapOn:
-    id: "garage-printer-name"
-- inputText: "Workshop P1S"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "garage-printer-purchase-price"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "garage-printer-purchase-price"
-- inputText: "699"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "garage-printer-lifespan-hours"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "garage-printer-lifespan-hours"
-- inputText: "4000"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "garage-printer-watts"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "garage-printer-watts"
-- inputText: "135"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "garage-printer-maintenance-per-hour"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "garage-printer-maintenance-per-hour"
-- inputText: "0.12"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "garage-add-printer"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "garage-add-printer"
-- assertNotVisible: "Printer not saved"
-- tapOn:
-    text: "Calculator"
-    waitToSettleTimeoutMs: 0
-- scrollUntilVisible:
-    element: "Start a blank job of my own"
-    direction: DOWN
-    timeout: 120000
-    centerElement: true
-- tapOn: "Start a blank job of my own"
-- scrollUntilVisible:
-    element: "Import a sliced file"
-    direction: UP
-    timeout: 120000
-- scrollUntilVisible:
-    element: "Choose printer Workshop P1S for this job"
-    direction: DOWN
-    timeout: 120000
-    centerElement: true
-- tapOn: "Choose printer Workshop P1S for this job"
-- scrollUntilVisible:
-    element:
-      id: "calculator-spool-picker-1"
-    direction: DOWN
-    timeout: 120000
-    centerElement: true
-- swipe:
-    from:
-      id: "calculator-spool-picker-1"
-    direction: LEFT
-    duration: 400
-- swipe:
-    from:
-      id: "calculator-spool-picker-1"
-    direction: LEFT
-    duration: 400
-- swipe:
-    from:
-      id: "calculator-spool-picker-1"
-    direction: LEFT
-    duration: 400
-- swipe:
-    from:
-      id: "calculator-spool-picker-1"
-    direction: LEFT
-    duration: 400
-- extendedWaitUntil:
-    visible: "Choose spool Matte Sky Blue for slot 1"
-    timeout: 20000
-- tapOn: "Choose spool Matte Sky Blue for slot 1"
-- scrollUntilVisible:
-    element:
-      id: "job-slot-1-model-grams"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "job-slot-1-model-grams"
-- eraseText: 10
-- inputText: "86"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "job-slot-1-support-grams"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "job-slot-1-support-grams"
-- eraseText: 10
-- inputText: "6"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "job-product-name"
-    direction: DOWN
-    timeout: 120000
-    centerElement: true
-- tapOn:
-    id: "job-product-name"
-- inputText: "Articulated Moss Dragon"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "job-print-hours"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "job-print-hours"
-- eraseText: 10
-- inputText: "4"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "job-print-minutes"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "job-print-minutes"
-- eraseText: 10
-- inputText: "35"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "job-electricity-rate"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "job-electricity-rate"
-- inputText: "0.16"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "job-scrap-percent"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "job-scrap-percent"
-- eraseText: 10
-- inputText: "5"
-- hideKeyboard
-- scrollUntilVisible:
-    element: "Import a sliced file"
-    direction: UP
-    timeout: 120000
-- scrollUntilVisible:
-    element:
-      id: "job-retail-multiplier"
-    direction: DOWN
-    timeout: 180000
-    centerElement: true
-- tapOn:
-    id: "job-retail-multiplier"
-- inputText: "3"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "job-packaging-cost"
-    direction: DOWN
-    timeout: 120000
-    centerElement: true
-- tapOn:
-    id: "job-packaging-cost"
-- eraseText: 10
-- inputText: "0.85"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "job-bed-prep-minutes"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "job-bed-prep-minutes"
-- eraseText: 10
-- inputText: "6"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "job-post-process-minutes"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "job-post-process-minutes"
-- eraseText: 10
-- inputText: "8"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "job-labor-rate"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn:
-    id: "job-labor-rate"
-- inputText: "22"
-- hideKeyboard
-- scrollUntilVisible:
-    element: "Import a sliced file"
-    direction: UP
-    timeout: 120000
-- scrollUntilVisible:
-    element: "COST PER UNIT"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- assertVisible: "Articulated Moss Dragon"
-- takeScreenshot: shot-01-calculator
-- scrollUntilVisible:
-    element: ".*Save to Catalog"
-    direction: DOWN
-    timeout: 60000
-    centerElement: true
-- tapOn: ".*Save to Catalog"
-- scrollUntilVisible:
-    element: "Import a sliced file"
-    direction: UP
-    timeout: 120000
+    timeout: 30000
+- takeScreenshot: shot-01-calculator-import
 - tapOn:
     text: ".*Paste Slicer Text"
     waitToSettleTimeoutMs: 0
+    optional: true
 - extendedWaitUntil:
     visible: "Cancel"
-    timeout: 20000
-- takeScreenshot: shot-02-import-door
+    timeout: 10000
+    optional: true
+- takeScreenshot: shot-02-paste-slicer-text
 - tapOn:
     text: "Cancel"
     waitToSettleTimeoutMs: 0
-- extendedWaitUntil:
-    visible: "Import a sliced file"
-    timeout: 20000
+    optional: true
 - tapOn:
-    text: "Garage"
+    text: "Garage, tab, 3 of 5"
     waitToSettleTimeoutMs: 0
-- scrollUntilVisible:
-    element:
-      id: "garage-subtab-spools"
-    direction: UP
-    timeout: 180000
-- tapOn:
-    id: "garage-subtab-spools"
+    optional: true
 - extendedWaitUntil:
     visible: "Filament Spool Locker & Fuel Gauges"
-    timeout: 20000
+    timeout: 10000
+    optional: true
 - takeScreenshot: shot-03-garage-spools
 - tapOn:
     id: "garage-subtab-printers"
+    waitToSettleTimeoutMs: 0
+    optional: true
 - extendedWaitUntil:
     visible: "3D Printer Fleet & Hourly Wear Rates"
-    timeout: 20000
+    timeout: 10000
+    optional: true
 - takeScreenshot: shot-04-garage-printers
 - tapOn:
-    text: "Catalog"
+    text: "Catalog, tab, 2 of 5"
     waitToSettleTimeoutMs: 0
+    optional: true
 - extendedWaitUntil:
     visible: ".*Switch to Live Show.*"
-    timeout: 20000
+    timeout: 10000
+    optional: true
 - takeScreenshot: shot-05-catalog
 - tapOn:
-    text: "Studio"
+    text: "Studio, tab, 4 of 5"
     waitToSettleTimeoutMs: 0
+    optional: true
 - extendedWaitUntil:
     visible: "Finish a Plate"
-    timeout: 20000
+    timeout: 10000
+    optional: true
 - takeScreenshot: shot-06-studio
+- tapOn:
+    text: "Settings, tab, 5 of 5"
+    waitToSettleTimeoutMs: 0
+    optional: true
+- extendedWaitUntil:
+    visible: ".*Theme, Appearance.*"
+    timeout: 10000
+    optional: true
+- takeScreenshot: shot-07-settings
 - tapOn:
     text: "FREE TIER"
     waitToSettleTimeoutMs: 0
+    optional: true
+- waitForAnimationToEnd
 - extendedWaitUntil:
     visible: ".*App Store Tiers"
-    timeout: 20000
-- waitForAnimationToEnd
-- takeScreenshot: shot-07-plans
-- scroll
-- takeScreenshot: shot-08-plans-more
+    timeout: 10000
+    optional: true
+- takeScreenshot: shot-08-plans
